@@ -10,6 +10,7 @@ Authors:
 """
 
 import logging
+from urllib.parse import urlparse
 
 import arrow
 
@@ -33,6 +34,7 @@ class GithubBackend(BaseBackend):
 
     name = "GitHub"
     is_repo = True
+    default_version_scheme = "RPM"
     examples = [
         "https://github.com/fedora-infra/fedocal",
         "https://github.com/fedora-infra/pkgdb2",
@@ -53,18 +55,28 @@ class GithubBackend(BaseBackend):
         url = ""
         if project.version_url:
             url = project.version_url
-        elif project.homepage.startswith("https://github.com/"):
+        elif project.homepage and project.homepage.startswith("https://github.com/"):
             url = project.homepage.replace("https://github.com/", "")
 
-        if url.endswith("/"):
-            url = url[:-1]
+        if url:
+            parsed = urlparse(url)
+            path = parsed.path.strip("/")
+            parts = [p for p in path.split("/") if p]
+            if len(parts) >= 2:
+                owner = parts[0]
+                repo = utilities.remove_suffix(parts[1], ".git")
+                url = f"{owner}/{repo}"
+            elif len(parts) == 1:
+                url = parts[0]
+            else:
+                url = ""
 
         if url:
             url_template = "https://github.com/%(repo)s/%(release_or_tag)s"
             release_or_tag = "releases" if project.releases_only else "tags"
             return url_template % {"repo": url, "release_or_tag": release_or_tag}
 
-        return url
+        return ""
 
     @classmethod
     def _retrieve_versions(cls, owner, repo, project):
@@ -175,7 +187,10 @@ class GithubBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return url.startswith("https://github.com")
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
+        parsed = urlparse(url)
+        return parsed.hostname in ("github.com", "www.github.com")
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -188,10 +203,31 @@ class GithubBackend(BaseBackend):
         Returns:
             Dictionary containing project related data.
         """
-        homepage = url
-        version_url = url.rstrip("/").replace("https://github.com/", "")
-        name = url.rstrip("/").split("/")[-1]
-        version_scheme = "RPM"
+        clean_url = url if "://" in url else f"https://{url}"
+        parsed = urlparse(clean_url)
+        path = parsed.path.strip("/")
+        parts = [p for p in path.split("/") if p]
+        if len(parts) >= 2:
+            owner = parts[0]
+            repo = utilities.remove_suffix(parts[1], ".git")
+            name = repo
+            version_url = f"{owner}/{repo}"
+
+            has_subpath = len(parts) > 2
+            is_git = parts[1].endswith(".git")
+            has_query_or_frag = bool(parsed.query or parsed.fragment)
+            is_http = parsed.scheme == "http"
+            is_schemeless = "://" not in url
+            if has_subpath or is_git or has_query_or_frag or is_http or is_schemeless:
+                homepage = f"https://github.com/{owner}/{repo}"
+            else:
+                homepage = url
+        else:
+            name = ""
+            version_url = ""
+            homepage = "https://github.com/"
+
+        version_scheme = cls.default_version_scheme
         backend = cls.name
         return {
             "name": name,
