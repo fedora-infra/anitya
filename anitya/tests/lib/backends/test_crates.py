@@ -194,7 +194,23 @@ class CratesBackendTests(DatabaseTestCase):
         self.assertTrue(
             crates.CratesBackend.is_url_valid("https://crates.io/crates/clap/")
         )
+        self.assertTrue(
+            crates.CratesBackend.is_url_valid("http://crates.io/crates/clap/")
+        )
+        self.assertTrue(
+            crates.CratesBackend.is_url_valid("https://www.crates.io/crates/clap/")
+        )
+        self.assertTrue(
+            crates.CratesBackend.is_url_valid("http://www.crates.io/crates/clap/")
+        )
+        self.assertTrue(crates.CratesBackend.is_url_valid("crates.io/crates/clap/"))
         self.assertFalse(crates.CratesBackend.is_url_valid("https://example.com"))
+        self.assertFalse(crates.CratesBackend.is_url_valid("https://notcrates.io"))
+        self.assertFalse(
+            crates.CratesBackend.is_url_valid(
+                "https://crates.io.attacker.com/crates/clap/"
+            )
+        )
 
     def test_parse_url(self):
         """Test the parse_url function of the crates backend."""
@@ -204,6 +220,12 @@ class CratesBackendTests(DatabaseTestCase):
             ("https://crates.io/crates/clap/versions", "clap"),
             ("https://crates.io/crates/clap/dependencies", "clap"),
             ("https://crates.io/crates/serde?sort=recent", "serde"),
+            ("http://crates.io/crates/tokio", "tokio"),
+            ("https://www.crates.io/crates/tokio", "tokio"),
+            ("http://www.crates.io/crates/tokio", "tokio"),
+            ("crates.io/crates/tokio", "tokio"),
+            ("https://crates.io/crates/tokio#readme", "tokio"),
+            ("https://crates.io/clap", "clap"),
         ]
         for url, exp_name in cases:
             with self.subTest(url=url):
@@ -213,6 +235,28 @@ class CratesBackendTests(DatabaseTestCase):
                     "homepage": f"https://crates.io/crates/{exp_name}",
                     "backend": "crates.io",
                     "version_url": f"https://crates.io/crates/{exp_name}",
+                    "version_scheme": "Semantic",
+                }
+                self.assertEqual(output, exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that partial or directory crates.io URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://crates.io",
+            "https://crates.io/",
+            "https://crates.io/crates",
+            "https://crates.io/crates/",
+            "crates.io",
+            "https://crates.io/other/path",
+        ]
+        for url in directory_urls:
+            with self.subTest(url=url):
+                output = crates.CratesBackend.parse_url(url)
+                exp = {
+                    "name": "",
+                    "homepage": "https://crates.io/",
+                    "backend": "crates.io",
+                    "version_url": "https://crates.io/",
                     "version_scheme": "Semantic",
                 }
                 self.assertEqual(output, exp)
