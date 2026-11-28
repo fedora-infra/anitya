@@ -185,7 +185,25 @@ class RubygemsBackendtests(DatabaseTestCase):
         self.assertTrue(
             backend.RubygemsBackend.is_url_valid("https://rubygems.org/gems/aa/")
         )
+        self.assertTrue(
+            backend.RubygemsBackend.is_url_valid("http://rubygems.org/gems/aa/")
+        )
+        self.assertTrue(
+            backend.RubygemsBackend.is_url_valid("https://www.rubygems.org/gems/aa/")
+        )
+        self.assertTrue(
+            backend.RubygemsBackend.is_url_valid("http://www.rubygems.org/gems/aa/")
+        )
+        self.assertTrue(backend.RubygemsBackend.is_url_valid("rubygems.org/gems/aa/"))
         self.assertFalse(backend.RubygemsBackend.is_url_valid("https://example.com"))
+        self.assertFalse(
+            backend.RubygemsBackend.is_url_valid("https://notrubygems.org")
+        )
+        self.assertFalse(
+            backend.RubygemsBackend.is_url_valid(
+                "https://rubygems.org.attacker.com/gems/aa/"
+            )
+        )
 
     def test_parse_url(self):
         """Test the parse_url function of the rubygems backend."""
@@ -195,6 +213,11 @@ class RubygemsBackendtests(DatabaseTestCase):
             ("https://rubygems.org/gems/rails/versions", "rails"),
             ("https://rubygems.org/gems/rails/versions/7.1.3", "rails"),
             ("https://rubygems.org/gems/rails?param=val#readme", "rails"),
+            ("http://rubygems.org/gems/rails", "rails"),
+            ("https://www.rubygems.org/gems/rails", "rails"),
+            ("http://www.rubygems.org/gems/rails", "rails"),
+            ("rubygems.org/gems/rails", "rails"),
+            ("https://rubygems.org/rails", "rails"),
         ]
         for url, exp_name in cases:
             with self.subTest(url=url):
@@ -204,6 +227,28 @@ class RubygemsBackendtests(DatabaseTestCase):
                     "homepage": f"https://rubygems.org/gems/{exp_name}",
                     "backend": "Rubygems",
                     "version_url": f"https://rubygems.org/gems/{exp_name}",
+                    "version_scheme": "Semantic",
+                }
+                self.assertEqual(output, exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that partial or directory Rubygems URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://rubygems.org",
+            "https://rubygems.org/",
+            "https://rubygems.org/gems",
+            "https://rubygems.org/gems/",
+            "rubygems.org",
+            "https://rubygems.org/other/path",
+        ]
+        for url in directory_urls:
+            with self.subTest(url=url):
+                output = backend.RubygemsBackend.parse_url(url)
+                exp = {
+                    "name": "",
+                    "homepage": "https://rubygems.org/",
+                    "backend": "Rubygems",
+                    "version_url": "https://rubygems.org/",
                     "version_scheme": "Semantic",
                 }
                 self.assertEqual(output, exp)
