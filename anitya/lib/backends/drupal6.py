@@ -8,6 +8,8 @@ Authors:
 
 """
 
+from urllib.parse import urlparse
+
 from anitya.lib.backends import BaseBackend, get_versions_by_regex
 from anitya.lib.exceptions import AnityaPluginException
 
@@ -22,6 +24,7 @@ class Drupal6Backend(BaseBackend):
     """
 
     name = "Drupal6"
+    default_version_scheme = "RPM"
     examples = [
         "https://www.drupal.org/project/pathauto",
         "https://www.drupal.org/project/wysiwyg",
@@ -94,7 +97,12 @@ class Drupal6Backend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return url.startswith("https://www.drupal.org")
+        clean = url.lower()
+        if not clean.startswith(("http://", "https://")):
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
+        host = parsed.netloc.split(":")[0]
+        return host in ("drupal.org", "www.drupal.org")
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -107,17 +115,40 @@ class Drupal6Backend(BaseBackend):
         Returns:
             Dictionary containing project related data.
         """
-        homepage = url
-        version_url = url
-        name = "Drupal6: " + url.rstrip("/").split("/")[-1]
-        version_scheme = "RPM"
-        backend = cls.name
+        clean_url = url.strip().split("?")[0].split("#")[0].rstrip("/")
+        if not clean_url:
+            return {
+                "name": "",
+                "homepage": "",
+                "backend": cls.name,
+                "version_url": "",
+                "version_scheme": cls.default_version_scheme,
+            }
+
+        parsed_orig = urlparse(
+            clean_url if "://" in clean_url else f"https://{clean_url}"
+        )
+        path = parsed_orig.path.strip("/")
+
+        if "/project/" in f"/{path}/":
+            sub_parts = [p for p in f"/{path}/".split("/project/")[-1].split("/") if p]
+            raw_name = sub_parts[0] if sub_parts else ""
+        else:
+            parts = [p for p in path.split("/") if p]
+            raw_name = parts[-1] if parts else ""
+
+        name = f"Drupal6: {raw_name}" if raw_name else ""
+        if cls.is_url_valid(clean_url) and raw_name:
+            homepage = f"https://www.drupal.org/project/{raw_name}/"
+        else:
+            homepage = parsed_orig.geturl()
+
         return {
             "name": name,
             "homepage": homepage,
-            "backend": backend,
-            "version_url": version_url,
-            "version_scheme": version_scheme,
+            "backend": cls.name,
+            "version_url": homepage,
+            "version_scheme": cls.default_version_scheme,
         }
 
     @classmethod
