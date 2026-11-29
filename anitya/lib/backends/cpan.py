@@ -10,6 +10,8 @@ Authors:
 """
 
 import logging
+import re
+from urllib.parse import urlparse
 
 from defusedxml import ElementTree as ET
 
@@ -27,6 +29,7 @@ class CpanBackend(BaseBackend):
     """
 
     name = "CPAN (perl)"
+    default_version_scheme = "RPM"
     examples = [
         "https://metacpan.org/dist/Net-Whois-Raw/",
         "https://metacpan.org/dist/SOAP/",
@@ -80,7 +83,85 @@ class CpanBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return url.startswith("https://metacpan.org")
+        clean = url.lower()
+        if not clean.startswith(("http://", "https://")):
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
+        host = parsed.netloc.split(":")[0]
+        return host in (
+            "metacpan.org",
+            "www.metacpan.org",
+            "cpan.org",
+            "www.cpan.org",
+            "search.cpan.org",
+        )
+
+    @classmethod
+    def parse_url(cls, url: str) -> dict:
+        """
+        Parse url to obtain project related data.
+
+        Attributes:
+            url (str): URL to check
+
+        Returns:
+            Dictionary containing project related data.
+        """
+        clean_url = url.strip().split("?")[0].split("#")[0].rstrip("/")
+        if not clean_url:
+            return {
+                "name": "",
+                "homepage": "",
+                "backend": cls.name,
+                "version_url": "",
+                "version_scheme": cls.default_version_scheme,
+            }
+
+        parsed_orig = urlparse(
+            clean_url if "://" in clean_url else f"https://{clean_url}"
+        )
+        path = parsed_orig.path.strip("/")
+
+        for ext in (".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".zip"):
+            if path.endswith(ext):
+                path = path[: -len(ext)]
+                break
+
+        parts = [p for p in path.split("/") if p]
+        raw_name = ""
+        if "/dist/" in f"/{path}/":
+            sub_parts = [p for p in f"/{path}/".split("/dist/")[-1].split("/") if p]
+            raw_name = sub_parts[0] if sub_parts else ""
+        elif "/pod/distribution/" in f"/{path}/":
+            sub_parts = [
+                p for p in f"/{path}/".split("/pod/distribution/")[-1].split("/") if p
+            ]
+            raw_name = sub_parts[0] if sub_parts else ""
+        elif "/pod/" in f"/{path}/":
+            sub_parts = [p for p in f"/{path}/".split("/pod/")[-1].split("/") if p]
+            raw_name = sub_parts[0] if sub_parts else ""
+        elif "/release/" in f"/{path}/":
+            rel_parts = [p for p in f"/{path}/".split("/release/")[-1].split("/") if p]
+            raw_name = rel_parts[-1] if rel_parts else ""
+        elif parts:
+            raw_name = parts[-1]
+
+        raw_name = raw_name.replace("::", "-")
+        match = re.match(r"^(.+)-(\d[\d._]*)$", raw_name)
+        name = match.group(1) if match else raw_name
+
+        if cls.is_url_valid(clean_url) and name:
+            homepage = f"https://metacpan.org/dist/{name}/"
+        else:
+            homepage = parsed_orig.geturl()
+
+        return {
+            "name": name,
+            "homepage": homepage,
+            "backend": cls.name,
+            "version_url": homepage,
+            "version_scheme": cls.default_version_scheme,
+        }
 
     @classmethod
     def check_feed(cls):

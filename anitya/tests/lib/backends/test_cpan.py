@@ -99,10 +99,120 @@ class CpanBackendtests(DatabaseTestCase):
 
     def test_is_url_valid(self):
         """Test the is_url_valid function of the cpan backend."""
-        self.assertTrue(
-            backend.CpanBackend.is_url_valid("https://metacpan.org/dist/Net-Whois-Raw/")
+        valid_urls = [
+            "https://metacpan.org/dist/Net-Whois-Raw/",
+            "http://metacpan.org/dist/Net-Whois-Raw/",
+            "metacpan.org/dist/Net-Whois-Raw/",
+            "https://cpan.org/dist/SOAP",
+            "http://search.cpan.org/dist/Net-Whois-Raw/",
+            "https://www.cpan.org/modules/by-module/Net/",
+        ]
+        for url in valid_urls:
+            self.assertTrue(backend.CpanBackend.is_url_valid(url))
+
+        invalid_urls = [
+            "https://example.com",
+            "http://example.com/metacpan.org",
+        ]
+        for url in invalid_urls:
+            self.assertFalse(backend.CpanBackend.is_url_valid(url))
+
+    def test_parse_url(self):
+        """Test the parse_url function of the cpan backend."""
+        exp = {
+            "name": "Net-Whois-Raw",
+            "homepage": "https://metacpan.org/dist/Net-Whois-Raw/",
+            "backend": "CPAN (perl)",
+            "version_url": "https://metacpan.org/dist/Net-Whois-Raw/",
+            "version_scheme": "RPM",
+        }
+
+        urls = [
+            "https://metacpan.org/dist/Net-Whois-Raw/",
+            "https://metacpan.org/dist/Net-Whois-Raw",
+            "http://metacpan.org/dist/Net-Whois-Raw",
+            "metacpan.org/dist/Net-Whois-Raw",
+            "https://metacpan.org/dist/Net-Whois-Raw?tab=releases#top",
+            "https://metacpan.org/pod/Net::Whois::Raw",
+            "https://metacpan.org/pod/Net-Whois-Raw",
+            "https://metacpan.org/pod/distribution/Net-Whois-Raw/lib/Net/Whois/Raw.pm",
+            "https://metacpan.org/release/AUTHOR/Net-Whois-Raw-1.23",
+            "https://metacpan.org/release/AUTHOR/Net-Whois-Raw-0.38_06/",
+            "https://metacpan.org/release/Net-Whois-Raw",
+            "http://search.cpan.org/dist/Net-Whois-Raw/",
+            "https://cpan.org/modules/by-module/Net/Net-Whois-Raw-1.23.tar.gz",
+        ]
+        for url in urls:
+            self.assertEqual(backend.CpanBackend.parse_url(url), exp)
+
+        # Test another package
+        exp_soap = {
+            "name": "SOAP",
+            "homepage": "https://metacpan.org/dist/SOAP/",
+            "backend": "CPAN (perl)",
+            "version_url": "https://metacpan.org/dist/SOAP/",
+            "version_scheme": "RPM",
+        }
+        self.assertEqual(
+            backend.CpanBackend.parse_url("https://cpan.org/dist/SOAP"),
+            exp_soap,
         )
-        self.assertFalse(backend.CpanBackend.is_url_valid("https://example.com"))
+
+        # Test incomplete and non-CPAN URLs pre-fill without raising exceptions
+        partial_cases = [
+            (
+                "https://metacpan.org/",
+                {
+                    "name": "",
+                    "homepage": "https://metacpan.org",
+                    "backend": "CPAN (perl)",
+                    "version_url": "https://metacpan.org",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://metacpan.org/dist/",
+                {
+                    "name": "",
+                    "homepage": "https://metacpan.org/dist",
+                    "backend": "CPAN (perl)",
+                    "version_url": "https://metacpan.org/dist",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "metacpan.org",
+                {
+                    "name": "",
+                    "homepage": "https://metacpan.org",
+                    "backend": "CPAN (perl)",
+                    "version_url": "https://metacpan.org",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://example.com/foo/bar",
+                {
+                    "name": "bar",
+                    "homepage": "https://example.com/foo/bar",
+                    "backend": "CPAN (perl)",
+                    "version_url": "https://example.com/foo/bar",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "",
+                {
+                    "name": "",
+                    "homepage": "",
+                    "backend": "CPAN (perl)",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
+        ]
+        for url, expected in partial_cases:
+            self.assertEqual(backend.CpanBackend.parse_url(url), expected)
 
     def test_cpan_check_feed(self):
         """Test the check_feed method of the cpan backend."""
