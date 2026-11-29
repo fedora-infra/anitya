@@ -8,6 +8,8 @@ Authors:
 
 """
 
+from urllib.parse import urlparse
+
 from anitya.lib.backends import REGEX, BaseBackend, get_versions_by_regex
 
 
@@ -66,7 +68,10 @@ class LaunchpadBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "launchpad.net" in url
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
+        parsed = urlparse(url)
+        return parsed.hostname in ("launchpad.net", "www.launchpad.net")
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -79,19 +84,26 @@ class LaunchpadBackend(BaseBackend):
         Returns:
             Dictionary containing project related data.
         """
-        clean_url = url.split("?")[0].split("#")[0].rstrip("/")
-        path = clean_url.split("launchpad.net/")[-1].strip("/")
-        for subpath in (
-            "/+download",
-            "/+milestones",
-            "/+announcements",
-            "/+series",
-        ):
-            if subpath in path:
-                path = path.split(subpath)[0].rstrip("/")
+        clean_url = url if "://" in url else f"https://{url}"
+        parsed = urlparse(clean_url)
+        path = parsed.path.strip("/")
+        parts = [p for p in path.split("/") if p]
 
-        name = path.split("/")[0]
-        homepage = f"https://launchpad.net/{name}/"
+        for subpath in (
+            "+download",
+            "+milestones",
+            "+announcements",
+            "+series",
+        ):
+            if subpath in parts:
+                parts = parts[: parts.index(subpath)]
+
+        name = parts[0] if parts else None
+        if not name or name.startswith("+"):
+            name = ""
+            homepage = "https://launchpad.net/"
+        else:
+            homepage = f"https://launchpad.net/{name}/"
         version_url = homepage
         version_scheme = cls.default_version_scheme
         backend = cls.name

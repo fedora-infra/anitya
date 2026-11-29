@@ -115,9 +115,32 @@ class LaunchpadBackendtests(DatabaseTestCase):
             backend.LaunchpadBackend.is_url_valid("http://launchpad.net/terminator/")
         )
         self.assertTrue(
+            backend.LaunchpadBackend.is_url_valid(
+                "https://www.launchpad.net/terminator/"
+            )
+        )
+        self.assertTrue(
+            backend.LaunchpadBackend.is_url_valid(
+                "http://www.launchpad.net/terminator/"
+            )
+        )
+        self.assertTrue(
             backend.LaunchpadBackend.is_url_valid("https://launchpad.net/exaile")
         )
+        self.assertTrue(
+            backend.LaunchpadBackend.is_url_valid("launchpad.net/terminator/")
+        )
         self.assertFalse(backend.LaunchpadBackend.is_url_valid("https://example.com"))
+        self.assertFalse(
+            backend.LaunchpadBackend.is_url_valid(
+                "https://evil-launchpad.net/terminator"
+            )
+        )
+        self.assertFalse(
+            backend.LaunchpadBackend.is_url_valid(
+                "https://launchpad.net.attacker.com/terminator"
+            )
+        )
 
     def test_parse_url(self):
         """Test the parse_url function of the Launchpad backend."""
@@ -125,6 +148,9 @@ class LaunchpadBackendtests(DatabaseTestCase):
             ("https://launchpad.net/terminator/", "terminator"),
             ("https://launchpad.net/terminator", "terminator"),
             ("http://launchpad.net/terminator/", "terminator"),
+            ("https://www.launchpad.net/terminator/", "terminator"),
+            ("http://www.launchpad.net/terminator/", "terminator"),
+            ("launchpad.net/terminator/", "terminator"),
             ("https://launchpad.net/terminator/+download", "terminator"),
             ("https://launchpad.net/terminator/+milestones", "terminator"),
             ("https://launchpad.net/terminator/+announcements", "terminator"),
@@ -146,6 +172,26 @@ class LaunchpadBackendtests(DatabaseTestCase):
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that partial or system Launchpad URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://launchpad.net",
+            "https://launchpad.net/",
+            "https://launchpad.net/+tour",
+            "https://launchpad.net/+login",
+            "launchpad.net",
+        ]
+        for url in directory_urls:
+            with self.subTest(url=url):
+                exp = {
+                    "name": "",
+                    "homepage": "https://launchpad.net/",
+                    "backend": "Launchpad",
+                    "version_url": "https://launchpad.net/",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(backend.LaunchpadBackend.parse_url(url), exp)
 
 
 if __name__ == "__main__":
