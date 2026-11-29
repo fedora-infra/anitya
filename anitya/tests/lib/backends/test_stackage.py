@@ -122,7 +122,25 @@ class StackageBackendtests(DatabaseTestCase):
                 "https://www.stackage.org/package/cabal-install"
             )
         )
+        self.assertTrue(
+            backend.StackageBackend.is_url_valid("stackage.org/package/conduit")
+        )
         self.assertFalse(backend.StackageBackend.is_url_valid("https://example.com"))
+        self.assertFalse(
+            backend.StackageBackend.is_url_valid(
+                "https://evil-stackage.org/package/conduit"
+            )
+        )
+        self.assertFalse(
+            backend.StackageBackend.is_url_valid(
+                "https://not-stackage.org/package/conduit"
+            )
+        )
+        self.assertFalse(
+            backend.StackageBackend.is_url_valid(
+                "https://www.stackage.org.attacker.com/package/conduit"
+            )
+        )
 
     def test_parse_url(self):
         """Test the parse_url function of the Stackage backend."""
@@ -131,6 +149,8 @@ class StackageBackendtests(DatabaseTestCase):
             ("https://www.stackage.org/package/conduit/", "conduit"),
             ("http://www.stackage.org/package/conduit", "conduit"),
             ("https://stackage.org/package/conduit", "conduit"),
+            ("stackage.org/package/conduit", "conduit"),
+            ("https://www.stackage.org/conduit", "conduit"),
             ("https://www.stackage.org/package/conduit/docs", "conduit"),
             ("https://www.stackage.org/package/conduit-1.3.5", "conduit"),
             (
@@ -153,6 +173,27 @@ class StackageBackendtests(DatabaseTestCase):
                     "homepage": f"https://www.stackage.org/package/{exp_name}",
                     "backend": "Stackage",
                     "version_url": f"https://www.stackage.org/package/{exp_name}",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(output, exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that partial or directory Stackage URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://www.stackage.org",
+            "https://www.stackage.org/",
+            "https://www.stackage.org/package",
+            "https://www.stackage.org/package/",
+            "stackage.org",
+        ]
+        for url in directory_urls:
+            with self.subTest(url=url):
+                output = backend.StackageBackend.parse_url(url)
+                exp = {
+                    "name": "",
+                    "homepage": "https://www.stackage.org/",
+                    "backend": "Stackage",
+                    "version_url": "https://www.stackage.org/",
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)

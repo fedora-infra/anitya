@@ -1,0 +1,1 @@
+Fix URL validation and parse_url robustness for Stackage backend.
