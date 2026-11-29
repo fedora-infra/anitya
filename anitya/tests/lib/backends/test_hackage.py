@@ -117,7 +117,25 @@ class HackageBackendtests(DatabaseTestCase):
                 "https://hackage.haskell.org/package/Biobase"
             )
         )
+        self.assertTrue(
+            backend.HackageBackend.is_url_valid("hackage.haskell.org/package/Biobase")
+        )
         self.assertFalse(backend.HackageBackend.is_url_valid("https://example.com"))
+        self.assertFalse(
+            backend.HackageBackend.is_url_valid(
+                "https://evil-hackage.haskell.org/package/Hs2lib"
+            )
+        )
+        self.assertFalse(
+            backend.HackageBackend.is_url_valid(
+                "https://not-hackage.haskell.org/package/Hs2lib"
+            )
+        )
+        self.assertFalse(
+            backend.HackageBackend.is_url_valid(
+                "https://hackage.haskell.org.attacker.com/package/Hs2lib"
+            )
+        )
 
     def test_parse_url(self):
         """Test the parse_url function of the Hackage backend."""
@@ -125,6 +143,7 @@ class HackageBackendtests(DatabaseTestCase):
             ("https://hackage.haskell.org/package/Hs2lib", "Hs2lib"),
             ("https://hackage.haskell.org/package/Hs2lib/", "Hs2lib"),
             ("http://hackage.haskell.org/package/Hs2lib", "Hs2lib"),
+            ("hackage.haskell.org/package/Hs2lib", "Hs2lib"),
             (
                 "https://hackage.haskell.org/package/text-short-0.1.6",
                 "text-short",
@@ -139,7 +158,7 @@ class HackageBackendtests(DatabaseTestCase):
                 "Hs2lib",
             ),
             ("https://hackage.haskell.org/package/Hs2lib#readme", "Hs2lib"),
-            ("https://hackage.haskell.org/other/Hs2lib", "Hs2lib"),
+            ("https://hackage.haskell.org/Hs2lib", "Hs2lib"),
         ]
         for url, exp_name in cases:
             with self.subTest(url=url):
@@ -149,6 +168,28 @@ class HackageBackendtests(DatabaseTestCase):
                     "homepage": f"https://hackage.haskell.org/package/{exp_name}",
                     "backend": "Hackage",
                     "version_url": f"https://hackage.haskell.org/package/{exp_name}",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(output, exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that partial or directory Hackage URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://hackage.haskell.org",
+            "https://hackage.haskell.org/",
+            "https://hackage.haskell.org/package",
+            "https://hackage.haskell.org/package/",
+            "hackage.haskell.org",
+            "https://hackage.haskell.org/packages/archive",
+        ]
+        for url in directory_urls:
+            with self.subTest(url=url):
+                output = backend.HackageBackend.parse_url(url)
+                exp = {
+                    "name": "",
+                    "homepage": "https://hackage.haskell.org/",
+                    "backend": "Hackage",
+                    "version_url": "https://hackage.haskell.org/",
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)
