@@ -171,18 +171,26 @@ class Drupal7Backendtests(DatabaseTestCase):
 
     def test_is_url_valid(self):
         """Test the is_url_valid function of the drupal7 backend."""
-        self.assertTrue(
-            backend.Drupal7Backend.is_url_valid(
-                "https://www.drupal.org/project/pathauto"
-            )
-        )
-        self.assertFalse(backend.Drupal7Backend.is_url_valid("https://example.com"))
+        valid_urls = [
+            "https://www.drupal.org/project/pathauto",
+            "http://www.drupal.org/project/pathauto/",
+            "https://drupal.org/project/pathauto",
+            "http://drupal.org/project/pathauto",
+            "drupal.org/project/pathauto",
+            "www.drupal.org/project/pathauto",
+        ]
+        for url in valid_urls:
+            self.assertTrue(backend.Drupal7Backend.is_url_valid(url))
+
+        invalid_urls = [
+            "https://example.com",
+            "http://example.com/drupal.org",
+        ]
+        for url in invalid_urls:
+            self.assertFalse(backend.Drupal7Backend.is_url_valid(url))
 
     def test_parse_url(self):
-        """Test the is_url_valid function of the drupal7 backend."""
-        output = backend.Drupal7Backend.parse_url(
-            "https://www.drupal.org/project/pathauto/"
-        )
+        """Test the parse_url function of the drupal7 backend."""
         exp = {
             "name": "Drupal7: pathauto",
             "homepage": "https://www.drupal.org/project/pathauto/",
@@ -190,7 +198,88 @@ class Drupal7Backendtests(DatabaseTestCase):
             "version_url": "https://www.drupal.org/project/pathauto/",
             "version_scheme": "RPM",
         }
-        self.assertEqual(output, exp)
+        urls = [
+            "https://www.drupal.org/project/pathauto",
+            "https://www.drupal.org/project/pathauto/",
+            "http://www.drupal.org/project/pathauto",
+            "https://drupal.org/project/pathauto",
+            "drupal.org/project/pathauto",
+            "https://www.drupal.org/project/pathauto/releases",
+            "https://www.drupal.org/project/pathauto/releases/7.x-2.4",
+            "https://www.drupal.org/project/pathauto/issues",
+            "https://www.drupal.org/project/pathauto?page=1#releases",
+        ]
+        for url in urls:
+            self.assertEqual(backend.Drupal7Backend.parse_url(url), exp)
+
+        # Test another package
+        exp_wysiwyg = {
+            "name": "Drupal7: wysiwyg",
+            "homepage": "https://www.drupal.org/project/wysiwyg/",
+            "backend": "Drupal7",
+            "version_url": "https://www.drupal.org/project/wysiwyg/",
+            "version_scheme": "RPM",
+        }
+        self.assertEqual(
+            backend.Drupal7Backend.parse_url("https://www.drupal.org/project/wysiwyg"),
+            exp_wysiwyg,
+        )
+
+        # Test incomplete and non-Drupal URLs pre-fill without raising exceptions
+        partial_cases = [
+            (
+                "https://example.com/foo/bar",
+                {
+                    "name": "Drupal7: bar",
+                    "homepage": "https://example.com/foo/bar",
+                    "backend": "Drupal7",
+                    "version_url": "https://example.com/foo/bar",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://www.drupal.org/",
+                {
+                    "name": "",
+                    "homepage": "https://www.drupal.org",
+                    "backend": "Drupal7",
+                    "version_url": "https://www.drupal.org",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://www.drupal.org/project/",
+                {
+                    "name": "",
+                    "homepage": "https://www.drupal.org/project",
+                    "backend": "Drupal7",
+                    "version_url": "https://www.drupal.org/project",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "drupal.org",
+                {
+                    "name": "",
+                    "homepage": "https://drupal.org",
+                    "backend": "Drupal7",
+                    "version_url": "https://drupal.org",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "",
+                {
+                    "name": "",
+                    "homepage": "",
+                    "backend": "Drupal7",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
+        ]
+        for url, expected in partial_cases:
+            self.assertEqual(backend.Drupal7Backend.parse_url(url), expected)
 
 
 if __name__ == "__main__":
