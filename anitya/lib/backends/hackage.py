@@ -9,6 +9,7 @@ Authors:
 """
 
 import re
+from urllib.parse import urlparse
 
 from anitya.lib.backends import REGEX, BaseBackend, get_versions_by_regex
 
@@ -71,7 +72,10 @@ class HackageBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "hackage.haskell.org" in url
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
+        parsed = urlparse(url)
+        return parsed.hostname == "hackage.haskell.org"
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -84,20 +88,32 @@ class HackageBackend(BaseBackend):
         Returns:
             Dictionary containing project related data.
         """
-        clean_url = url.split("?")[0].split("#")[0].rstrip("/")
-        if "/package/" in clean_url:
-            path = clean_url.split("/package/")[-1].strip("/")
-            raw_name = path.split("/")[0]
-        else:
-            raw_name = clean_url.split("/")[-1]
+        clean_url = url if "://" in url else f"https://{url}"
+        parsed = urlparse(clean_url)
+        path = parsed.path.strip("/")
+        parts = [p for p in path.split("/") if p]
 
-        match = re.match(r"^(.+)-(\d[\d.]*)$", raw_name)
-        if match:
-            name = match.group(1)
-        else:
-            name = raw_name
+        raw_name = None
+        if "package" in parts:
+            idx = parts.index("package")
+            if len(parts) > idx + 1:
+                raw_name = parts[idx + 1]
+        elif len(parts) == 1:
+            raw_name = parts[0]
 
-        homepage = f"https://hackage.haskell.org/package/{name}"
+        if not raw_name:
+            name = ""
+        else:
+            match = re.match(r"^(.+)-(\d[\d.]*)$", raw_name)
+            if match:
+                name = match.group(1)
+            else:
+                name = raw_name
+
+        if name:
+            homepage = f"https://hackage.haskell.org/package/{name}"
+        else:
+            homepage = "https://hackage.haskell.org/"
         version_url = homepage
         version_scheme = cls.default_version_scheme
         backend = cls.name
