@@ -25,6 +25,7 @@ Authors:
 """
 
 import logging
+from urllib.parse import urlparse
 
 from anitya.lib.backends import BaseBackend
 from anitya.lib.exceptions import AnityaPluginException
@@ -39,6 +40,7 @@ class GitlabBackend(BaseBackend):
     """
 
     name = "GitLab"
+    default_version_scheme = "RPM"
     is_repo = True
     multi_host = True
     examples = [
@@ -49,12 +51,31 @@ class GitlabBackend(BaseBackend):
     @classmethod
     def _clean_url(cls, url: str) -> str:
         """Strip query params, fragments, trailing slashes, .git, and subpaths."""
-        clean = url.split("?")[0].split("#")[0].rstrip("/")
+        clean = url.strip().split("?")[0].split("#")[0].rstrip("/")
+        if not clean:
+            return ""
+        if clean.startswith("http://"):
+            clean = f"https://{clean[7:]}"
+        elif not clean.startswith("https://"):
+            clean = f"https://{clean}"
         if clean.endswith(".git"):
             clean = clean[:-4].rstrip("/")
         if "/-/" in clean:
             clean = clean.split("/-/")[0].rstrip("/")
-        for subpath in ("/tree/", "/tags", "/releases", "/commits/"):
+        for subpath in (
+            "/tree/",
+            "/tags",
+            "/releases",
+            "/commits/",
+            "/commit/",
+            "/blob/",
+            "/raw/",
+            "/archive/",
+            "/issues",
+            "/merge_requests",
+            "/wikis",
+            "/activity",
+        ):
             if subpath in clean:
                 clean = clean.split(subpath)[0].rstrip("/")
         return clean
@@ -154,7 +175,16 @@ class GitlabBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return url.startswith("https://gitlab.")
+        clean = url.lower()
+        if not clean.startswith(("http://", "https://")):
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
+        host = parsed.netloc.split(":")[0]
+        return (
+            host in ("gitlab.com", "www.gitlab.com")
+            or host.startswith("gitlab.")
+            or ".gitlab." in host
+        )
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -168,9 +198,18 @@ class GitlabBackend(BaseBackend):
             Dictionary containing project related data.
         """
         clean_url = cls._clean_url(url)
-        name = clean_url.split("/")[-1]
-        homepage = clean_url
-        version_url = clean_url
+        parsed = urlparse(clean_url)
+        path = parsed.path.strip("/")
+        parts = [p for p in path.split("/") if p]
+        name = parts[-1] if len(parts) >= 2 else ""
+        host = parsed.netloc
+        if host:
+            homepage = (
+                f"https://{host}/{'/'.join(parts)}" if parts else f"https://{host}"
+            )
+        else:
+            homepage = clean_url
+        version_url = homepage
         version_scheme = cls.default_version_scheme
         backend = cls.name
         return {

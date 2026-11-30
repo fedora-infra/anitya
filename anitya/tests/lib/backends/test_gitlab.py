@@ -264,17 +264,32 @@ class GitlabBackendtests(DatabaseTestCase):
 
     def test_is_url_valid(self):
         """Test the is_url_valid function of the GitLab backend."""
-        self.assertTrue(
-            backend.GitlabBackend.is_url_valid(
-                "https://gitlab.gnome.org/GNOME/gnome-video-arcade"
-            )
-        )
-        self.assertFalse(backend.GitlabBackend.is_url_valid("https://example.com"))
+        valid_urls = [
+            "https://gitlab.gnome.org/GNOME/gnome-video-arcade",
+            "http://gitlab.gnome.org/GNOME/gnome-video-arcade",
+            "gitlab.gnome.org/GNOME/gnome-video-arcade",
+            "https://gitlab.com/xonotic/xonotic",
+            "http://gitlab.com/xonotic/xonotic",
+            "gitlab.com/xonotic/xonotic",
+            "https://www.gitlab.com/xonotic/xonotic",
+            "https://code.gitlab.example.org/owner/repo",
+        ]
+        for url in valid_urls:
+            self.assertTrue(backend.GitlabBackend.is_url_valid(url))
+
+        invalid_urls = [
+            "https://example.com",
+            "http://example.com/gitlab.com",
+        ]
+        for url in invalid_urls:
+            self.assertFalse(backend.GitlabBackend.is_url_valid(url))
 
     def test_get_version_url_sanitization(self):
         """Test that get_version_url sanitizes trailing slashes, .git and subpaths."""
         cases = [
             "https://gitlab.com/test/repo/",
+            "http://gitlab.com/test/repo",
+            "gitlab.com/test/repo",
             "https://gitlab.com/test/repo.git",
             "https://gitlab.com/test/repo/-/tags",
             "https://gitlab.com/test/repo/-/releases",
@@ -284,6 +299,12 @@ class GitlabBackendtests(DatabaseTestCase):
             "https://gitlab.com/test/repo/releases",
             "https://gitlab.com/test/repo/tree/main",
             "https://gitlab.com/test/repo/commits/main",
+            "https://gitlab.com/test/repo/commit/1234567890",
+            "https://gitlab.com/test/repo/blob/main/README.md",
+            "https://gitlab.com/test/repo/archive/v1.0.tar.gz",
+            "https://gitlab.com/test/repo/raw/main/file.txt",
+            "https://gitlab.com/test/repo/issues",
+            "https://gitlab.com/test/repo/merge_requests",
         ]
         exp = "https://gitlab.com/api/v4/projects/test%2Frepo/repository/tags"
         for url in cases:
@@ -314,6 +335,8 @@ class GitlabBackendtests(DatabaseTestCase):
         }
         for url in [
             "https://gitlab.com/xonotic/xonotic",
+            "http://gitlab.com/xonotic/xonotic",
+            "gitlab.com/xonotic/xonotic",
             "https://gitlab.com/xonotic/xonotic/",
             "https://gitlab.com/xonotic/xonotic.git",
             "https://gitlab.com/xonotic/xonotic/-/tags",
@@ -322,6 +345,12 @@ class GitlabBackendtests(DatabaseTestCase):
             "https://gitlab.com/xonotic/xonotic/-/tags?sort=updated_desc",
             "https://gitlab.com/xonotic/xonotic/tags",
             "https://gitlab.com/xonotic/xonotic/tree/master",
+            "https://gitlab.com/xonotic/xonotic/blob/main/README.md",
+            "https://gitlab.com/xonotic/xonotic/archive/v1.0.tar.gz",
+            "https://gitlab.com/xonotic/xonotic/commit/abcdef",
+            "https://gitlab.com/xonotic/xonotic/raw/master/README",
+            "https://gitlab.com/xonotic/xonotic/issues",
+            "https://gitlab.com/xonotic/xonotic/merge_requests",
         ]:
             self.assertEqual(backend.GitlabBackend.parse_url(url), exp)
 
@@ -336,6 +365,72 @@ class GitlabBackendtests(DatabaseTestCase):
             "version_scheme": "RPM",
         }
         self.assertEqual(backend.GitlabBackend.parse_url(subgroup_url), exp_subgroup)
+
+        # Test incomplete and non-GitLab URLs pre-fill without raising exceptions
+        partial_cases = [
+            (
+                "https://example.com/foo/bar",
+                {
+                    "name": "bar",
+                    "homepage": "https://example.com/foo/bar",
+                    "backend": "GitLab",
+                    "version_url": "https://example.com/foo/bar",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://gitlab.com",
+                {
+                    "name": "",
+                    "homepage": "https://gitlab.com",
+                    "backend": "GitLab",
+                    "version_url": "https://gitlab.com",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://gitlab.com/",
+                {
+                    "name": "",
+                    "homepage": "https://gitlab.com",
+                    "backend": "GitLab",
+                    "version_url": "https://gitlab.com",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://gitlab.com/owner",
+                {
+                    "name": "",
+                    "homepage": "https://gitlab.com/owner",
+                    "backend": "GitLab",
+                    "version_url": "https://gitlab.com/owner",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "gitlab.com",
+                {
+                    "name": "",
+                    "homepage": "https://gitlab.com",
+                    "backend": "GitLab",
+                    "version_url": "https://gitlab.com",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "",
+                {
+                    "name": "",
+                    "homepage": "",
+                    "backend": "GitLab",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
+        ]
+        for url, expected in partial_cases:
+            self.assertEqual(backend.GitlabBackend.parse_url(url), expected)
 
 
 if __name__ == "__main__":
