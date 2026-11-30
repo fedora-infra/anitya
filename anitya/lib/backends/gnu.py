@@ -9,6 +9,7 @@ Authors:
 """
 
 import re
+from urllib.parse import urlparse
 
 import six
 
@@ -19,11 +20,7 @@ DEFAULT_REGEX = 'href="([0-9][0-9.]*)/"'
 
 
 class GnuBackend(BaseBackend):
-    """The custom class for project hosted on gnu.org.
-
-    This backend allows to specify a version_url and a regex that will
-    be used to retrieve the version information.
-    """
+    """The backend class for projects hosted by the GNU project."""
 
     name = "GNU project"
     default_version_scheme = "RPM"
@@ -106,15 +103,23 @@ class GnuBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        valid_prefixes = (
-            "https://ftpmirror.gnu.org",
-            "http://ftpmirror.gnu.org",
-            "https://ftp.gnu.org",
-            "http://ftp.gnu.org",
-            "https://www.gnu.org/software/",
-            "http://www.gnu.org/software/",
-        )
-        return url.startswith(valid_prefixes)
+        if not url:
+            return False
+
+        if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", url):
+            url = f"https://{url}"
+
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https", "ftp"):
+            return False
+
+        hostname = (parsed.hostname or "").lower()
+        if hostname in ("ftpmirror.gnu.org", "ftp.gnu.org"):
+            return True
+        if hostname in ("www.gnu.org", "gnu.org"):
+            path = parsed.path.strip("/")
+            return path == "software" or path.startswith("software/")
+        return False
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -127,22 +132,43 @@ class GnuBackend(BaseBackend):
         Returns:
             Dictionary containing project related data.
         """
-        clean_url = url.split("?")[0].split("#")[0].rstrip("/")
-        clean_url = re.sub(
-            r"/[^/]+\.(?:tar|t[bglx]z|tbz2|zip|gz|xz|bz2|sig)$", "", clean_url
-        )
-        clean_url = clean_url.rstrip("/")
-
-        if "/software/" in clean_url:
-            path = clean_url.split("/software/")[-1].strip("/")
-            name = path.split("/")[0]
-        elif "/gnu/" in clean_url:
-            path = clean_url.split("/gnu/")[-1].strip("/")
-            name = path.split("/")[0]
+        if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", url):
+            url_to_parse = f"https://{url}"
         else:
-            name = clean_url.split("/")[-1]
+            url_to_parse = url
 
-        homepage = f"https://ftpmirror.gnu.org/{name}/"
+        parsed = urlparse(url_to_parse)
+        path = parsed.path.strip("/")
+        path = re.sub(
+            r"/[^/]+\.(?:tar|t[bglx]z|tbz2|zip|gz|xz|bz2|sig)$", "", f"/{path}"
+        ).strip("/")
+
+        parts = [p for p in path.split("/") if p]
+        if "software" in parts:
+            idx = parts.index("software")
+            name = parts[idx + 1] if len(parts) > idx + 1 else ""
+        elif "gnu" in parts:
+            idx = parts.index("gnu")
+            name = parts[idx + 1] if len(parts) > idx + 1 else ""
+        elif parts:
+            name = parts[0]
+        else:
+            name = ""
+
+        if name.lower() in (
+            "ftpmirror.gnu.org",
+            "ftp.gnu.org",
+            "www.gnu.org",
+            "gnu.org",
+            "pub",
+        ):
+            name = ""
+
+        if name:
+            homepage = f"https://ftpmirror.gnu.org/{name}/"
+        else:
+            homepage = "https://ftpmirror.gnu.org/"
+
         version_url = homepage
         version_scheme = cls.default_version_scheme
         backend = cls.name
