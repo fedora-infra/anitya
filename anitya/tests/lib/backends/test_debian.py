@@ -189,14 +189,31 @@ class DebianBackendtests(DatabaseTestCase):
                 "http://ftp.debian.org/debian/pool/main/q/qpdf/"
             )
         )
+        self.assertTrue(
+            backend.DebianBackend.is_url_valid(
+                "ftp.debian.org/debian/pool/main/q/qpdf/"
+            )
+        )
         self.assertFalse(backend.DebianBackend.is_url_valid("https://example.com"))
+        self.assertFalse(
+            backend.DebianBackend.is_url_valid(
+                "https://evil-ftp.debian.org/debian/pool/main/q/qpdf/"
+            )
+        )
+        self.assertFalse(
+            backend.DebianBackend.is_url_valid(
+                "https://ftp.debian.org.attacker.com/debian/pool/main/q/qpdf/"
+            )
+        )
 
     def test_parse_url(self):
         """Test the parse_url function of the Debian backend."""
         cases = [
             ("https://ftp.debian.org/debian/pool/main/q/qpdf/", "qpdf", "main", "q"),
             ("http://ftp.debian.org/debian/pool/main/q/qpdf/", "qpdf", "main", "q"),
+            ("ftp.debian.org/debian/pool/main/q/qpdf/", "qpdf", "main", "q"),
             ("https://ftp.debian.org/debian/pool/main/q/qpdf", "qpdf", "main", "q"),
+            ("https://ftp.debian.org/debian/pool/main/qpdf", "qpdf", "main", "q"),
             (
                 "https://ftp.debian.org/debian/pool/main/libg/libgnupg-interface-perl/",
                 "libgnupg-interface-perl",
@@ -250,6 +267,24 @@ class DebianBackendtests(DatabaseTestCase):
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that partial or directory URLs pre-fill safely without crashing."""
+        directory_urls = [
+            ("https://ftp.debian.org", "ftp.debian.org"),
+            ("https://ftp.debian.org/", "ftp.debian.org"),
+            ("https://ftp.debian.org/debian/pool", ""),
+            ("https://ftp.debian.org/debian/pool/", ""),
+            ("https://ftp.debian.org/debian/pool/main/", "main"),
+            ("https://ftp.debian.org/debian/pool/main/q/", "q"),
+            ("", ""),
+        ]
+        for url, exp_name in directory_urls:
+            with self.subTest(url=url):
+                res = backend.DebianBackend.parse_url(url)
+                self.assertEqual(res["name"], exp_name)
+                self.assertEqual(res["backend"], "Debian project")
+                self.assertEqual(res["version_scheme"], "RPM")
 
 
 if __name__ == "__main__":
