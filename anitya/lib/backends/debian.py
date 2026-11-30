@@ -9,6 +9,7 @@ Authors:
 """
 
 import re
+from urllib.parse import urlparse
 
 from anitya.lib.backends import BaseBackend, get_versions_by_regex
 
@@ -47,7 +48,6 @@ class DebianBackend(BaseBackend):
         Returns:
             str: url used for version checking
         """
-
         if project.name.startswith("lib"):
             short = project.name[:4]
         else:
@@ -86,7 +86,10 @@ class DebianBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return url.startswith(("https://ftp.debian.org", "http://ftp.debian.org"))
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
+        parsed = urlparse(url)
+        return parsed.hostname == "ftp.debian.org"
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -109,20 +112,31 @@ class DebianBackend(BaseBackend):
         clean_url = clean_url.rstrip("/")
 
         section = "main"
-        if "/pool/" in clean_url:
-            path = clean_url.split("/pool/")[-1].strip("/")
+        if "/pool/" in clean_url or clean_url.endswith("/pool"):
+            path = clean_url.split("/pool")[-1].strip("/")
             parts = [p for p in path.split("/") if p]
-            section = parts[0]
-            name = parts[-1]
+            if len(parts) >= 2:
+                section = parts[0]
+                name = parts[-1]
+            elif parts:
+                name = parts[0]
+            else:
+                name = ""
         else:
-            name = clean_url.split("/")[-1]
+            name = clean_url.split("/")[-1] if clean_url else ""
 
         if name.startswith("lib"):
             short = name[:4]
-        else:
+        elif name:
             short = name[0]
+        else:
+            short = ""
 
-        homepage = f"http://ftp.debian.org/debian/pool/{section}/{short}/{name}/"
+        if short and name:
+            homepage = f"http://ftp.debian.org/debian/pool/{section}/{short}/{name}/"
+        else:
+            homepage = f"http://ftp.debian.org/debian/pool/{section}/"
+
         version_url = homepage
         version_scheme = cls.default_version_scheme
         backend = cls.name
