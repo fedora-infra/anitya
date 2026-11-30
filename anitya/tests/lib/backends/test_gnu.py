@@ -36,7 +36,7 @@ BACKEND = "GNU project"
 
 
 class GnuBackendtests(DatabaseTestCase):
-    """custom backend tests."""
+    """GNU backend tests."""
 
     def setUp(self):
         """Set up the environnment, ran before every tests."""
@@ -166,6 +166,7 @@ class GnuBackendtests(DatabaseTestCase):
 
     def test_is_url_valid(self):
         """Test the is_url_valid function of the GNU backend."""
+        # Valid http / https / ftp URLs
         self.assertTrue(
             backend.GnuBackend.is_url_valid("https://ftpmirror.gnu.org/gnash/")
         )
@@ -178,13 +179,55 @@ class GnuBackendtests(DatabaseTestCase):
         self.assertTrue(
             backend.GnuBackend.is_url_valid("http://ftp.gnu.org/gnu/gnash/")
         )
+        self.assertTrue(backend.GnuBackend.is_url_valid("ftp://ftp.gnu.org/gnu/sed/"))
+        self.assertTrue(backend.GnuBackend.is_url_valid("ftp://ftpmirror.gnu.org/sed/"))
         self.assertTrue(
             backend.GnuBackend.is_url_valid("https://www.gnu.org/software/gnash/")
         )
         self.assertTrue(
             backend.GnuBackend.is_url_valid("http://www.gnu.org/software/gnash/")
         )
+        self.assertTrue(
+            backend.GnuBackend.is_url_valid("https://gnu.org/software/gnash/")
+        )
+        self.assertTrue(
+            backend.GnuBackend.is_url_valid("http://gnu.org/software/gnash/")
+        )
+
+        # Schemeless URLs
+        self.assertTrue(backend.GnuBackend.is_url_valid("ftpmirror.gnu.org/gnash/"))
+        self.assertTrue(backend.GnuBackend.is_url_valid("ftp.gnu.org/gnu/sed/"))
+        self.assertTrue(backend.GnuBackend.is_url_valid("www.gnu.org/software/gnash/"))
+        self.assertTrue(backend.GnuBackend.is_url_valid("gnu.org/software/gnash/"))
+
+        # Attacker and spoofed domains
+        self.assertFalse(
+            backend.GnuBackend.is_url_valid("https://ftpmirror.gnu.org.attacker.com")
+        )
+        self.assertFalse(
+            backend.GnuBackend.is_url_valid("https://ftp.gnu.org.evil.com")
+        )
+        self.assertFalse(
+            backend.GnuBackend.is_url_valid(
+                "https://www.gnu.org.attacker.com/software/sed"
+            )
+        )
+        self.assertFalse(
+            backend.GnuBackend.is_url_valid("https://attacker.com/ftpmirror.gnu.org")
+        )
+
+        # Non-software or root paths on gnu.org / www.gnu.org
+        self.assertFalse(
+            backend.GnuBackend.is_url_valid("https://www.gnu.org/licenses/")
+        )
+        self.assertFalse(backend.GnuBackend.is_url_valid("https://www.gnu.org/"))
+        self.assertFalse(backend.GnuBackend.is_url_valid("https://gnu.org/"))
+
+        # Invalid URLs and schemes
         self.assertFalse(backend.GnuBackend.is_url_valid("https://example.com"))
+        self.assertFalse(backend.GnuBackend.is_url_valid("git://ftp.gnu.org/gnu/sed"))
+        self.assertFalse(backend.GnuBackend.is_url_valid(""))
+        self.assertFalse(backend.GnuBackend.is_url_valid(None))
 
     def test_parse_url(self):
         """Test the parse_url function of the GNU backend."""
@@ -192,11 +235,17 @@ class GnuBackendtests(DatabaseTestCase):
             ("https://ftpmirror.gnu.org/gnash/", "gnash"),
             ("https://ftpmirror.gnu.org/gnash", "gnash"),
             ("http://ftpmirror.gnu.org/gnash/", "gnash"),
+            ("ftpmirror.gnu.org/gnash/", "gnash"),
             ("https://ftp.gnu.org/gnu/gnash/", "gnash"),
+            ("ftp.gnu.org/gnu/sed/", "sed"),
+            ("ftp://ftp.gnu.org/gnu/sed/", "sed"),
             ("http://ftp.gnu.org/pub/gnu/gnash/", "gnash"),
             ("https://ftp.gnu.org/gnu/gnash/gnash-0.8.10.tar.gz", "gnash"),
             ("https://ftp.gnu.org/gnu/gnash/gnash-0.8.10.tar.xz.sig", "gnash"),
             ("https://www.gnu.org/software/gnash/", "gnash"),
+            ("https://gnu.org/software/gnash/", "gnash"),
+            ("www.gnu.org/software/gnash/", "gnash"),
+            ("gnu.org/software/gnash/", "gnash"),
             ("http://www.gnu.org/software/gnash/manual/", "gnash"),
             ("https://ftpmirror.gnu.org/gnash?tab=files#readme", "gnash"),
         ]
@@ -211,6 +260,27 @@ class GnuBackendtests(DatabaseTestCase):
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)
+
+    def test_parse_url_directory_and_root(self):
+        """Test parse_url with directory-only and root URLs."""
+        root_cases = [
+            "https://ftpmirror.gnu.org/",
+            "https://ftpmirror.gnu.org",
+            "https://ftp.gnu.org/gnu/",
+            "https://ftp.gnu.org/pub/",
+            "https://www.gnu.org/software/",
+            "https://ftp.gnu.org/pub/gnu/",
+        ]
+        expected = {
+            "name": "",
+            "homepage": "https://ftpmirror.gnu.org/",
+            "backend": "GNU project",
+            "version_url": "https://ftpmirror.gnu.org/",
+            "version_scheme": "RPM",
+        }
+        for url in root_cases:
+            with self.subTest(url=url):
+                self.assertEqual(backend.GnuBackend.parse_url(url), expected)
 
 
 if __name__ == "__main__":
