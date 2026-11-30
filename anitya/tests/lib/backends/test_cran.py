@@ -151,7 +151,22 @@ class CranBackendTests(DatabaseTestCase):
                 "https://cran.r-project.org/package=tidyverse"
             )
         )
+        self.assertTrue(
+            backend.CranBackend.is_url_valid(
+                "cran.r-project.org/web/packages/tidyverse/"
+            )
+        )
         self.assertFalse(backend.CranBackend.is_url_valid("https://example.com"))
+        self.assertFalse(
+            backend.CranBackend.is_url_valid(
+                "https://evil-cran.r-project.org/web/packages/tidyverse/"
+            )
+        )
+        self.assertFalse(
+            backend.CranBackend.is_url_valid(
+                "https://cran.r-project.org.attacker.com/foo"
+            )
+        )
 
     def test_parse_url(self):
         """Test the parse_url function of the CRAN backend."""
@@ -161,6 +176,7 @@ class CranBackendTests(DatabaseTestCase):
                 "tidyverse",
             ),
             ("https://cran.r-project.org/web/packages/tidyverse", "tidyverse"),
+            ("cran.r-project.org/web/packages/tidyverse/", "tidyverse"),
             ("https://cran.r-project.org/package=tidyverse", "tidyverse"),
             (
                 "https://cran.r-project.org/web/packages/tidyverse/index.html",
@@ -191,6 +207,24 @@ class CranBackendTests(DatabaseTestCase):
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that partial or directory CRAN URLs pre-fill safely without crashing."""
+        directory_cases = [
+            ("https://cran.r-project.org", ""),
+            ("https://cran.r-project.org/", ""),
+            ("https://cran.r-project.org/web/packages", ""),
+            ("https://cran.r-project.org/web/packages/", ""),
+            ("https://cran.r-project.org/package=", ""),
+        ]
+        for url, exp_name in directory_cases:
+            with self.subTest(url=url):
+                res = backend.CranBackend.parse_url(url)
+                self.assertEqual(res["name"], exp_name)
+                self.assertEqual(res["homepage"], "https://cran.r-project.org/")
+                self.assertEqual(res["backend"], "CRAN (R)")
+                self.assertEqual(res["version_url"], "https://cran.r-project.org/")
+                self.assertEqual(res["version_scheme"], "RPM")
 
     def test_check_feed(self):
         """Test the check_feed method of the CRAN backend."""

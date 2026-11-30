@@ -39,6 +39,7 @@ JSON API instead:
 
 import json
 import logging
+from urllib.parse import urlparse
 
 import requests
 
@@ -174,7 +175,10 @@ class CranBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "cran.r-project.org" in url
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
+        parsed = urlparse(url)
+        return parsed.hostname == "cran.r-project.org"
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -192,13 +196,25 @@ class CranBackend(BaseBackend):
             clean_url = clean_url[:-11]
 
         if "package=" in clean_url:
-            name = clean_url.split("package=")[-1].split("/")[0]
+            path = clean_url.split("package=")[-1].strip("/")
+            name = path.split("/")[0] if path else None
         elif "/web/packages/" in clean_url:
-            name = clean_url.split("/web/packages/")[-1].split("/")[0]
+            path = clean_url.split("/web/packages/")[-1].strip("/")
+            name = path.split("/")[0] if path else None
         else:
-            name = clean_url.split("/")[-1]
+            parsed = urlparse(
+                clean_url if "://" in clean_url else f"https://{clean_url}"
+            )
+            parts = [p for p in parsed.path.strip("/").split("/") if p]
+            name = parts[-1] if parts else None
 
-        homepage = f"https://cran.r-project.org/web/packages/{name}/"
+        if not name or name in ("cran.r-project.org", "web", "packages"):
+            name = ""
+
+        if name:
+            homepage = f"https://cran.r-project.org/web/packages/{name}/"
+        else:
+            homepage = "https://cran.r-project.org/"
         version_url = homepage
         version_scheme = cls.default_version_scheme
         backend = cls.name
