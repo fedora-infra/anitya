@@ -10,7 +10,7 @@ Authors:
 """
 
 import logging
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 from anitya.lib.backends import BaseBackend
 from anitya.lib.exceptions import AnityaPluginException
@@ -134,7 +134,16 @@ class NpmjsBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "npmjs.com" in url or "npmjs.org" in url
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
+        parsed = urlparse(url)
+        return parsed.hostname in (
+            "www.npmjs.com",
+            "npmjs.com",
+            "www.npmjs.org",
+            "npmjs.org",
+            "registry.npmjs.org",
+        )
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -147,14 +156,29 @@ class NpmjsBackend(BaseBackend):
         Returns:
             Dictionary containing project related data.
         """
-        clean_url = url.split("?")[0].split("#")[0].rstrip("/")
-        path = clean_url.split("/package/")[-1]
-        parts = path.split("/")
-        if parts[0].startswith("@") and len(parts) >= 2:
-            name = f"{parts[0]}/{parts[1]}"
+        clean_url = url if "://" in url else f"https://{url}"
+        parsed = urlparse(clean_url)
+        path = parsed.path.strip("/")
+        parts = [p for p in path.split("/") if p]
+
+        name = ""
+        if "package" in parts:
+            idx = parts.index("package")
+            subparts = parts[idx + 1 :]
         else:
-            name = parts[0]
-        homepage = f"https://www.npmjs.com/package/{name}"
+            subparts = parts
+
+        if subparts:
+            if subparts[0].startswith("@"):
+                if len(subparts) >= 2:
+                    name = f"{subparts[0]}/{subparts[1]}"
+            else:
+                name = subparts[0]
+
+        if name:
+            homepage = f"https://www.npmjs.com/package/{name}"
+        else:
+            homepage = "https://www.npmjs.com/"
         version_url = homepage
         version_scheme = cls.default_version_scheme
         backend = cls.name

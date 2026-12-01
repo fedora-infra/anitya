@@ -478,7 +478,22 @@ class NpmjsBackendtests(DatabaseTestCase):
         self.assertTrue(
             backend.NpmjsBackend.is_url_valid("http://www.npmjs.org/package/request")
         )
+        self.assertTrue(
+            backend.NpmjsBackend.is_url_valid("https://registry.npmjs.org/request")
+        )
+        self.assertTrue(backend.NpmjsBackend.is_url_valid("npmjs.com/package/express"))
         self.assertFalse(backend.NpmjsBackend.is_url_valid("https://example.com"))
+        self.assertFalse(
+            backend.NpmjsBackend.is_url_valid("https://evil-npmjs.com/package/express")
+        )
+        self.assertFalse(
+            backend.NpmjsBackend.is_url_valid(
+                "https://npmjs.com.attacker.com/package/express"
+            )
+        )
+        self.assertFalse(
+            backend.NpmjsBackend.is_url_valid("https://example.com/?q=npmjs.org")
+        )
 
     def test_get_version_url_scoped(self):
         """Test that get_version_url percent-encodes scoped package names."""
@@ -505,6 +520,11 @@ class NpmjsBackendtests(DatabaseTestCase):
                 "lodash",
             ),
             ("https://www.npmjs.org/package/request", "request"),
+            ("npmjs.com/package/express", "express"),
+            ("https://www.npmjs.com/express", "express"),
+            ("https://www.npmjs.com/package/express/v/4.18.2", "express"),
+            ("https://www.npmjs.com/package/@angular/core/v/17.0.0", "@angular/core"),
+            ("https://registry.npmjs.org/@angular/core", "@angular/core"),
         ]
         for url, exp_name in cases:
             with self.subTest(url=url):
@@ -527,6 +547,27 @@ class NpmjsBackendtests(DatabaseTestCase):
             "version_scheme": "Semantic",
         }
         self.assertEqual(backend.NpmjsBackend.parse_url(scoped_url), exp_scoped)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that root or incomplete npmjs URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://www.npmjs.com",
+            "https://www.npmjs.com/",
+            "https://www.npmjs.com/package",
+            "https://www.npmjs.com/package/",
+            "https://www.npmjs.com/package/@angular",
+            "npmjs.com",
+        ]
+        for url in directory_urls:
+            with self.subTest(url=url):
+                exp = {
+                    "name": "",
+                    "homepage": "https://www.npmjs.com/",
+                    "backend": "npmjs",
+                    "version_url": "https://www.npmjs.com/",
+                    "version_scheme": "Semantic",
+                }
+                self.assertEqual(backend.NpmjsBackend.parse_url(url), exp)
 
 
 if __name__ == "__main__":
