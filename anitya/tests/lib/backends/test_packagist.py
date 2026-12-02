@@ -138,7 +138,7 @@ class PackagistBackendtests(DatabaseTestCase):
         self.assertEqual(obs, exp)
 
     def test_get_version_url_with_full_url(self):
-        """Assert that vendor is extracted when version_url is a full URL."""
+        """Assert that vendor is extracted when version_url is a full or schemeless URL."""
         project = models.Project(
             name="php-code-coverage",
             version_url="https://packagist.org/packages/phpunit/php-code-coverage",
@@ -147,8 +147,20 @@ class PackagistBackendtests(DatabaseTestCase):
         exp = "https://packagist.org/packages/phpunit/php-code-coverage.json"
 
         obs = backend.PackagistBackend.get_version_url(project)
-
         self.assertEqual(obs, exp)
+
+        project.version_url = (
+            "packagist.org/packages/phpunit/php-code-coverage?tab=readme#versions"
+        )
+        self.assertEqual(backend.PackagistBackend.get_version_url(project), exp)
+
+        project.version_url = (
+            "https://www.packagist.org/packages/phpunit/php-code-coverage"
+        )
+        self.assertEqual(backend.PackagistBackend.get_version_url(project), exp)
+
+        project.version_url = "https://example.com/foo/bar"
+        self.assertEqual(backend.PackagistBackend.get_version_url(project), "")
 
     def test_packagist_get_versions(self):
         """Test the get_versions function of the packagist backend."""
@@ -249,6 +261,9 @@ class PackagistBackendtests(DatabaseTestCase):
         invalid_urls = [
             "https://example.com",
             "https://github.com/foo/bar",
+            "https://evil-packagist.org/packages/phpunit/php-code-coverage",
+            "https://packagist.org.attacker.com/packages/phpunit/php-code-coverage",
+            "https://example.com/?q=packagist.org",
         ]
         for url in invalid_urls:
             self.assertFalse(backend.PackagistBackend.is_url_valid(url))
@@ -277,16 +292,26 @@ class PackagistBackendtests(DatabaseTestCase):
         for url in urls:
             self.assertEqual(backend.PackagistBackend.parse_url(url), exp)
 
-        invalid_urls = [
+    def test_parse_url_directory_prefill(self):
+        """Test that root or incomplete Packagist URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://packagist.org",
             "https://packagist.org/",
+            "https://packagist.org/packages",
             "https://packagist.org/packages/",
             "https://packagist.org/packages/phpunit",
             "packagist.org",
-            "https://example.com/foo/bar",
         ]
-        for url in invalid_urls:
-            with self.assertRaises(AnityaPluginException):
-                backend.PackagistBackend.parse_url(url)
+        for url in directory_urls:
+            with self.subTest(url=url):
+                exp = {
+                    "name": "",
+                    "homepage": "https://packagist.org/",
+                    "backend": "Packagist",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(backend.PackagistBackend.parse_url(url), exp)
 
     def test_check_duplicate(self):
         """Test the check_duplicate method of Packagist backend."""
