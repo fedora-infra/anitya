@@ -234,7 +234,22 @@ class PearBackendtests(DatabaseTestCase):
         self.assertTrue(
             backend.PearBackend.is_url_valid("https://pear.php.net/package/PHP_UML")
         )
+        self.assertTrue(
+            backend.PearBackend.is_url_valid("https://www.pear.php.net/package/Auth/")
+        )
+        self.assertTrue(backend.PearBackend.is_url_valid("pear.php.net/package/Auth"))
         self.assertFalse(backend.PearBackend.is_url_valid("https://example.com"))
+        self.assertFalse(
+            backend.PearBackend.is_url_valid("https://evil-pear.php.net/package/Auth")
+        )
+        self.assertFalse(
+            backend.PearBackend.is_url_valid(
+                "https://pear.php.net.attacker.com/package/Auth"
+            )
+        )
+        self.assertFalse(
+            backend.PearBackend.is_url_valid("https://example.com/?q=pear.php.net")
+        )
 
     def test_parse_url(self):
         """Test the parse_url function of the Pear backend."""
@@ -255,6 +270,11 @@ class PearBackendtests(DatabaseTestCase):
                 "Auth",
             ),
             ("https://pear.php.net/other/Auth", "Auth"),
+            ("pear.php.net/package/Auth", "Auth"),
+            (
+                "https://pear.php.net/package-info.php?view=releases&package=Auth-1.2.3",
+                "Auth",
+            ),
         ]
         for url, exp_name in cases:
             with self.subTest(url=url):
@@ -267,6 +287,28 @@ class PearBackendtests(DatabaseTestCase):
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that root or directory PEAR URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://pear.php.net",
+            "https://pear.php.net/",
+            "https://pear.php.net/package",
+            "https://pear.php.net/package/",
+            "https://pear.php.net/package-info.php",
+            "https://pear.php.net/package-info.php?package=",
+            "pear.php.net",
+        ]
+        for url in directory_urls:
+            with self.subTest(url=url):
+                exp = {
+                    "name": "",
+                    "homepage": "https://pear.php.net/",
+                    "backend": "PEAR",
+                    "version_url": "https://pear.php.net/",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(backend.PearBackend.parse_url(url), exp)
 
 
 if __name__ == "__main__":
