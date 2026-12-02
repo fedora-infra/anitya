@@ -286,14 +286,20 @@ class GiteaBackendtests(DatabaseTestCase):
         valid_urls = [
             "https://codeberg.org/freedroid/freedroid-src.git",
             "http://codeberg.org/freedroid/freedroid-src.git",
+            "https://www.codeberg.org/forgejo/forgejo",
             "codeberg.org/freedroid/freedroid-src.git",
         ]
         for url in valid_urls:
             self.assertTrue(backend.GiteaBackend.is_url_valid(url))
 
         invalid_urls = [
+            "",
             "https://example.com",
             "http://example.com/foo/bar",
+            "https://codeberg.org.attacker.com/forgejo/forgejo",
+            "codeberg.org.attacker.com/forgejo/forgejo",
+            "https://codeberg.org@attacker.com/forgejo/forgejo",
+            "ftp://codeberg.org/forgejo/forgejo",
         ]
         for url in invalid_urls:
             self.assertFalse(backend.GiteaBackend.is_url_valid(url))
@@ -342,16 +348,24 @@ class GiteaBackendtests(DatabaseTestCase):
         self.assertEqual(res_no_scheme["name"], "forgejo")
         self.assertEqual(res_no_scheme["homepage"], "codeberg.org/forgejo/forgejo")
 
-        # Test invalid URLs
-        invalid_urls = [
+    def test_parse_url_directory_prefill(self):
+        """Test that parse_url pre-fills empty fields for incomplete URLs."""
+        incomplete_urls = [
+            "",
             "https://codeberg.org/",
             "https://codeberg.org/forgejo",
             "codeberg.org",
-            "https://example.com/foo/bar",
         ]
-        for url in invalid_urls:
-            with self.assertRaises(AnityaPluginException):
-                backend.GiteaBackend.parse_url(url)
+        exp = {
+            "name": "",
+            "homepage": "https://codeberg.org/",
+            "backend": "Gitea",
+            "version_url": "",
+            "version_scheme": "RPM",
+        }
+        for url in incomplete_urls:
+            with self.subTest(url=url):
+                self.assertEqual(backend.GiteaBackend.parse_url(url), exp)
 
     def test_parse_url_preserves_repository_name(self):
         """Test that parse_url removes only a literal .git suffix and slashes."""
