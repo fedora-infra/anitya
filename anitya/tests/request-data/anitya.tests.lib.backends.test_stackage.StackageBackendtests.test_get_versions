@@ -1,0 +1,436 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      From:
+      - admin@fedoraproject.org
+      If-modified-since:
+      - Thu, 01 Jan 1970 00:00:00 GMT
+      User-Agent:
+      - Anitya 2.5.0 at release-monitoring.org
+    method: GET
+    uri: https://www.stackage.org/package/cpphs
+  response:
+    body:
+      string: "<!doctype html><!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en\">
+        <![endif]--><!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en\">
+        <![endif]--><!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en\">
+        <![endif]--><!--[if gt IE 8]><!--><html class=\"no-js\" lang=\"en\"> <!--<![endif]--><head><meta
+        charset=\"UTF-8\"><link href=\"//fonts.googleapis.com/css?family=Lato:400,700\"
+        rel=\"stylesheet\" type=\"text/css\"><link rel=\"search\" type=\"application/opensearchdescription+xml\"
+        title=\"Stackage.org hoogle\" href=\"/static/opensearchhoogle.xml\"><link
+        rel=\"search\" type=\"application/opensearchdescription+xml\" title=\"Stackage.org
+        package page\" href=\"/static/opensearchpackage.xml\"><title>cpphs :: Stackage
+        Server</title><meta name=\"og:site_name\" content=\"Stackage\"><meta name=\"twitter:card\"
+        content=\"summary\"><meta name=\"og:title\" content=\"cpphs\"><meta name=\"viewport\"
+        content=\"width=device-width,initial-scale=1\"><link href=\"https://www.stackage.org/feed\"
+        type=\"application/atom+xml\" rel=\"alternate\" title=\"Recent Stackage snapshots\">\n<link
+        rel=\"stylesheet\" href=\"https://www.stackage.org/static/combined/d9jEluDQ.css\"><link
+        rel=\"stylesheet\" href=\"https://www.stackage.org/static/combined/kYdVr3eT.css\"><style>form.hoogle{margin-bottom:20px}form.hoogle
+        .search{width:25em}form.hoogle input{margin-bottom:0}.exact-lookup{display:inline-block;margin-left:1em}.wrap{padding-left:0
+        !important;padding-right:0 !important;margin-right:0 !important;margin-left:0
+        !important}h3{color:#777}.table.snapshots{width:auto;margin-left:auto}.version{font-weight:bold}#disqus_thread{margin-top:2em}#upvote{margin-left:-1em}.fa-google-plus-square{color:#dd4b39\n}.fa-facebook-square{color:#3b5998\n}.fa-twittersquare{color:#0088cc\n}.social{border-top:1px
+        solid #ddd;padding-top:0.5em;margin-bottom:0.5em;margin-top:0.5em;border-bottom:1px
+        solid #ddd;padding-bottom:0.5em}.social .fa-thumbs-o-up{color:rgba(0, 39,
+        59, 0.34902);cursor:pointer}.social .fa-thumbs-o-up:hover{color:#3f4549\n
+        \ }.social .fa-thumbs-up{cursor:pointer}.dependencies{margin-top:0.5em;padding-top:0.5em}.docs{margin-top:0.5em;border-top:1px
+        solid #ddd;padding-top:0.5em}.docs ul{list-style-type:none}.docs ul li{line-height:1.5em
+        }.docs,.docs ul,.docs li{position:relative}.docs ul{list-style:none;padding-left:10px}.docs
+        li::before,.docs li::after{content:\"\";position:absolute;left:-12px}.docs
+        li::before{border-top:1px solid #DDD;top:9px;width:8px;height:0}.docs li::after{border-left:1px
+        solid #DDD;height:100%;width:0px;top:0}.docs ul > li:last-child::after{height:9px}.docs
+        > ul > li::after{border-left:none}.docs > ul > li::before{border-top:none}.downloads{margin-left:1em}.fa-plus-square{color:rgba(0,
+        39, 59, 0.34902);cursor:pointer}.fa-plus-square:hover{color:#3f4549\n}@media
+        (max-width: 767px) {.table.snapshots{margin-top:1em;margin-left:-8px}.container{padding-left:15px
+        !important;padding-right:15px !important;margin-right:0 !important;margin-left:0
+        !important}}.markdown-container{margin-top:1em;border-top:1px solid #ddd;padding-top:1em;margin-bottom:0em;border-bottom:1px
+        solid #ddd;padding-bottom:1em;background:#f4f4f4}.markdown-container h1,.markdown-container
+        h2,.markdown-container h3,.markdown-container h4,.markdown-container h5{color:#333;margin-top:0.5em;margin-bottom:0.5em;font-weight:normal}.markdown-container
+        h2,.markdown-container h3,.markdown-container h4,.markdown-container h5{margin-top:1em}.markdown-container
+        h1{font-size:3em}.markdown-container h2{font-size:2em}.markdown-container
+        h3{font-size:1.5em}.markdown-container h4,.markdown-container h5{font-size:1.2em}.markdown-container
+        ul,.markdown-container ol,.markdown-container p{margin-top:0.5em}.markdown-container
+        ul,.markdown-container ol{padding-left:1em}.markdown-container pre,.markdown-container
+        pre code,.markdown-container code{font-family:ubuntu mono, dejavu sans mono,
+        monospace;background:#f8f8f8}.markdown-container pre{padding:1em}.changelog-container{margin-top:0.5em}.changelog-container
+        h1{font-size:1.2em}.changelog-container h2,.changelog-container h3,.changelog-container
+        h4,.changelog-container h5{font-size:1.2em}h2.changes-title{margin-top:1em;font-size:1.5em;color:#555}.readme-container{margin-top:1em}.hidden{display:none}.expanding{position:relative}.expanding
+        .bottom-gradient{display:none;bottom:0;position:absolute;width:100%;cursor:pointer;height:150px;line-height:150px;text-align:center;background:-moz-linear-gradient(top,
+        rgba(244,244,244,0) 0%, rgba(244,244,244,1) 100%);background:-webkit-gradient(linear,
+        left top, left bottom, color-stop(0%,rgba(244,244,244,0)), color-stop(100%,rgba(244,244,244,1)));background:-webkit-linear-gradient(top,
+        rgba(244,244,244,0) 0%,rgba(244,244,244,1) 100%);background:-o-linear-gradient(top,
+        rgba(244,244,244,0) 0%,rgba(244,244,244,1) 100%);background:-ms-linear-gradient(top,
+        rgba(244,244,244,0) 0%,rgba(244,244,244,1) 100%);background:linear-gradient(to
+        bottom, rgba(244,244,244,0) 0%,rgba(244,244,244,1) 100%);filter:progid:DXImageTransform.Microsoft.gradient(
+        startColorstr='#00f4f4f4', endColorstr='#f4f4f4',GradientType=0 )}.expanding
+        .bottom-gradient:hover .fa{color:#000}.expanding .fa{font-size:5em;color:#666;line-height:150px;margin-top:25px}.expanding.collapsed{height:300px;overflow:hidden}.expanding.collapsed
+        .bottom-gradient{display:block}.likes{margin-right:1em}.no-tags{color:#888}.tag-count{border:0.1em
+        solid #d8d8d8;padding:0 0.25em;border-radius:0.25em;color:#999;font-size:0.8em}.tag-count:hover{border:0.1em
+        solid #333;color:#333;cursor:pointer;text-decoration:none}.tag-count.tagged{background:#06537d;border:none;color:#fff}div.plain-text{white-space:pre-wrap}.deprecated{color:#aaa}.deprecated
+        h1,.deprecated h2,.deprecated h3,.deprecated h4,.deprecated h5,.deprecated
+        a{color:#aaa}.deprecated .package-deprecation-warning{color:red}.deprecated
+        .in-favour-of{color:#333}.deprecated .in-favour-of .in-favour-of-list a{color:#08c}.add-to-nightly{border:1px
+        solid black;padding:0.5em;background:#eef}html{position:relative;min-height:100%}body{background:#f0f0f0;font-family:'Lato',
+        sans-serif;font-size:16px;margin-bottom:4em;padding-bottom:2em}code,pre{color:#555;font-family:\"ubuntu
+        mono\", monospace}.brand > img{height:20px}.navbar-inverse{margin-bottom:1em}.navbar-inverse
+        .navbar-inner{background:#0981c3}.navbar-inverse .navbar-inner .btn-navbar{background:#0981c3}.navbar-inverse
+        .navbar-inner *{color:#fff !important\n}.navbar-inverse .nav .active>a,.navbar-inverse
+        .nav .active>a:hover,.navbar-inverse .nav .active>a:focus{background:#0981c3
+        !important}.navbar-inner{border-color:#06537d !important}footer{background:#0981c3;border-top:1px
+        solid #ddd;color:#fff;position:absolute;bottom:0;left:0;width:100%}footer
+        p{margin:1em 0;padding:0 1em}footer a{color:#fff;font-weight:bold}.alert{margin-top:1em}h1,h2,h3,h4,h5{color:#06537d\n}.content{line-height:30px}</style><!--[if
+        lt IE 9]><script src=\"//html5shiv.googlecode.com/svn/trunk/html5.js\"></script><![endif]--><script>document.documentElement.className
+        = document.documentElement.className.replace(/\\bno-js\\b/,'js');</script></head><body><div
+        id=\"main\" role=\"main\"><div class=\"navbar navbar-inverse navbar-static-top\"><div
+        class=\"navbar-inner\"><div class=\"container\"><button class=\"btn btn-navbar\"
+        type=\"button\" data-toggle=\"collapse\" data-target=\".nav-collapse\"><span
+        class=\"icon-bar\"></span>\n<span class=\"icon-bar\"></span>\n<span class=\"icon-bar\"></span>\n</button>\n<a
+        class=\"brand\" href=\"/\"><img src=\"/static/img/stackage.png\" title=\"Stackage\">\n</a>\n<div
+        class=\"nav-collapse collapse\"><ul class=\"nav\"><li> <a href=\"/#about\">About</a></li>\n<li>
+        <a href=\"/snapshots\">Snapshots</a></li>\n<li> <a href=\"/lts\">LTS</a></li>\n<li>
+        <a href=\"/nightly\">Nightly</a></li>\n<li> <a href=\"https://github.com/commercialhaskell/stackage#frequently-asked-questions\">FAQ</a></li>\n<li>
+        <a href=\"/blog\">Blog</a></li>\n</ul>\n</div>\n</div>\n</div>\n</div>\n<div
+        class=\"container\"><div class=\"container content \" id=\"snapshot-home\"><div
+        class=\"row\"><div class=\"span12\"><h1>cpphs</h1><p class=\"synopsis\">A
+        liberalised re-implementation of cpp, the C pre-processor.</p><table><tr><td
+        align=\"right\"><a href=\"https://www.stackage.org/lts-24.69\">LTS Haskell
+        24.69</a>:</td><td><span class=\"version\"><a href=\"https://www.stackage.org/lts-24.69/package/cpphs\">1.20.10</a></span></td></tr><tr><td
+        align=\"right\"><a href=\"https://www.stackage.org/nightly-2026-12-01\">Stackage
+        Nightly 2026-12-01</a>:</td><td><span class=\"version\"><a href=\"https://www.stackage.org/nightly-2026-12-01/package/cpphs\">1.20.10</a></span></td></tr><tr><td
+        align=\"right\">Latest on Hackage:</td><td><a href=\"https://hackage.haskell.org/package/cpphs\"><span
+        class=\"version\">1.20.10</span></a></td></tr></table><p><a href=\"https://www.stackage.org/package/cpphs/snapshots\">See
+        all snapshots <code>cpphs</code> appears in</a></p></div></div><div class=\"row\"><div
+        class=\"span12\"><div class=\"authorship\"><span class=\"license\">LicenseRef-LGPL
+        licensed </span>by <strong class=\"author\"><a href=\"/cdn-cgi/l/email-protection#367b575a55595a5b1861575a5a575553765b531855595b\">Malcolm
+        Wallace</a></strong></div><div class=\"maintainer\">Maintained by <strong
+        class=\"author\">Andreas Abel</strong></div><div class=\"pantry-version\">This
+        version can be pinned in stack with:<code>cpphs-1.20.10@sha256:0eb819ca1fbcb13ac004cd4577fd177859054bc391834d55129f4fd8f1bda1ce,3051</code></div><div
+        class=\"docs\"><h4>Module documentation for 1.20.10</h4><form class=\"hoogle\"
+        action=\"https://www.stackage.org/nightly-2026-12-01/hoogle\"><input class=\"search\"
+        type=\"search\" autofocus name=\"q\" value=\"\" placeholder=\"Hoogle Search
+        Phrase\">\n<input class=\"btn\" type=\"submit\" value=\"Search\">\n<input
+        type=\"hidden\" name=\"package\" value=\"cpphs\">\n<label class=\"checkbox
+        exact-lookup\" for=\"exact\" title=\"Only find identifiers matching your search
+        term precisely\"><input type=\"checkbox\" name=\"exact\" id=\"exact\">\nExact
+        lookup</label>\n</form>\n<ul class=\"docs-list\"><li>Language<ul class=\"docs-list\"><li>Language.Preprocessor<ul
+        class=\"docs-list\"><li><a href=\"https://www.stackage.org/haddock/nightly-2026-12-01/cpphs-1.20.10/Language-Preprocessor-Cpphs.html\">Language.Preprocessor.Cpphs</a>\n</li>\n<li><a
+        href=\"https://www.stackage.org/haddock/nightly-2026-12-01/cpphs-1.20.10/Language-Preprocessor-Unlit.html\">Language.Preprocessor.Unlit</a>\n</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n</div></div></div></div><div
+        class=\"container content\" id=\"snapshot-home\"><div class=\"row\"><div class=\"span12\"><div
+        class=\"dependencies\" id=\"dependencies\">Depends on 4 packages<em>(<a href=https://www.stackage.org/nightly-2026-12-01/package/cpphs-1.20.10/deps>full
+        list with versions</a>)</em>:<div class=\"dep-list\"><a href=\"https://www.stackage.org/package/base\"
+        title=\"&gt;=4.9 &amp;&amp; &lt;5\">base</a>, <a href=\"https://www.stackage.org/package/directory\"
+        title=\"&lt;1.4\">directory</a>, <a href=\"https://www.stackage.org/package/polyparse\"
+        title=\"&gt;=1.13 &amp;&amp; &lt;1.14\">polyparse</a>, <a href=\"https://www.stackage.org/package/time\"
+        title=\"&gt;=1.5 &amp;&amp; &lt;2\">time</a></div></div><div class=\"reverse-dependencies\"
+        id=\"reverse-dependencies\">Used by 3 packages in <b>nightly-2026-12-01</b><em>(<a
+        href=https://www.stackage.org/nightly-2026-12-01/package/cpphs-1.20.10/revdeps>full
+        list with versions</a>)</em>:<div class=\"dep-list\"><a href=\"https://www.stackage.org/package/hlint\"
+        title=\"&gt;=1.20.1\">hlint</a>, <a href=\"https://www.stackage.org/package/hse-cpp\"
+        title=\"&gt;=0\">hse-cpp</a>, <a href=\"https://www.stackage.org/package/HTF\"
+        title=\"&gt;=1.19\">HTF</a></div></div></div></div></div><div class=\"markdown-container
+        readme-container\"><div class=\"container content\"><div class=\"row\"><div
+        class=\"span12 expanding\"><p><a href=\"http://hackage.haskell.org/package/cpphs\"><img
+        src=\"https://img.shields.io/hackage/v/cpphs.svg?label=Hackage\" alt=\"Hackage
+        version\" /></a>\n<a href=\"https://www.stackage.org/package/cpphs\"><img
+        src=\"https://www.stackage.org/package/cpphs/badge/lts?label=Stackage\" alt=\"Stackage
+        LTS version\" /></a>\n<a href=\"https://stackage.org/nightly/package/cpphs\"><img
+        src=\"https://stackage.org/package/cpphs/badge/nightly\" alt=\"cpphs on Stackage
+        Nightly\" /></a>\n<a href=\"https://github.com/haskell-pkg-janitors/cpphs/actions\"><img
+        src=\"https://github.com/haskell-pkg-janitors/cpphs/workflows/Haskell-CI/badge.svg\"
+        alt=\"Cabal build\" /></a></p>\n<h1>cpphs</h1>\n<p>A liberalised re-implementation
+        of <code>cpp</code>, the C pre-processor.</p>\n<p><code>cpphs</code> is a
+        re-implementation of the C pre-processor that is both more compatible with
+        Haskell,\nand itself written in Haskell so that it can be distributed with
+        compilers.</p>\n<p>This version of the C pre-processor is pretty-much feature-complete
+        and compatible with traditional (K&amp;R) pre-processors.\nAdditional features
+        include: a plain-text mode; an option to unlit literate code files; and an
+        option to turn off macro-expansion.</p>\n<h2>Usage</h2>\n<pre><code>cpphs
+        \ [filename | -Dsym | -Dsym=val | -Ipath]+  [-Ofile]\n       [ --include=file
+        ]*\n       [ --nomacro | --noline | --nowarn | --strip | --strip-eol |\n         --pragma
+        | --text | --hashes | --layout | --unlit |\n         --linepragma ]*\n       [
+        --cpp compatopts ]\n</code></pre>\n<p>For fuller details, see <a href=\"docs/index.html\">docs/index.html</a>.</p>\n<p>If
+        you want to use <code>cpphs</code> as a completely drop-in replacement for
+        the\nreal cpp, that is, to accept the same arguments, and have broadly\nthe
+        same behaviour in response to them, then use the <code>--cpp</code> compatibility\noption.</p>\n<h2>Copyright</h2>\n<p>(c)
+        2004-2017 Malcolm Wallace (<a href=\"/cdn-cgi/l/email-protection#9ad7fbf6f9f5f6f7b4cdfbf6f6fbf9ffdaf7ffb4f9f5f7\"><span
+        class=\"__cf_email__\" data-cfemail=\"0b466a6768646766255c6a67676a686e4b666e25686466\">[email&#160;protected]</span></a>)</p>\n<h2>Licence</h2>\n<p>These
+        library modules are distributed under the terms of the LGPL.\nThe application
+        module <code>cpphs.hs</code> is GPL.</p>\n<p>This software comes with no warranty.
+        \ Use at your own risk.</p>\n<p>If you have a commercial use for cpphs, and
+        feel the terms of the (L)GPL\nare too onerous, you have the option of distributing
+        unmodified binaries\n(only, not sources) under the terms of a different licence
+        (see\nLICENCE-commercial).</p>\n<h2>Website</h2>\n<p>Description see: <a href=\"https://hackage.haskell.org/package/cpphs\">https://hackage.haskell.org/package/cpphs</a></p>\n<p>Old
+        homepage: <a href=\"https://archives.haskell.org/projects.haskell.org/cpphs/\">https://archives.haskell.org/projects.haskell.org/cpphs/</a></p>\n<div
+        class=\"bottom-gradient\"><i class=\"fa fa-angle-down\"></i></div></div></div></div></div><div
+        class=\"container content\" id=\"changes\"><div class=\"row\"><div class=\"span12\"><h2
+        class=\"changes-title\">Changes</h2></div></div></div><div class=\"markdown-container
+        changelog-container content\"><div class=\"container\"><div class=\"row\"><div
+        class=\"span12 expanding\"><h2>Version 1.20.10</h2>\n<p><em>Andreas Abel,
+        2025-09-14</em></p>\n<ul>\n<li>Drop support for GHC 7.</li>\n<li>Remove cabal
+        flag <code>old-locale</code>.</li>\n<li>Compatibility with <code>{-# LANGUAGE
+        RecordDotSyntax #-}</code> (Lennart Augustsson).</li>\n<li>Build tested with
+        GHC 8.0 - 9.14 alpha1.</li>\n</ul>\n<h2>Version 1.20</h2>\n<ul>\n<li>bugfixes
+        for <code>#if defined(FOO) &amp;&amp; FOO(a,b)</code></li>\n<li>(1.20.1):
+        fix version number</li>\n<li>(1.20.2): ensure all input/output is UTF8, regardless
+        of locale</li>\n<li>(1.20.3): detect an absolute windows path with a drive
+        letter in a #include</li>\n<li>(1.20.4): more windows path handling</li>\n<li>(1.20.5):
+        revert change in 1.20.4</li>\n<li>(1.20.6): minor bugfix for crash in obscure
+        corner case</li>\n<li>(1.20.7): bugfix for windows drive letter in #include</li>\n<li>(1.20.8):
+        another bugfix for windows drive letter in #include</li>\n</ul>\n<h2>Version
+        1.19</h2>\n<ul>\n<li>expose more of the cpphs API</li>\n<li>allow the static
+        linking exception to the LGPL</li>\n<li>(1.19.1): don\u2019t warn about trailing
+        comments in #ifdefs</li>\n<li>(1.19.2): fix build error</li>\n<li>(1.19.3):
+        bugfix for hlint ticket #161 - interaction of \u2013unlit/\u2013linepragma</li>\n</ul>\n<h2>Version
+        1.18</h2>\n<ul>\n<li>better lexing of Template Haskell single quotes (thanks
+        to Stefan Wehr)</li>\n<li>(1.18.1): fix incomplete pattern match</li>\n<li>(1.18.2):
+        bugfix for erroneous boolean intepretation of some macro\nexpansions in #if
+        clauses</li>\n<li>(1.18.3): further rewrites of the #if expression parser</li>\n<li>(1.18.4):
+        fix the accidental flipping of comment-stripping behaviour\nwith \u2013cpp
+        -traditional flags</li>\n<li>(1.18.5): fix a bug with windows filepath directory
+        separators in a\n#include</li>\n<li>(1.18.6): bugfix to reject a macro usage
+        with different arity than\nits definition</li>\n<li>(1.18.7): bugfix to accept
+        a #include with absolute filepath</li>\n<li>(1.18.8): fix version number</li>\n<li>(1.18.9):
+        accept #if defined foo as well as #if defined(foo)</li>\n</ul>\n<h2>Version
+        1.17</h2>\n<ul>\n<li>recursively evaluate #if expressions after macro expansion
+        (fix)</li>\n<li>(1.17.1): report the right version with cpphs \u2013version</li>\n</ul>\n<h2>Version
+        1.16</h2>\n<ul>\n<li>fix interaction of runCpphsReturningSymTab with \u2013nomacro</li>\n</ul>\n<h2>Version
+        1.15</h2>\n<ul>\n<li>Fix the interaction of \u2013nomacro with \u2013strip.</li>\n<li>Fix
+        the error message received when # appears without a command.</li>\n</ul>\n<h2>Version
+        1.14</h2>\n<ul>\n<li>New API to return symbol table after processing.</li>\n</ul>\n<h2>Version
+        1.13</h2>\n<ul>\n<li>Accept -U cmdline option for compatibility with cpp.</li>\n</ul>\n<h2>Version
+        1.12</h2>\n<ul>\n<li>Allow it to build with ghc-7.2.</li>\n</ul>\n<h2>Version
+        1.11</h2>\n<ul>\n<li>API change: runCpphs, cppIfdef, and macroPass are now
+        in the IO monad.</li>\n</ul>\n<h2>Version 1.10</h2>\n<ul>\n<li>New command-line
+        option: \u201C\u2013linepragma\u201D\nIt converts #line droppings into {-#
+        LINE #-}.</li>\n</ul>\n<h2>Version 1.9</h2>\n<ul>\n<li>Bugfix for #undef.</li>\n</ul>\n<h2>Version
+        1.8</h2>\n<ul>\n<li>Bugfix for off-by-one error in line numbers with \u2013include=file.</li>\n</ul>\n<h2>Version
+        1.7</h2>\n<ul>\n<li>Bugfix in interaction of \u2013unlit with \\end{code}</li>\n</ul>\n<h2>Version
+        1.6</h2>\n<ul>\n<li>New command-line option: \u201C\u2013include=filename\u201D.</li>\n<li>New
+        command-line option: \u201C\u2013strip-eol\u201D for comment-stripping.</li>\n<li>Line
+        pragmas can have filenames containing spaces.</li>\n</ul>\n<h2>Version 1.5</h2>\n<ul>\n<li>Parametrised
+        macro-calls now permitted in #ifdef\u2019s.</li>\n<li>Recursive textual expansion
+        now permitted in #ifdef\u2019s.</li>\n<li>Better options-handling when used
+        as a library.</li>\n<li>Various small bugfixes</li>\n</ul>\n<h2>Version 1.4</h2>\n<ul>\n<li>Added
+        a \u201C\u2013pragma\u201D option to retain #pragma in the output.</li>\n<li>Fixed
+        a number of obscure corner cases involving the interaction of\nmultiple features
+        e.g. foo##<strong>LINE</strong>.</li>\n<li>Added the \u201C\u2013nowarn\u201D
+        option.</li>\n</ul>\n<h2>Version 1.3</h2>\n<ul>\n<li>Added a \u201C\u2013cpp\u201D
+        option for drop-in compatibility with standard cpp.\nIt causes cpphs to accept
+        standard cpp flags and translate\nthem to cpphs equivalents.  Compatibility
+        options include: -o, -ansi,\n-traditional, -stdc, -x, -include, -P, -C, -CC,
+        -A.  The file\nbehaviour is different too - if two filenames are given on
+        the\ncommandline, then the second is treated as the output location.</li>\n<li>Fixed
+        a corner-case bug in evaluating chained and overlapping #ifdefs.</li>\n</ul>\n<h2>Version
+        1.2</h2>\n<ul>\n<li>Re-arranged the source files into hierarchical libraries.</li>\n<li>Exposed
+        the library interface as an installable Cabal package, with\nHaddock documentation.</li>\n<li>Added
+        the \u2013unlit option, for removing literate-style comments.</li>\n</ul>\n<h2>Version
+        1.1</h2>\n<ul>\n<li>Fix the .cabal way of building cpphs.</li>\n<li>Update
+        the \u2013version reported (forgotten in 1.0, which still reports 0.9)</li>\n<li>No
+        longer throws an error when given an empty file as input.</li>\n</ul>\n<h2>Version
+        1.0</h2>\n<ul>\n<li>Add a compatibility script cpphs.compat, allowing cpphs
+        to act as\na drop-in replacement for cpp, e.g.\nghc -cpp -pgmP cpphs.compat</li>\n<li>Place
+        quotes around replacements for special macros <strong>FILE</strong>, <strong>DATE</strong>,\nand
+        <strong>TIME</strong>.</li>\n<li>If no files are specified, read from stdin.</li>\n<li>Ignore
+        #! lines (e.g. in scripts)</li>\n<li>Parse -D commandline options once only,
+        and consistently with cpp,\ni.e. -Dfoo means foo=1</li>\n<li>Fix compatibility
+        with preprocessors like hsc2hs, which use\nnon-cpp directives like #def.  They
+        are now passed through to the\noutput with a warning to stderr.</li>\n</ul>\n<h2>Version
+        0.9</h2>\n<ul>\n<li>Bugfix for ghc-6.4 -O: flush the output buffer.</li>\n</ul>\n<h2>Version
+        0.8</h2>\n<ul>\n<li>Added the \u2013text option, to signify the input should
+        not\nbe lexed as Haskell.  This causes macros to be defined or expanded\nregardless
+        of their location within comments, string delimiters, etc.</li>\n<li>Shuffle
+        a few files around to make it easier to say \u2018hmake cpphs\u2019.\nThere
+        is also now a runhugs script to invoke cpphs nicely.</li>\n</ul>\n<h2>Version
+        0.7</h2>\n<ul>\n<li>Enable the <strong>FILE</strong>, <strong>LINE</strong>,
+        <strong>DATE</strong>, and <strong>TIME</strong> specials, which\ncan be useful
+        for creating DIY error messages.</li>\n</ul>\n<h2>Version 0.6</h2>\n<ul>\n<li>Recognise
+        and ignore the #pragma cpp directive.</li>\n<li>Fix beginning-of-file bug,
+        where in \u2013noline mode, a # cpp directive\nat the top of the file appeared
+        in the output.</li>\n<li>Fix chained parenthesised boolean exprs in #if, e.g.\n#if
+        ( foo ) &amp;&amp; ( bar )</li>\n<li>Fix precedence in chained unparenthesised
+        boolean exprs in #if, e.g.\n#if foo &amp;&amp; bar || baz &amp;&amp; frob</li>\n<li>For
+        better compatibility with cpp, and because otherwise\nthere are certain constructs
+        that cannot be expressed, we no\nlonger permit whitespace in a <!-- raw HTML
+        omitted -->#define<!-- raw HTML omitted --> between the\nsymbolname and an
+        opening parenthesis, e.g.\n#define f (f\u2019 id)\nPreviously, this was interpreted
+        as a parametrised macro,\nwith arguments in the parens, and no expansion.
+        \ Now, the space\nindicates that this is a textual replacement, and the parenthesised\nexpression
+        is in fact the replacement.</li>\n</ul>\n<h2>Version 0.5</h2>\n<ul>\n<li>Added
+        a \u2013version flag to report the version number.</li>\n<li>Renamed \u2013stringise
+        to \u2013hashes, and use it to turn on ## catenation\nas well.</li>\n<li>Bugfix
+        for #if 1, previously taken as false.</li>\n<li>Bugfix for \u2013nolines:
+        it no longer adds extra spurious newlines.</li>\n<li>File inclusion now looks
+        in the directory of the calling file.</li>\n<li>Failure to find an include
+        file is now merely a warning to stderr\nrather than an error.</li>\n<li>Added
+        a \u2013layout flag.  Previously, line continuations in a macro\ndefinition
+        were always preserved in the output, permitting use\nof the Haskell layout
+        rule even inside a macro.  The default is now\nto remove line continuations
+        for conformance with cpp, but the option\nof using \u2013layout is still possible.</li>\n</ul>\n<h2>Version
+        0.4</h2>\n<ul>\n<li>New flag -Ofile to redirect output</li>\n<li>Bugfix for
+        precedence in   #if !False &amp;&amp; False</li>\n<li>Bugfix for whitespace
+        between # and if</li>\n<li>Bugfix for #define F \u201Cblah\u201D; #include
+        F</li>\n</ul>\n<h2>Version 0.3</h2>\n<ul>\n<li>Bugfix for recursive macro
+        expansion.</li>\n<li>New flag \u2013strip to remove C comments even outside
+        cpp directives.</li>\n<li>New flag \u2013stringise to recognise the # stringise
+        operator in macros.</li>\n</ul>\n<h2>Version 0.2</h2>\n<ul>\n<li>New flag
+        \u2013noline to eliminate #line directives from output.</li>\n<li>Add symbol-replacement
+        and macro-expansion.</li>\n<li>New flag \u2013nomacro to turn off symbol/macro-expansion.</li>\n</ul>\n<h2>2004-Apr-21</h2>\n<ul>\n<li>Now
+        accept multi-line # commands via the \\ line continuation operator.\nThe original
+        file line numbering is preserved in the output by\nsome tricky acrobatics.</li>\n</ul>\n<h2>Version
+        0.1</h2>\n<ul>\n<li>Initial release.</li>\n</ul>\n<div class=\"bottom-gradient\"><i
+        class=\"fa fa-angle-down\"></i></div></div></div></div></div></div>\n<footer
+        class=\"text-center\"><p>Stackage is a service provided by the\n<a href=\"https://haskell.foundation\">Haskell
+        Foundation</a>\n\u2502&nbsp;Originally developed by\n<a href=\"https://www.fpcomplete.com/\">FP
+        Complete</a>\n</p>\n</footer>\n<script data-cfasync=\"false\" src=\"/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js\"></script><script
+        src=\"https://www.stackage.org/static/combined/KkkNZOBL.js\"></script><script
+        src=\"https://www.stackage.org/static/combined/bPfKWATx.js\"></script><script>$(function(){\n
+        \ hljs.initHighlightingOnLoad();\n\n  $('.expanding').each(function(){\n    var
+        $this = $(this);\n    if ($this.height() > 300) {\n      $this.addClass('collapsed');\n
+        \     $this.find('.bottom-gradient').click(function(){\n        $this.removeClass('collapsed');\n
+        \     });\n    }\n  });\n});\n</script></div><!-- Prompt IE 6 users to install
+        Chrome Frame. Remove this if you want to support IE 6.  chromium.org/developers/how-tos/chrome-frame-getting-started
+        --><!--[if lt IE 7 ]><script src=\"//ajax.googleapis.com/ajax/libs/chrome-frame/1.0.3/CFInstall.min.js\"></script><script>window.attachEvent('onload',function(){CFInstall.check({mode:'overlay'})})</script><![endif]--><script
+        async src=\"https://www.googletagmanager.com/gtag/js?id=UA-36928035-2\"></script><script>window.dataLayer
+        = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js',
+        new Date());gtag('config', 'UA-36928035-2');</script></body></html>"
+    headers:
+      CF-RAY:
+      - a639ac59ad8d24ed-VIE
+      Cache-Control:
+      - max-age=3600
+      Connection:
+      - keep-alive
+      Content-Encoding:
+      - zstd
+      Content-Type:
+      - text/html; charset=utf-8
+      Date:
+      - Wed, 02 Dec 2026 10:33:25 GMT
+      Nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      Report-To:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=%2FC8LUNf%2BasCgbSXAZaEJi3ANh0dyWl62xx8zce94FvRDRrw5hRlYEHzPioQ%2Bt1vsAiAwkfmiGMOnPlzPPX40KuYD6PL5Ee3PZHbrGsijHjoRd5GDze84jzjCjjCNcyFjKt0z"}]}'
+      Server:
+      - cloudflare
+      Transfer-Encoding:
+      - chunked
+      alt-svc:
+      - h3=":443"; ma=86400
+      cf-cache-status:
+      - EXPIRED
+      last-modified:
+      - Wed, 02 Dec 2026 10:33:25 GMT
+      vary:
+      - Accept-Encoding, Accept, Accept-Language
+      via:
+      - 1.1 Caddy
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      From:
+      - admin@fedoraproject.org
+      If-modified-since:
+      - Thu, 01 Jan 1970 00:00:00 GMT
+      User-Agent:
+      - Anitya 2.5.0 at release-monitoring.org
+    method: GET
+    uri: https://www.stackage.org/package/nonexistent-package-xyz-12345
+  response:
+    body:
+      string: "<!doctype html><!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en\">
+        <![endif]--><!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en\">
+        <![endif]--><!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en\">
+        <![endif]--><!--[if gt IE 8]><!--><html class=\"no-js\" lang=\"en\"> <!--<![endif]--><head><meta
+        charset=\"UTF-8\"><link href=\"//fonts.googleapis.com/css?family=Lato:400,700\"
+        rel=\"stylesheet\" type=\"text/css\"><link rel=\"search\" type=\"application/opensearchdescription+xml\"
+        title=\"Stackage.org hoogle\" href=\"/static/opensearchhoogle.xml\"><link
+        rel=\"search\" type=\"application/opensearchdescription+xml\" title=\"Stackage.org
+        package page\" href=\"/static/opensearchpackage.xml\"><title>Not Found ::
+        Stackage Server</title><meta name=\"og:site_name\" content=\"Stackage\"><meta
+        name=\"twitter:card\" content=\"summary\"><meta name=\"og:title\" content=\"Not
+        Found\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><link
+        href=\"https://www.stackage.org/feed\" type=\"application/atom+xml\" rel=\"alternate\"
+        title=\"Recent Stackage snapshots\">\n<link rel=\"stylesheet\" href=\"https://www.stackage.org/static/combined/d9jEluDQ.css\"><style>html{position:relative;min-height:100%}body{background:#f0f0f0;font-family:'Lato',
+        sans-serif;font-size:16px;margin-bottom:4em;padding-bottom:2em}code,pre{color:#555;font-family:\"ubuntu
+        mono\", monospace}.brand > img{height:20px}.navbar-inverse{margin-bottom:1em}.navbar-inverse
+        .navbar-inner{background:#0981c3}.navbar-inverse .navbar-inner .btn-navbar{background:#0981c3}.navbar-inverse
+        .navbar-inner *{color:#fff !important\n}.navbar-inverse .nav .active>a,.navbar-inverse
+        .nav .active>a:hover,.navbar-inverse .nav .active>a:focus{background:#0981c3
+        !important}.navbar-inner{border-color:#06537d !important}footer{background:#0981c3;border-top:1px
+        solid #ddd;color:#fff;position:absolute;bottom:0;left:0;width:100%}footer
+        p{margin:1em 0;padding:0 1em}footer a{color:#fff;font-weight:bold}.alert{margin-top:1em}h1,h2,h3,h4,h5{color:#06537d\n}.content{line-height:30px}</style><!--[if
+        lt IE 9]><script src=\"//html5shiv.googlecode.com/svn/trunk/html5.js\"></script><![endif]--><script>document.documentElement.className
+        = document.documentElement.className.replace(/\\bno-js\\b/,'js');</script></head><body><div
+        id=\"main\" role=\"main\"><div class=\"navbar navbar-inverse navbar-static-top\"><div
+        class=\"navbar-inner\"><div class=\"container\"><button class=\"btn btn-navbar\"
+        type=\"button\" data-toggle=\"collapse\" data-target=\".nav-collapse\"><span
+        class=\"icon-bar\"></span>\n<span class=\"icon-bar\"></span>\n<span class=\"icon-bar\"></span>\n</button>\n<a
+        class=\"brand\" href=\"/\"><img src=\"/static/img/stackage.png\" title=\"Stackage\">\n</a>\n<div
+        class=\"nav-collapse collapse\"><ul class=\"nav\"><li> <a href=\"/#about\">About</a></li>\n<li>
+        <a href=\"/snapshots\">Snapshots</a></li>\n<li> <a href=\"/lts\">LTS</a></li>\n<li>
+        <a href=\"/nightly\">Nightly</a></li>\n<li> <a href=\"https://github.com/commercialhaskell/stackage#frequently-asked-questions\">FAQ</a></li>\n<li>
+        <a href=\"/blog\">Blog</a></li>\n</ul>\n</div>\n</div>\n</div>\n</div>\n<div
+        class=\"container\"><h1>Not Found</h1>\n<p>/package/nonexistent-package-xyz-12345</p>\n</div>\n<footer
+        class=\"text-center\"><p>Stackage is a service provided by the\n<a href=\"https://haskell.foundation\">Haskell
+        Foundation</a>\n\u2502&nbsp;Originally developed by\n<a href=\"https://www.fpcomplete.com/\">FP
+        Complete</a>\n</p>\n</footer>\n<script src=\"https://www.stackage.org/static/combined/KkkNZOBL.js\"></script></div><!--
+        Prompt IE 6 users to install Chrome Frame. Remove this if you want to support
+        IE 6.  chromium.org/developers/how-tos/chrome-frame-getting-started --><!--[if
+        lt IE 7 ]><script src=\"//ajax.googleapis.com/ajax/libs/chrome-frame/1.0.3/CFInstall.min.js\"></script><script>window.attachEvent('onload',function(){CFInstall.check({mode:'overlay'})})</script><![endif]--><script
+        async src=\"https://www.googletagmanager.com/gtag/js?id=UA-36928035-2\"></script><script>window.dataLayer
+        = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js',
+        new Date());gtag('config', 'UA-36928035-2');</script></body></html>"
+    headers:
+      Age:
+      - '891'
+      CF-RAY:
+      - a639ac5d4a201430-FRA
+      Cache-Control:
+      - max-age=3600
+      Connection:
+      - keep-alive
+      Content-Encoding:
+      - zstd
+      Content-Type:
+      - text/html; charset=utf-8
+      Date:
+      - Wed, 02 Dec 2026 10:33:25 GMT
+      Nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      Report-To:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=aWvpVRyXRfgMYRL%2FM%2B8P9%2FxeVH%2F3ofXK%2BElibHUPnjLGaOJppD8QXbLS%2Bx6hUja0wkeM8Jtr9Pu2OYUkoLFSK7ax9%2BNi1BvnBjFpttc%2F3vZKAtQWI%2FBMGw08RR9cDkUv1kFB"}]}'
+      Server:
+      - cloudflare
+      Transfer-Encoding:
+      - chunked
+      alt-svc:
+      - h3=":443"; ma=86400
+      cf-cache-status:
+      - HIT
+      vary:
+      - Accept-Encoding, Accept, Accept-Language
+      via:
+      - 1.1 Caddy
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 404
+      message: Not Found
+version: 1
