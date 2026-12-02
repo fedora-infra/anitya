@@ -39,6 +39,44 @@ class GiteaBackend(BaseBackend):
         "https://codeberg.org/forgejo/forgejo",
     ]
 
+    @staticmethod
+    def _extract_repo_parts(path: str):
+        """
+        Extract repository path segments after stripping known Gitea subpaths and ``.git``.
+
+        Args:
+            path (str): URL path component to inspect.
+
+        Returns:
+            tuple: ``(parts, has_subpath)`` where ``parts`` is the list of non-empty
+            path segments and ``has_subpath`` indicates whether a subpath was stripped.
+        """
+        clean_path = path.strip("/")
+        has_subpath = False
+        for subpath in (
+            "/releases",
+            "/tags",
+            "/src",
+            "/commits",
+            "/branches",
+            "/issues",
+            "/pulls",
+            "/archive",
+            "/raw",
+            "/wiki",
+            "/activity",
+            "/forks",
+            "/stars",
+            "/watchers",
+        ):
+            if subpath in f"/{clean_path}":
+                clean_path = f"/{clean_path}".split(subpath)[0].strip("/")
+                has_subpath = True
+
+        path_no_git = utilities.remove_suffix(clean_path.rstrip("/"), ".git").strip("/")
+        parts = [p for p in path_no_git.split("/") if p]
+        return parts, has_subpath
+
     @classmethod
     def get_version_url(cls, project):
         """Method called to retrieve the url used to check for new version
@@ -67,29 +105,7 @@ class GiteaBackend(BaseBackend):
             clean = f"https://{clean}"
         parsed = urlparse(clean)
         host = f"{parsed.scheme}://{parsed.netloc}"
-        path = parsed.path.strip("/")
-
-        for subpath in (
-            "/releases",
-            "/tags",
-            "/src",
-            "/commits",
-            "/branches",
-            "/issues",
-            "/pulls",
-            "/archive",
-            "/raw",
-            "/wiki",
-            "/activity",
-            "/forks",
-            "/stars",
-            "/watchers",
-        ):
-            if subpath in f"/{path}":
-                path = f"/{path}".split(subpath)[0].strip("/")
-
-        path = utilities.remove_suffix(path.rstrip("/"), ".git")
-        parts = [p for p in path.split("/") if p]
+        parts, _ = cls._extract_repo_parts(parsed.path)
         if len(parts) < 2:
             return ""
 
@@ -146,9 +162,12 @@ class GiteaBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return url.startswith(("https://codeberg.org", "http://codeberg.org")) or (
-            not url.startswith(("http://", "https://"))
-            and url.startswith("codeberg.org")
+        if not url:
+            return False
+        parsed = urlparse(url if "://" in url else f"https://{url}")
+        return parsed.scheme in ("http", "https") and parsed.hostname in (
+            "codeberg.org",
+            "www.codeberg.org",
         )
 
     @classmethod
@@ -161,47 +180,20 @@ class GiteaBackend(BaseBackend):
 
         Returns:
             Dictionary containing project related data.
-
-        Raises:
-            AnityaPluginException: If URL cannot be parsed into a valid project.
         """
         orig_url = url
-        if not cls.is_url_valid(orig_url):
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
-
         parsed_orig = urlparse(orig_url if "://" in orig_url else f"https://{orig_url}")
-        path = parsed_orig.path.strip("/")
         host = parsed_orig.netloc or "codeberg.org"
 
-        has_subpath = False
-        for subpath in (
-            "/releases",
-            "/tags",
-            "/src",
-            "/commits",
-            "/branches",
-            "/issues",
-            "/pulls",
-            "/archive",
-            "/raw",
-            "/wiki",
-            "/activity",
-            "/forks",
-            "/stars",
-            "/watchers",
-        ):
-            if subpath in f"/{path}":
-                path = f"/{path}".split(subpath)[0].strip("/")
-                has_subpath = True
-
-        path_no_git = utilities.remove_suffix(path, ".git").strip("/")
-        parts = [p for p in path_no_git.split("/") if p]
+        parts, has_subpath = cls._extract_repo_parts(parsed_orig.path)
         if len(parts) < 2:
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
+            return {
+                "name": "",
+                "homepage": f"https://{host}/",
+                "backend": cls.name,
+                "version_url": "",
+                "version_scheme": cls.default_version_scheme,
+            }
 
         owner = parts[0]
         repo = parts[1]
