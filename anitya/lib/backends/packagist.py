@@ -34,6 +34,29 @@ class PackagistBackend(BaseBackend):
     ]
 
     @classmethod
+    def _clean_path_parts(cls, path: str):
+        """Strip Packagist prefixes, subpaths, and extensions into path segments."""
+        clean = path.strip("/")
+        if "packages/" in clean:
+            clean = clean.split("packages/")[-1]
+        elif clean == "packages":
+            return []
+
+        for subpath in (
+            "/stats",
+            "/dependents",
+            "/suggesters",
+            "/security-advisories",
+            "/abandonments",
+        ):
+            if subpath in clean:
+                clean = clean.split(subpath)[0].rstrip("/")
+
+        clean = utilities.remove_suffix(clean.rstrip("/"), ".json")
+        clean = utilities.remove_suffix(clean, ".git")
+        return [p for p in clean.split("/") if p]
+
+    @classmethod
     def get_version_url(cls, project):
         """Method called to retrieve the url used to check for new version
         of the project provided, project that relies on the backend of this plugin.
@@ -45,21 +68,24 @@ class PackagistBackend(BaseBackend):
         Returns:
             str: url used for version checking
         """
-        vendor = None
+        vendor = ""
         if project.version_url:
-            cleaned = (
-                project.version_url.replace("https://packagist.org/packages/", "")
-                .replace("http://packagist.org/packages/", "")
-                .strip("/")
-            )
-            vendor = cleaned.split("/")[0] if cleaned else None
-        elif project.homepage and "packagist.org/packages/" in project.homepage:
-            cleaned = (
-                project.homepage.replace("https://packagist.org/packages/", "")
-                .replace("http://packagist.org/packages/", "")
-                .strip("/")
-            )
-            vendor = cleaned.split("/")[0] if cleaned else None
+            raw = project.version_url.strip()
+            if "://" in raw or raw.startswith(("packagist.org/", "www.packagist.org/")):
+                if not cls.is_url_valid(raw):
+                    return ""
+                parsed = urlparse(raw if "://" in raw else f"https://{raw}")
+                parts = cls._clean_path_parts(parsed.path)
+                vendor = parts[0] if parts else ""
+            else:
+                clean = raw.split("?")[0].split("#")[0].strip("/")
+                vendor = clean.split("/")[0] if clean else ""
+        elif project.homepage:
+            raw = project.homepage.strip()
+            if cls.is_url_valid(raw):
+                parsed = urlparse(raw if "://" in raw else f"https://{raw}")
+                parts = cls._clean_path_parts(parsed.path)
+                vendor = parts[0] if parts else ""
 
         if vendor and project.name:
             name = project.name.strip("/")
@@ -144,7 +170,10 @@ class PackagistBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "packagist.org" in url
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
+        parsed = urlparse(url)
+        return parsed.hostname in ("packagist.org", "www.packagist.org")
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -156,47 +185,21 @@ class PackagistBackend(BaseBackend):
 
         Returns:
             Dictionary containing project related data.
-
-        Raises:
-            AnityaPluginException: If URL cannot be parsed into a valid project.
         """
-        orig_url = url
-        if not cls.is_url_valid(orig_url):
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
+        clean_url = url if "://" in url else f"https://{url}"
+        parsed = urlparse(clean_url)
+        parts = cls._clean_path_parts(parsed.path)
 
-        if not url.startswith(("http://", "https://")):
-            url = f"https://{url}"
-        parsed = urlparse(url)
-        path = parsed.path.strip("/")
+        if len(parts) >= 2:
+            vendor = parts[0]
+            name = parts[1]
+            homepage = f"https://packagist.org/packages/{vendor}/{name}"
+            version_url = vendor
+        else:
+            name = ""
+            homepage = "https://packagist.org/"
+            version_url = ""
 
-        if "packages/" in path:
-            path = path.split("packages/")[-1]
-
-        for subpath in (
-            "/stats",
-            "/dependents",
-            "/suggesters",
-            "/security-advisories",
-            "/abandonments",
-        ):
-            if subpath in path:
-                path = path.split(subpath)[0].rstrip("/")
-
-        path = utilities.remove_suffix(path.rstrip("/"), ".json")
-        path = utilities.remove_suffix(path, ".git")
-
-        parts = [p for p in path.split("/") if p]
-        if len(parts) < 2:
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
-
-        vendor = parts[0]
-        name = parts[1]
-        homepage = f"https://packagist.org/packages/{vendor}/{name}"
-        version_url = vendor
         version_scheme = cls.default_version_scheme
         backend = cls.name
         return {
