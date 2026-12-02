@@ -132,7 +132,28 @@ class PeclBackendtests(DatabaseTestCase):
         self.assertTrue(
             backend.PeclBackend.is_url_valid("https://pecl.php.net/package/gnupg")
         )
+        self.assertTrue(
+            backend.PeclBackend.is_url_valid(
+                "https://www.pecl.php.net/package/inotify/"
+            )
+        )
+        self.assertTrue(
+            backend.PeclBackend.is_url_valid("pecl.php.net/package/inotify")
+        )
         self.assertFalse(backend.PeclBackend.is_url_valid("https://example.com"))
+        self.assertFalse(
+            backend.PeclBackend.is_url_valid(
+                "https://evil-pecl.php.net/package/inotify"
+            )
+        )
+        self.assertFalse(
+            backend.PeclBackend.is_url_valid(
+                "https://pecl.php.net.attacker.com/package/inotify"
+            )
+        )
+        self.assertFalse(
+            backend.PeclBackend.is_url_valid("https://example.com/?q=pecl.php.net")
+        )
 
     def test_parse_url(self):
         """Test the parse_url function of the Pecl backend."""
@@ -153,6 +174,11 @@ class PeclBackendtests(DatabaseTestCase):
                 "inotify",
             ),
             ("https://pecl.php.net/other/inotify", "inotify"),
+            ("pecl.php.net/package/inotify", "inotify"),
+            (
+                "https://pecl.php.net/package-info.php?view=releases&package=inotify-3.0.0",
+                "inotify",
+            ),
         ]
         for url, exp_name in cases:
             with self.subTest(url=url):
@@ -165,6 +191,28 @@ class PeclBackendtests(DatabaseTestCase):
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that root or directory PECL URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://pecl.php.net",
+            "https://pecl.php.net/",
+            "https://pecl.php.net/package",
+            "https://pecl.php.net/package/",
+            "https://pecl.php.net/package-info.php",
+            "https://pecl.php.net/package-info.php?package=",
+            "pecl.php.net",
+        ]
+        for url in directory_urls:
+            with self.subTest(url=url):
+                exp = {
+                    "name": "",
+                    "homepage": "https://pecl.php.net/",
+                    "backend": "PECL",
+                    "version_url": "https://pecl.php.net/",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(backend.PeclBackend.parse_url(url), exp)
 
     def test_pecl_check_feed(self):
         """Test the check_feed method of the pecl backend."""
