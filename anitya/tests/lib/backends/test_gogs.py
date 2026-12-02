@@ -204,18 +204,77 @@ class GogsBackendtests(DatabaseTestCase):
             AnityaPluginException, backend.GogsBackend.get_versions, project
         )
 
+    def test_get_version_url_sanitization(self):
+        """Test that get_version_url sanitizes subpaths, .git, queries, and schemeless URLs."""
+        cases = [
+            (
+                "https://notabug.org/owner/repo/releases",
+                "https://notabug.org/owner/repo/releases",
+            ),
+            (
+                "https://notabug.org/owner/repo.git",
+                "https://notabug.org/owner/repo/releases",
+            ),
+            (
+                "https://notabug.org/owner/repo.git/src/master",
+                "https://notabug.org/owner/repo/releases",
+            ),
+            (
+                "https://notabug.org/owner/repo?tab=1#top",
+                "https://notabug.org/owner/repo/releases",
+            ),
+            (
+                "notabug.org/owner/repo",
+                "https://notabug.org/owner/repo/releases",
+            ),
+            (
+                "http://notabug.org/owner/repo",
+                "http://notabug.org/owner/repo/releases",
+            ),
+            (
+                "https://notabug.org/owner/.git",
+                "",
+            ),
+            (
+                "ftp://notabug.org/owner/repo",
+                "",
+            ),
+            (
+                "",
+                "",
+            ),
+        ]
+        for url, exp in cases:
+            project = models.Project(
+                name="repo",
+                homepage="http://example.org",
+                version_url=url,
+                backend=BACKEND,
+            )
+            self.assertEqual(backend.GogsBackend.get_version_url(project), exp)
+
     def test_is_url_valid(self):
         """Test the is_url_valid function of the Gogs backend."""
-        self.assertTrue(
-            backend.GogsBackend.is_url_valid("https://notabug.org/libreboot/lbmk/")
-        )
-        self.assertTrue(
-            backend.GogsBackend.is_url_valid("http://notabug.org/libreboot/lbmk/")
-        )
-        self.assertTrue(
-            backend.GogsBackend.is_url_valid("https://notabug.org/libreboot/lbmk")
-        )
-        self.assertFalse(backend.GogsBackend.is_url_valid("https://example.com"))
+        valid_urls = [
+            "https://notabug.org/libreboot/lbmk/",
+            "http://notabug.org/libreboot/lbmk/",
+            "https://notabug.org/libreboot/lbmk",
+            "https://www.notabug.org/libreboot/lbmk",
+            "notabug.org/libreboot/lbmk",
+        ]
+        for url in valid_urls:
+            self.assertTrue(backend.GogsBackend.is_url_valid(url))
+
+        invalid_urls = [
+            "https://example.com",
+            "https://evil-notabug.org/owner/repo",
+            "https://notabug.org.attacker.com/owner/repo",
+            "https://example.com/?q=notabug.org",
+            "ftp://notabug.org/owner/repo",
+            "",
+        ]
+        for url in invalid_urls:
+            self.assertFalse(backend.GogsBackend.is_url_valid(url))
 
     def test_parse_url(self):
         """Test the parse_url function of the Gogs backend."""
@@ -233,6 +292,7 @@ class GogsBackendtests(DatabaseTestCase):
             "http://notabug.org/libreboot/lbmk",
             "notabug.org/libreboot/lbmk",
             "https://notabug.org/libreboot/lbmk.git",
+            "https://notabug.org/libreboot/lbmk.git/releases",
             "https://notabug.org/libreboot/lbmk/releases",
             "https://notabug.org/libreboot/lbmk/src/master",
             "https://notabug.org/libreboot/lbmk/commits/master",
@@ -240,6 +300,17 @@ class GogsBackendtests(DatabaseTestCase):
         ]
         for url in urls:
             self.assertEqual(backend.GogsBackend.parse_url(url), expected)
+
+        # Repository names starting with subpath keywords should not be truncated
+        for repo_name in ("src-tools", "wiki-docs", "releases-bot", "issues-tracker"):
+            res = backend.GogsBackend.parse_url(
+                f"https://notabug.org/owner/{repo_name}/releases"
+            )
+            self.assertEqual(res["name"], repo_name)
+            self.assertEqual(res["homepage"], f"https://notabug.org/owner/{repo_name}")
+            self.assertEqual(
+                res["version_url"], f"https://notabug.org/owner/{repo_name}"
+            )
 
         # Multi-host support
         res = backend.GogsBackend.parse_url(
@@ -249,16 +320,61 @@ class GogsBackendtests(DatabaseTestCase):
         self.assertEqual(res["homepage"], "https://gogs.example.org/owner/myrepo")
         self.assertEqual(res["version_url"], "https://gogs.example.org/owner/myrepo")
 
-        # Invalid URLs
-        invalid_urls = [
-            "https://notabug.org/",
-            "https://notabug.org/libreboot",
-            "notabug.org",
-            "https://notabug.org/explore",
+        # Incomplete URLs pre-fill without raising exceptions
+        partial_cases = [
+            (
+                "https://notabug.org/",
+                {
+                    "name": "",
+                    "homepage": "https://notabug.org",
+                    "backend": "Gogs",
+                    "version_url": "https://notabug.org",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://notabug.org/libreboot",
+                {
+                    "name": "",
+                    "homepage": "https://notabug.org/libreboot",
+                    "backend": "Gogs",
+                    "version_url": "https://notabug.org/libreboot",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "notabug.org",
+                {
+                    "name": "",
+                    "homepage": "https://notabug.org",
+                    "backend": "Gogs",
+                    "version_url": "https://notabug.org",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://notabug.org/owner/.git",
+                {
+                    "name": "",
+                    "homepage": "https://notabug.org/owner",
+                    "backend": "Gogs",
+                    "version_url": "https://notabug.org/owner",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "",
+                {
+                    "name": "",
+                    "homepage": "",
+                    "backend": "Gogs",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
         ]
-        for url in invalid_urls:
-            with self.assertRaises(AnityaPluginException):
-                backend.GogsBackend.parse_url(url)
+        for url, exp_partial in partial_cases:
+            self.assertEqual(backend.GogsBackend.parse_url(url), exp_partial)
 
 
 if __name__ == "__main__":
