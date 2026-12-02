@@ -11,7 +11,6 @@ Authors:
 from urllib.parse import urlparse
 
 from anitya.lib.backends import REGEX, BaseBackend, get_versions_by_regex
-from anitya.lib.exceptions import AnityaPluginException
 
 
 class SourceforgeBackend(BaseBackend):
@@ -30,6 +29,29 @@ class SourceforgeBackend(BaseBackend):
     ]
 
     @classmethod
+    def _extract_project_name(cls, path: str) -> str:
+        """Extract normalized project name from a SourceForge URL path."""
+        clean = path.strip("/")
+        if clean == "projects":
+            clean = ""
+        elif clean.startswith("projects/"):
+            clean = clean[len("projects/") :]
+
+        for subpath in (
+            "/files",
+            "/reviews",
+            "/support",
+            "/directory",
+            "/develop",
+            "/news",
+        ):
+            if subpath in clean:
+                clean = clean.split(subpath)[0].rstrip("/")
+
+        parts = [p for p in clean.split("/") if p]
+        return parts[0] if parts else ""
+
+    @classmethod
     def get_version_url(cls, project):
         """Method called to retrieve the url used to check for new version
         of the project provided, project that relies on the backend of this plugin.
@@ -42,24 +64,26 @@ class SourceforgeBackend(BaseBackend):
             str: url used for version checking
         """
         url_template = "https://sourceforge.net/projects/%(name)s/rss"
-        raw_name = project.version_url or project.name or ""
-        for prefix in (
-            "https://sourceforge.net/projects/",
-            "http://sourceforge.net/projects/",
-            "https://www.sourceforge.net/projects/",
-            "http://www.sourceforge.net/projects/",
-        ):
-            if raw_name.startswith(prefix):
-                raw_name = raw_name[len(prefix) :]
-                break
+        name = ""
+        if project.version_url:
+            raw = project.version_url.strip()
+            if "://" in raw or raw.lower().startswith(
+                ("sourceforge.net/", "www.sourceforge.net/")
+            ):
+                if not cls.is_url_valid(raw):
+                    return ""
+                parsed = urlparse(raw if "://" in raw else f"https://{raw}")
+                name = cls._extract_project_name(parsed.path)
+            else:
+                clean = raw.split("?")[0].split("#")[0]
+                name = cls._extract_project_name(clean)
+        elif project.name:
+            name = project.name.strip("/")
 
-        name = raw_name.strip("/")
-        if "/" in name:
-            name = name.split("/")[0]
+        if not name:
+            return ""
 
-        url = url_template % {"name": name.replace("+", r"\+")}
-
-        return url
+        return url_template % {"name": name.replace("+", r"\+")}
 
     @classmethod
     def get_versions(cls, project):
@@ -92,7 +116,18 @@ class SourceforgeBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "sourceforge.net/projects" in url
+        clean = url.strip().lower()
+        if not clean:
+            return False
+        if "://" not in clean:
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
+        if parsed.scheme not in ("http", "https"):
+            return False
+        if parsed.hostname not in ("sourceforge.net", "www.sourceforge.net"):
+            return False
+        path = parsed.path.lower()
+        return path == "/projects" or path.startswith("/projects/")
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -104,52 +139,24 @@ class SourceforgeBackend(BaseBackend):
 
         Returns:
             Dictionary containing project related data.
-
-        Raises:
-            AnityaPluginException: If URL cannot be parsed into a valid project.
         """
-        orig_url = url
-        if not cls.is_url_valid(orig_url):
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
+        clean_url = url.strip()
+        parsed = urlparse(clean_url if "://" in clean_url else f"https://{clean_url}")
+        name = cls._extract_project_name(parsed.path)
 
-        if not url.startswith(("http://", "https://")):
-            url = f"https://{url}"
-        parsed = urlparse(url)
-        path = parsed.path.strip("/")
+        if name:
+            homepage = f"https://sourceforge.net/projects/{name}/"
+            version_url = name
+        else:
+            homepage = "https://sourceforge.net/"
+            version_url = ""
 
-        if path.startswith("projects"):
-            path = path[len("projects") :].strip("/")
-
-        for subpath in (
-            "/files",
-            "/reviews",
-            "/support",
-            "/directory",
-            "/develop",
-            "/news",
-        ):
-            if subpath in path:
-                path = path.split(subpath)[0].rstrip("/")
-
-        parts = [p for p in path.split("/") if p]
-        if not parts:
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
-
-        name = parts[0]
-        homepage = f"https://sourceforge.net/projects/{name}/"
-        version_url = name
-        version_scheme = cls.default_version_scheme
-        backend = cls.name
         return {
             "name": name,
             "homepage": homepage,
-            "backend": backend,
+            "backend": cls.name,
             "version_url": version_url,
-            "version_scheme": version_scheme,
+            "version_scheme": cls.default_version_scheme,
         }
 
     @classmethod

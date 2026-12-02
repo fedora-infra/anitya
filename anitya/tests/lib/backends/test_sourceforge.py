@@ -210,6 +210,39 @@ class SourceforgeBackendtests(DatabaseTestCase):
         obs = backend.SourceforgeBackend.get_version_url(project)
         self.assertEqual(obs, exp)
 
+    def test_get_version_url_schemeless_and_invalid(self):
+        """Assert schemeless, www, query/fragment, and invalid URLs are handled."""
+        exp = "https://sourceforge.net/projects/filezilla/rss"
+
+        # Schemeless SourceForge version_url with query and fragment
+        project = models.Project(
+            name="filezilla",
+            version_url="sourceforge.net/projects/filezilla?source=navbar#top",
+            backend=BACKEND,
+        )
+        self.assertEqual(backend.SourceforgeBackend.get_version_url(project), exp)
+
+        # www.sourceforge.net version_url
+        project.version_url = "https://www.sourceforge.net/projects/filezilla/"
+        self.assertEqual(backend.SourceforgeBackend.get_version_url(project), exp)
+
+        # Plain name with query/fragment
+        project.version_url = "filezilla?source=navbar#top"
+        self.assertEqual(backend.SourceforgeBackend.get_version_url(project), exp)
+
+        # Spoofed/attacker domain in version_url
+        project.version_url = "https://evil-sourceforge.net/projects/filezilla"
+        self.assertEqual(backend.SourceforgeBackend.get_version_url(project), "")
+
+        # Incomplete SourceForge projects URL
+        project.version_url = "https://sourceforge.net/projects/"
+        self.assertEqual(backend.SourceforgeBackend.get_version_url(project), "")
+
+        # Missing both version_url and name
+        project.version_url = ""
+        project.name = ""
+        self.assertEqual(backend.SourceforgeBackend.get_version_url(project), "")
+
     def test_is_url_valid(self):
         """Test the is_url_valid function of the Sourceforge backend."""
         valid_urls = [
@@ -217,13 +250,24 @@ class SourceforgeBackendtests(DatabaseTestCase):
             "http://sourceforge.net/projects/filezilla",
             "sourceforge.net/projects/filezilla",
             "https://www.sourceforge.net/projects/filezilla",
+            "  HTTPS://SourceForge.net/projects/filezilla  ",
+            "https://sourceforge.net/projects/",
         ]
         for url in valid_urls:
             self.assertTrue(backend.SourceforgeBackend.is_url_valid(url))
 
         invalid_urls = [
+            "",
+            "   ",
             "https://example.com",
             "https://github.com/foo/bar",
+            "ftp://sourceforge.net/projects/filezilla",
+            "https://evil-sourceforge.net/projects/filezilla",
+            "https://sourceforge.net.attacker.com/projects/filezilla",
+            "https://example.com/?q=sourceforge.net/projects",
+            "https://sourceforge.net/",
+            "https://sourceforge.net/p/ubuntuzilla/ubuntuzilla",
+            "https://sourceforge.net/projects-evil/filezilla",
         ]
         for url in invalid_urls:
             self.assertFalse(backend.SourceforgeBackend.is_url_valid(url))
@@ -242,23 +286,35 @@ class SourceforgeBackendtests(DatabaseTestCase):
             "https://sourceforge.net/projects/filezilla/",
             "http://sourceforge.net/projects/filezilla",
             "sourceforge.net/projects/filezilla",
+            "https://www.sourceforge.net/projects/filezilla",
             "https://sourceforge.net/projects/filezilla/files/",
             "https://sourceforge.net/projects/filezilla/reviews/",
             "https://sourceforge.net/projects/filezilla/support/",
             "https://sourceforge.net/projects/filezilla?source=navbar#reviews",
+            "https://sourceforge.net/filezilla",
         ]
         for url in urls:
             self.assertEqual(backend.SourceforgeBackend.parse_url(url), exp)
 
-        invalid_urls = [
+    def test_parse_url_directory_prefill(self):
+        """Test that root or incomplete SourceForge URLs pre-fill safely."""
+        directory_urls = [
+            "",
             "https://sourceforge.net/",
+            "https://sourceforge.net/projects",
             "https://sourceforge.net/projects/",
             "sourceforge.net",
-            "https://example.com/foo/bar",
         ]
-        for url in invalid_urls:
-            with self.assertRaises(AnityaPluginException):
-                backend.SourceforgeBackend.parse_url(url)
+        exp = {
+            "name": "",
+            "homepage": "https://sourceforge.net/",
+            "backend": "Sourceforge",
+            "version_url": "",
+            "version_scheme": "RPM",
+        }
+        for url in directory_urls:
+            with self.subTest(url=url):
+                self.assertEqual(backend.SourceforgeBackend.parse_url(url), exp)
 
 
 if __name__ == "__main__":
