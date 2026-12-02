@@ -191,36 +191,69 @@ class MavenBackendTest(DatabaseTestCase):
         obs = MavenBackend.get_ordered_versions(project)
         self.assertEqual(obs, exp)
 
+    def test_get_version_url_with_url_in_version_url(self):
+        """
+        Assert that get_version_url extracts coordinates from Maven URLs
+        and rejects non-Maven URLs in version_url.
+        """
+        cases = [
+            (
+                "https://repo1.maven.org/maven2/com/google/inject/guice/",
+                "https://repo1.maven.org/maven2/com/google/inject/guice/",
+            ),
+            (
+                "https://central.sonatype.com/artifact/org.apache.commons/commons-lang3",
+                "https://repo1.maven.org/maven2/org/apache/commons/commons-lang3/",
+            ),
+            (
+                "https://repo1.maven.org/",
+                "",
+            ),
+            (
+                "https://example.com/foo/bar",
+                "",
+            ),
+        ]
+        for vurl, exp in cases:
+            project = models.Project(
+                name="test",
+                homepage="https://example.org",
+                version_url=vurl,
+                backend=BACKEND,
+            )
+            self.assertEqual(MavenBackend.get_version_url(project), exp)
+
     def test_is_url_valid(self):
         """Test the is_url_valid function of the Maven backend."""
-        self.assertTrue(
-            MavenBackend.is_url_valid(
-                "https://repo1.maven.org/maven2/plexus/plexus-compiler/"
-            )
-        )
-        self.assertTrue(
-            MavenBackend.is_url_valid(
-                "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/"
-            )
-        )
-        self.assertTrue(
-            MavenBackend.is_url_valid(
-                "https://search.maven.org/artifact/org.apache.commons/commons-lang3"
-            )
-        )
-        self.assertTrue(
-            MavenBackend.is_url_valid(
-                "https://central.sonatype.com/artifact/org.apache.commons/commons-lang3"
-            )
-        )
-        self.assertFalse(MavenBackend.is_url_valid("https://example.com"))
+        valid_urls = [
+            "https://repo1.maven.org/maven2/plexus/plexus-compiler/",
+            "http://repo1.maven.org/maven2/plexus/plexus-compiler/",
+            "repo1.maven.org/maven2/plexus/plexus-compiler/",
+            "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/",
+            "https://search.maven.org/artifact/org.apache.commons/commons-lang3",
+            "https://central.sonatype.com/artifact/org.apache.commons/commons-lang3",
+            "https://repo.maven.org/maven2/plexus/plexus-compiler/",
+        ]
+        for url in valid_urls:
+            self.assertTrue(MavenBackend.is_url_valid(url))
+
+        invalid_urls = [
+            "https://example.com",
+            "https://evil-repo1.maven.org/maven2/a/b",
+            "https://repo1.maven.org.attacker.com/maven2/a/b",
+            "https://example.com/?q=repo1.maven.org",
+            "ftp://repo1.maven.org/maven2/a/b",
+            "",
+        ]
+        for url in invalid_urls:
+            self.assertFalse(MavenBackend.is_url_valid(url))
 
     def test_parse_url(self):
         """Test the parse_url function of the Maven backend."""
         expected = {
             "name": "commons-lang3",
             "homepage": (
-                "https://repo1.maven.org/maven2/org/apache/commons/" "commons-lang3/"
+                "https://repo1.maven.org/maven2/org/apache/commons/commons-lang3/"
             ),
             "backend": "Maven Central",
             "version_url": "org.apache.commons:commons-lang3",
@@ -231,14 +264,9 @@ class MavenBackendTest(DatabaseTestCase):
             "https://repo1.maven.org/maven2/org/apache/commons/commons-lang3/",
             "https://repo1.maven.org/maven2/org/apache/commons/commons-lang3",
             "http://repo1.maven.org/maven2/org/apache/commons/commons-lang3/",
-            (
-                "https://repo.maven.apache.org/maven2/org/apache/commons/"
-                "commons-lang3/"
-            ),
-            (
-                "https://repo1.maven.org/maven2/org/apache/commons/"
-                "commons-lang3/3.12.0/"
-            ),
+            "repo1.maven.org/maven2/org/apache/commons/commons-lang3/",
+            ("https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/"),
+            ("https://repo1.maven.org/maven2/org/apache/commons/commons-lang3/3.12.0/"),
             (
                 "https://repo1.maven.org/maven2/org/apache/commons/"
                 "commons-lang3/3.12.0/commons-lang3-3.12.0.jar"
@@ -248,20 +276,22 @@ class MavenBackendTest(DatabaseTestCase):
                 "commons-lang3/maven-metadata.xml"
             ),
             "https://search.maven.org/artifact/org.apache.commons/commons-lang3",
+            "search.maven.org/artifact/org.apache.commons/commons-lang3",
             (
                 "https://search.maven.org/artifact/org.apache.commons/"
                 "commons-lang3/3.12.0/jar"
             ),
-            (
-                "https://central.sonatype.com/artifact/org.apache.commons/"
-                "commons-lang3"
-            ),
+            ("https://central.sonatype.com/artifact/org.apache.commons/commons-lang3"),
             (
                 "https://central.sonatype.com/artifact/org.apache.commons/"
                 "commons-lang3/3.12.0"
             ),
             (
                 "https://search.maven.org/search?q=g:org.apache.commons"
+                "%20AND%20a:commons-lang3"
+            ),
+            (
+                "search.maven.org/search?q=g:org.apache.commons"
                 "%20AND%20a:commons-lang3"
             ),
             (
@@ -293,17 +323,71 @@ class MavenBackendTest(DatabaseTestCase):
             "https://repo1.maven.org/maven2/plexus/plexus-compiler/",
         )
 
-        # Invalid URLs
-        invalid_urls = [
-            "https://repo1.maven.org/",
-            "https://repo1.maven.org/maven2/",
-            "https://repo1.maven.org/maven2/plexus/",
-            "https://search.maven.org/artifact/onlygroup",
-            "https://example.com",
+        # Incomplete and non-Maven URLs pre-fill without raising exceptions
+        partial_cases = [
+            (
+                "https://repo1.maven.org/",
+                {
+                    "name": "",
+                    "homepage": "https://repo1.maven.org/",
+                    "backend": "Maven Central",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://repo1.maven.org/maven2/",
+                {
+                    "name": "",
+                    "homepage": "https://repo1.maven.org/maven2/",
+                    "backend": "Maven Central",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://repo1.maven.org/maven2/plexus/",
+                {
+                    "name": "",
+                    "homepage": "https://repo1.maven.org/maven2/plexus/",
+                    "backend": "Maven Central",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://search.maven.org/artifact/onlygroup",
+                {
+                    "name": "",
+                    "homepage": "https://search.maven.org/artifact/onlygroup",
+                    "backend": "Maven Central",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://example.com",
+                {
+                    "name": "",
+                    "homepage": "https://example.com",
+                    "backend": "Maven Central",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "",
+                {
+                    "name": "",
+                    "homepage": "",
+                    "backend": "Maven Central",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
         ]
-        for url in invalid_urls:
-            with self.assertRaises(AnityaPluginException):
-                MavenBackend.parse_url(url)
+        for url, exp_partial in partial_cases:
+            self.assertEqual(MavenBackend.parse_url(url), exp_partial)
 
 
 if __name__ == "__main__":
