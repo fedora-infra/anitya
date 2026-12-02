@@ -12,6 +12,7 @@ Authors:
 
 import logging
 import re
+from urllib.parse import parse_qs, urlparse
 
 from anitya.lib import xml2dict
 from anitya.lib.backends import BaseBackend
@@ -127,7 +128,10 @@ class PearBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "pear.php.net" in url
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
+        parsed = urlparse(url)
+        return parsed.hostname in ("pear.php.net", "www.pear.php.net")
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -140,14 +144,21 @@ class PearBackend(BaseBackend):
         Returns:
             Dictionary containing project related data.
         """
-        clean_url = url.split("?")[0].split("#")[0].rstrip("/")
-        if "package-info.php" in url and "package=" in url:
-            raw_name = url.split("package=")[-1].split("&")[0].split("#")[0]
-        elif "/package/" in clean_url:
-            path = clean_url.split("/package/")[-1].strip("/")
-            raw_name = path.split("/")[0]
-        else:
-            raw_name = clean_url.split("/")[-1]
+        clean_url = url if "://" in url else f"https://{url}"
+        parsed = urlparse(clean_url)
+        path = parsed.path.strip("/")
+        parts = [p for p in path.split("/") if p]
+
+        raw_name = ""
+        query_params = parse_qs(parsed.query)
+        if parts and parts[-1] == "package-info.php":
+            raw_name = query_params.get("package", [""])[0].strip("/")
+        elif "package" in parts:
+            idx = parts.index("package")
+            if len(parts) > idx + 1:
+                raw_name = parts[idx + 1]
+        elif parts:
+            raw_name = parts[-1]
 
         match = re.match(r"^(.+)-(\d[\d.]*)$", raw_name)
         if match:
@@ -155,7 +166,10 @@ class PearBackend(BaseBackend):
         else:
             name = raw_name
 
-        homepage = f"https://pear.php.net/package/{name}"
+        if name:
+            homepage = f"https://pear.php.net/package/{name}"
+        else:
+            homepage = "https://pear.php.net/"
         version_url = homepage
         version_scheme = cls.default_version_scheme
         backend = cls.name
