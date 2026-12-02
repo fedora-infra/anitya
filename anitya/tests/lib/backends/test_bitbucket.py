@@ -299,6 +299,17 @@ class BitBucketBackendtests(DatabaseTestCase):
         project.version_url = "https://wrong.org/foo/bar"
         self.assertEqual(backend.BitBucketBackend.get_version_url(project), "")
 
+        # 9. Project with schemeless bitbucket version_url and query/fragment
+        project.version_url = "bitbucket.org/zzzeek/sqlalchemy?tab=tags#top"
+        self.assertEqual(backend.BitBucketBackend.get_version_url(project), exp)
+
+        # 10. Project with schemeless bitbucket homepage and incomplete URL
+        project.version_url = ""
+        project.homepage = "bitbucket.org/cherrypy/cherrypy"
+        self.assertEqual(backend.BitBucketBackend.get_version_url(project), exp_cherry)
+        project.homepage = "https://bitbucket.org/cherrypy"
+        self.assertEqual(backend.BitBucketBackend.get_version_url(project), "")
+
     def test_is_url_valid(self):
         """Test the is_url_valid function of the BitBucket backend."""
         valid_urls = [
@@ -313,6 +324,9 @@ class BitBucketBackendtests(DatabaseTestCase):
         invalid_urls = [
             "https://example.com",
             "https://github.com/foo/bar",
+            "https://evil-bitbucket.org/zzzeek/sqlalchemy",
+            "https://bitbucket.org.attacker.com/zzzeek/sqlalchemy",
+            "https://example.com/?q=bitbucket.org",
         ]
         for url in invalid_urls:
             self.assertFalse(backend.BitBucketBackend.is_url_valid(url))
@@ -343,15 +357,25 @@ class BitBucketBackendtests(DatabaseTestCase):
         for url in urls:
             self.assertEqual(backend.BitBucketBackend.parse_url(url), exp)
 
-        invalid_urls = [
+    def test_parse_url_directory_prefill(self):
+        """Test that root or owner-only BitBucket URLs pre-fill safely without crashing."""
+        directory_urls = [
+            "https://bitbucket.org",
             "https://bitbucket.org/",
             "https://bitbucket.org/zzzeek",
+            "https://bitbucket.org/zzzeek/",
             "bitbucket.org",
-            "https://example.com/foo/bar",
         ]
-        for url in invalid_urls:
-            with self.assertRaises(AnityaPluginException):
-                backend.BitBucketBackend.parse_url(url)
+        for url in directory_urls:
+            with self.subTest(url=url):
+                exp = {
+                    "name": "",
+                    "homepage": "https://bitbucket.org/",
+                    "backend": "BitBucket",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(backend.BitBucketBackend.parse_url(url), exp)
 
     @patch("anitya.lib.backends.bitbucket.requests.get")
     def test_get_versions_with_version_filter(self, mock_get):

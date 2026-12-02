@@ -32,6 +32,30 @@ class BitBucketBackend(BaseBackend):
     ]
 
     @classmethod
+    def _clean_path(cls, path: str) -> str:
+        """Extract normalized owner/repo from a Bitbucket path string."""
+        clean = path.strip("/")
+        for subpath in (
+            "/downloads",
+            "/src",
+            "/commits",
+            "/branches",
+            "/pull-requests",
+            "/issues",
+            "/wiki",
+            "/activity",
+            "/jira",
+            "/addon",
+        ):
+            if subpath in clean:
+                clean = clean.split(subpath)[0].rstrip("/")
+        clean = utilities.remove_suffix(clean.rstrip("/"), ".git")
+        parts = [p for p in clean.split("/") if p]
+        if len(parts) >= 2:
+            return f"{parts[0]}/{parts[1]}"
+        return ""
+
+    @classmethod
     def get_version_url(cls, project):
         """Method called to retrieve the url used to check for new version
         of the project provided, project that relies on the backend of this plugin.
@@ -43,56 +67,32 @@ class BitBucketBackend(BaseBackend):
         Returns:
             str: url used for version checking
         """
-        prefixes = (
-            "https://bitbucket.org/",
-            "http://bitbucket.org/",
-            "https://www.bitbucket.org/",
-            "http://www.bitbucket.org/",
-        )
-        url = ""
+        repo = ""
         if project.version_url:
-            url = project.version_url
-            for prefix in prefixes:
-                if url.startswith(prefix):
-                    url = url[len(prefix) :]
-                    break
-            if "://" in url:
-                return ""
-        elif project.homepage:
-            url = project.homepage
-            for prefix in prefixes:
-                if url.startswith(prefix):
-                    url = url[len(prefix) :]
-                    break
+            raw = project.version_url.strip()
+            if "://" in raw or raw.startswith(("bitbucket.org/", "www.bitbucket.org/")):
+                if not cls.is_url_valid(raw):
+                    return ""
+                parsed = urlparse(raw if "://" in raw else f"https://{raw}")
+                repo = cls._clean_path(parsed.path)
             else:
+                clean = raw.split("?")[0].split("#")[0]
+                repo = cls._clean_path(clean)
+        elif project.homepage:
+            raw = project.homepage.strip()
+            if not cls.is_url_valid(raw):
                 return ""
-        else:
-            return ""
+            parsed = urlparse(raw if "://" in raw else f"https://{raw}")
+            repo = cls._clean_path(parsed.path)
 
-        url = url.strip("/")
-        for subpath in (
-            "/downloads",
-            "/src",
-            "/commits",
-            "/branches",
-            "/pull-requests",
-            "/issues",
-            "/wiki",
-        ):
-            if subpath in url:
-                url = url.split(subpath)[0].rstrip("/")
-
-        if url:
-            url = utilities.remove_suffix(url, ".git")
-
-        if url:
+        if repo:
             # Use the official Bitbucket REST API v2.0 endpoint for tags
-            url = (
+            return (
                 "https://api.bitbucket.org/2.0/repositories/"
-                f"{url}/refs/tags?sort=-target.date"
+                f"{repo}/refs/tags?sort=-target.date"
             )
 
-        return url
+        return ""
 
     @classmethod
     def get_versions(cls, project):
@@ -146,7 +146,10 @@ class BitBucketBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "bitbucket.org" in url
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
+        parsed = urlparse(url)
+        return parsed.hostname in ("bitbucket.org", "www.bitbucket.org")
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -158,48 +161,20 @@ class BitBucketBackend(BaseBackend):
 
         Returns:
             Dictionary containing project related data.
-
-        Raises:
-            AnityaPluginException: If URL cannot be parsed into a valid project.
         """
-        orig_url = url
-        if not cls.is_url_valid(orig_url):
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
+        clean_url = url if "://" in url else f"https://{url}"
+        parsed = urlparse(clean_url)
+        repo_path = cls._clean_path(parsed.path)
 
-        if not url.startswith(("http://", "https://")):
-            url = f"https://{url}"
-        parsed = urlparse(url)
-        path = parsed.path.strip("/")
+        if repo_path:
+            _, name = repo_path.split("/")
+            homepage = f"https://bitbucket.org/{repo_path}"
+            version_url = repo_path
+        else:
+            name = ""
+            homepage = "https://bitbucket.org/"
+            version_url = ""
 
-        for subpath in (
-            "/downloads",
-            "/src",
-            "/commits",
-            "/branches",
-            "/pull-requests",
-            "/issues",
-            "/wiki",
-            "/activity",
-            "/jira",
-            "/addon",
-        ):
-            if subpath in path:
-                path = path.split(subpath)[0].rstrip("/")
-
-        path = utilities.remove_suffix(path.rstrip("/"), ".git")
-        parts = [p for p in path.split("/") if p]
-        if len(parts) < 2:
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
-
-        owner = parts[0]
-        repo = parts[1]
-        name = repo
-        homepage = f"https://bitbucket.org/{owner}/{repo}"
-        version_url = f"{owner}/{repo}"
         version_scheme = cls.default_version_scheme
         backend = cls.name
         return {
