@@ -614,22 +614,25 @@ class GnomeBackendtests(DatabaseTestCase):
 
     def test_is_url_valid(self):
         """Test the is_url_valid function of the Gnome backend."""
-        self.assertTrue(
-            backend.GnomeBackend.is_url_valid(
-                "https://download.gnome.org/sources/control-center/"
-            )
-        )
-        self.assertTrue(
-            backend.GnomeBackend.is_url_valid(
-                "http://download.gnome.org/sources/control-center/"
-            )
-        )
-        self.assertTrue(
-            backend.GnomeBackend.is_url_valid(
-                "https://download.gnome.org/sources/control-center"
-            )
-        )
-        self.assertFalse(backend.GnomeBackend.is_url_valid("https://example.com"))
+        valid_urls = [
+            "https://download.gnome.org/sources/control-center/",
+            "http://download.gnome.org/sources/control-center/",
+            "https://download.gnome.org/sources/control-center",
+            "download.gnome.org/sources/control-center/",
+        ]
+        for url in valid_urls:
+            self.assertTrue(backend.GnomeBackend.is_url_valid(url))
+
+        invalid_urls = [
+            "https://example.com",
+            "https://evil-download.gnome.org/sources/control-center/",
+            "https://download.gnome.org.attacker.com/sources/control-center/",
+            "https://example.com/?q=download.gnome.org",
+            "ftp://download.gnome.org/sources/control-center/",
+            "",
+        ]
+        for url in invalid_urls:
+            self.assertFalse(backend.GnomeBackend.is_url_valid(url))
 
     def test_parse_url(self):
         """Test the parse_url function of the Gnome backend."""
@@ -645,6 +648,7 @@ class GnomeBackendtests(DatabaseTestCase):
             "https://download.gnome.org/sources/control-center/",
             "https://download.gnome.org/sources/control-center",
             "http://download.gnome.org/sources/control-center/",
+            "download.gnome.org/sources/control-center/",
             "https://download.gnome.org/sources/control-center/44/",
             (
                 "https://download.gnome.org/sources/control-center/44/"
@@ -658,28 +662,103 @@ class GnomeBackendtests(DatabaseTestCase):
         for url in urls:
             self.assertEqual(backend.GnomeBackend.parse_url(url), expected)
 
-        # Other project name
-        res = backend.GnomeBackend.parse_url(
-            "https://download.gnome.org/sources/evolution-caldav/"
-        )
-        self.assertEqual(res["name"], "evolution-caldav")
-        self.assertEqual(
-            res["homepage"],
-            "https://download.gnome.org/sources/evolution-caldav/",
-        )
+        # Other project names including digits in project name
+        for url, exp_name in [
+            (
+                "https://download.gnome.org/sources/evolution-caldav/",
+                "evolution-caldav",
+            ),
+            (
+                "https://download.gnome.org/sources/gnome-2048-3.38.0.tar.xz",
+                "gnome-2048",
+            ),
+            (
+                "https://download.gnome.org/sources/libsoup-2.4-2.74.3.tar.xz",
+                "libsoup-2.4",
+            ),
+        ]:
+            res = backend.GnomeBackend.parse_url(url)
+            self.assertEqual(res["name"], exp_name)
+            self.assertEqual(
+                res["homepage"],
+                f"https://download.gnome.org/sources/{exp_name}/",
+            )
 
-        # Invalid URLs
-        invalid_urls = [
-            "https://download.gnome.org/sources/",
-            "https://download.gnome.org/sources",
-            "https://download.gnome.org/",
-            "https://download.gnome.org/teams/",
-            "https://download.gnome.org/sources/.tar.xz",
-            "https://example.com/other",
+        # Incomplete and unrecognized URLs pre-fill without raising exceptions
+        partial_cases = [
+            (
+                "https://download.gnome.org/sources/",
+                {
+                    "name": "",
+                    "homepage": "https://download.gnome.org/sources",
+                    "backend": "GNOME",
+                    "version_url": "https://download.gnome.org/sources",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://download.gnome.org/sources",
+                {
+                    "name": "",
+                    "homepage": "https://download.gnome.org/sources",
+                    "backend": "GNOME",
+                    "version_url": "https://download.gnome.org/sources",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://download.gnome.org/",
+                {
+                    "name": "",
+                    "homepage": "https://download.gnome.org",
+                    "backend": "GNOME",
+                    "version_url": "https://download.gnome.org",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://download.gnome.org/teams/",
+                {
+                    "name": "",
+                    "homepage": "https://download.gnome.org/teams",
+                    "backend": "GNOME",
+                    "version_url": "https://download.gnome.org/teams",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://download.gnome.org/sources/.tar.xz",
+                {
+                    "name": "",
+                    "homepage": "https://download.gnome.org/sources/.tar.xz",
+                    "backend": "GNOME",
+                    "version_url": "https://download.gnome.org/sources/.tar.xz",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "https://example.com/other",
+                {
+                    "name": "",
+                    "homepage": "https://example.com/other",
+                    "backend": "GNOME",
+                    "version_url": "https://example.com/other",
+                    "version_scheme": "RPM",
+                },
+            ),
+            (
+                "",
+                {
+                    "name": "",
+                    "homepage": "",
+                    "backend": "GNOME",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                },
+            ),
         ]
-        for url in invalid_urls:
-            with self.assertRaises(AnityaPluginException):
-                backend.GnomeBackend.parse_url(url)
+        for url, exp_partial in partial_cases:
+            self.assertEqual(backend.GnomeBackend.parse_url(url), exp_partial)
 
 
 if __name__ == "__main__":
