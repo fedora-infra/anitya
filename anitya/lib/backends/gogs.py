@@ -37,6 +37,18 @@ class GogsBackend(BaseBackend):
     ]
 
     @classmethod
+    def _parse_url_parts(cls, url: str):
+        """Parse and sanitize a Gogs URL into (scheme, host, path_parts)."""
+        clean = url.strip().split("?")[0].split("#")[0].rstrip("/")
+        if not clean:
+            return "", "", []
+        if "://" not in clean:
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
+        parts = [p for p in parsed.path.strip("/").split("/") if p]
+        return parsed.scheme, parsed.netloc, parts
+
+    @classmethod
     def get_version_url(cls, project):
         """Method called to retrieve the url used to check for new version
         of the project provided, project that relies on the backend of this plugin.
@@ -48,23 +60,17 @@ class GogsBackend(BaseBackend):
         Returns:
             str: url used for version checking
         """
-        url_template = "%(host)s/%(owner)s/%(repo)s/releases"
-        tokens = []
-        url = ""
+        raw_url = project.version_url or project.homepage or ""
+        scheme, host, parts = cls._parse_url_parts(raw_url)
+        if scheme not in ("http", "https") or not host or len(parts) < 2:
+            return ""
 
-        if project.version_url:
-            tokens = project.version_url.rstrip("/").split("/")
-        elif project.homepage:
-            tokens = project.homepage.rstrip("/").split("/")
+        owner = parts[0]
+        repo = utilities.remove_suffix(parts[1], ".git")
+        if not repo:
+            return ""
 
-        if len(tokens) >= 5:
-            url = url_template % {
-                "host": tokens[0] + "//" + tokens[2],
-                "owner": tokens[3],
-                "repo": "/".join(tokens[4:]),
-            }
-
-        return url
+        return f"{scheme}://{host}/{owner}/{repo}/releases"
 
     @classmethod
     def get_versions(cls, project):
@@ -98,7 +104,16 @@ class GogsBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "notabug.org" in url
+        clean = url.strip().lower()
+        if not clean:
+            return False
+        if "://" not in clean:
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
+        if parsed.scheme not in ("http", "https"):
+            return False
+        host = parsed.netloc.split(":")[0]
+        return host in ("notabug.org", "www.notabug.org")
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -110,55 +125,36 @@ class GogsBackend(BaseBackend):
 
         Returns:
             Dictionary containing project related data.
-
-        Raises:
-            AnityaPluginException: If URL cannot be parsed into a valid project.
         """
-        orig_url = url
-        if not url.startswith(("http://", "https://")):
-            url = f"https://{url}"
-        parsed = urlparse(url)
-        path = parsed.path.strip("/")
-        host = parsed.netloc or "notabug.org"
+        _, host, parts = cls._parse_url_parts(url)
+        if not host:
+            return {
+                "name": "",
+                "homepage": "",
+                "backend": cls.name,
+                "version_url": "",
+                "version_scheme": cls.default_version_scheme,
+            }
 
-        for subpath in (
-            "/releases",
-            "/src",
-            "/commits",
-            "/branches",
-            "/issues",
-            "/pulls",
-            "/archive",
-            "/raw",
-            "/wiki",
-            "/activity",
-            "/forks",
-            "/stars",
-            "/watchers",
-        ):
-            if subpath in path:
-                path = path.split(subpath)[0].rstrip("/")
-
-        path = utilities.remove_suffix(path.rstrip("/"), ".git")
-        parts = [p for p in path.split("/") if p]
-        if len(parts) < 2:
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
+        if len(parts) >= 2:
+            owner = parts[0]
+            repo = utilities.remove_suffix(parts[1], ".git")
+            name = repo
+            homepage = (
+                f"https://{host}/{owner}/{repo}" if repo else f"https://{host}/{owner}"
+            )
+        else:
+            name = ""
+            homepage = (
+                f"https://{host}/{'/'.join(parts)}" if parts else f"https://{host}"
             )
 
-        owner = parts[0]
-        repo = parts[1]
-        name = repo
-        homepage = f"https://{host}/{owner}/{repo}"
-        version_url = homepage
-        version_scheme = cls.default_version_scheme
-        backend = cls.name
         return {
             "name": name,
             "homepage": homepage,
-            "backend": backend,
-            "version_url": version_url,
-            "version_scheme": version_scheme,
+            "backend": cls.name,
+            "version_url": homepage,
+            "version_scheme": cls.default_version_scheme,
         }
 
     @classmethod
