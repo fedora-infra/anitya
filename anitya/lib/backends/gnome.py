@@ -14,7 +14,6 @@ import re
 from urllib.parse import urlparse
 
 from anitya.lib.backends import BaseBackend, get_versions_by_regex
-from anitya.lib.exceptions import AnityaPluginException
 
 REGEX = 'href="([0-9][0-9.]*)/"'
 
@@ -114,7 +113,16 @@ class GnomeBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return "download.gnome.org" in url
+        clean = url.strip().lower()
+        if not clean:
+            return False
+        if "://" not in clean:
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
+        if parsed.scheme not in ("http", "https"):
+            return False
+        host = parsed.netloc.split(":")[0]
+        return host == "download.gnome.org"
 
     @classmethod
     def parse_url(cls, url: str) -> dict:
@@ -126,43 +134,60 @@ class GnomeBackend(BaseBackend):
 
         Returns:
             Dictionary containing project related data.
-
-        Raises:
-            AnityaPluginException: If URL cannot be parsed.
         """
-        parsed = urlparse(url)
+        clean_url = url.strip().split("?")[0].split("#")[0].rstrip("/")
+        if not clean_url:
+            return {
+                "name": "",
+                "homepage": "",
+                "backend": cls.name,
+                "version_url": "",
+                "version_scheme": cls.default_version_scheme,
+            }
+
+        if "://" in clean_url or clean_url.startswith("sources/"):
+            parsed = urlparse(clean_url)
+        else:
+            parsed = urlparse(f"https://{clean_url}")
+
         path = parsed.path
         if "/sources/" in path:
-            path = path.split("/sources/", 1)[1]
+            subpath = path.split("/sources/", 1)[1]
         elif path.startswith("sources/"):
-            path = path.split("sources/", 1)[1]
+            subpath = path.split("sources/", 1)[1]
         else:
-            raise AnityaPluginException(f"Could not extract project name from {url}")
+            subpath = ""
 
-        parts = [p for p in path.split("/") if p]
-        if not parts:
-            raise AnityaPluginException(f"Could not extract project name from {url}")
-
-        name = parts[0]
+        parts = [p for p in subpath.split("/") if p]
+        name = parts[0] if parts else ""
         for ext in (".tar.xz", ".tar.gz", ".tar.bz2", ".tar", ".tgz", ".zip"):
             if name.endswith(ext):
                 name = name[: -len(ext)]
-                name = re.sub(r"-\d.*$", "", name)
+                name = re.sub(
+                    r"-\d+(?:\.\d+)*(?:[-._~]?(?:alpha|beta|rc)\d*(?:\.\d+)*)?$",
+                    "",
+                    name,
+                    flags=re.IGNORECASE,
+                )
                 break
 
         if not name:
-            raise AnityaPluginException(f"Could not extract project name from {url}")
+            homepage = parsed.geturl()
+            return {
+                "name": "",
+                "homepage": homepage,
+                "backend": cls.name,
+                "version_url": homepage,
+                "version_scheme": cls.default_version_scheme,
+            }
 
         homepage = f"https://download.gnome.org/sources/{name}/"
-        version_url = homepage
-        version_scheme = cls.default_version_scheme
-        backend = cls.name
         return {
             "name": name,
             "homepage": homepage,
-            "backend": backend,
-            "version_url": version_url,
-            "version_scheme": version_scheme,
+            "backend": cls.name,
+            "version_url": homepage,
+            "version_scheme": cls.default_version_scheme,
         }
 
     @classmethod
