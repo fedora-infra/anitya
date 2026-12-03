@@ -666,6 +666,27 @@ class ProjectTests(DatabaseTestCase):
         self.assertEqual(projects[0].error_counter, 2)
         self.assertEqual(projects[1].error_counter, 1)
 
+    def test_project_updated_failed_excludes_archived(self):
+        """
+        Assert that archived projects are excluded when status is set to 'failed'.
+        """
+        create_project(self.session)
+        projects = self.session.query(models.Project).order_by(models.Project.id).all()
+        projects[0].check_successful = False
+        projects[0].error_counter = 2
+        projects[0].archived = True
+        projects[1].check_successful = False
+        projects[1].error_counter = 1
+        projects[1].archived = False
+        self.session.commit()
+
+        failed = models.Project.updated(self.session, status="failed")
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(failed[0].id, projects[1].id)
+        self.assertEqual(
+            models.Project.updated(self.session, status="failed", count=True), 1
+        )
+
     def test_project_updated_archived(self):
         """
         Assert that only odd updated projects are returned when status is
