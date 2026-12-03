@@ -267,8 +267,15 @@ class CgitBackendtests(DatabaseTestCase):
             self.assertTrue(backend.CgitBackend.is_url_valid(url))
 
         invalid_urls = [
+            "",
             "https://git.sr.ht/~user/repo",
             "http://git.sr.ht/~user/repo",
+            "https://git.sr.ht/",
+            "https://git.sr.ht",
+            "https://git.",
+            "git.",
+            "https://git.example.com@attacker.com/repo",
+            "ftp://git.zx2c4.com/cgit",
             "https://example.com/foo/bar",
         ]
         for url in invalid_urls:
@@ -323,16 +330,24 @@ class CgitBackendtests(DatabaseTestCase):
         }
         self.assertEqual(output, exp_linux)
 
-        invalid_urls = [
-            "https://git.zx2c4.com/",
-            "git.zx2c4.com",
-            "https://git.something.com/.git",
-            "https://git.sr.ht/~user/repo",
-            "https://example.com/foo/bar",
-        ]
-        for url in invalid_urls:
-            with self.assertRaises(AnityaPluginException):
-                backend.CgitBackend.parse_url(url)
+    def test_parse_url_directory_prefill(self):
+        """Test that parse_url safely pre-fills empty fields for incomplete URLs."""
+        cases = {
+            "https://git.zx2c4.com/": "https://git.zx2c4.com/",
+            "git.zx2c4.com": "https://git.zx2c4.com/",
+            "https://git.something.com/.git": "https://git.something.com/",
+            "": "",
+        }
+        for url, exp_homepage in cases.items():
+            with self.subTest(url=url):
+                exp = {
+                    "name": "",
+                    "homepage": exp_homepage,
+                    "backend": "Cgit",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(backend.CgitBackend.parse_url(url), exp)
 
     def test_parse_url_preserves_repository_name(self):
         """Test that parse_url removes only a literal .git suffix and slashes."""

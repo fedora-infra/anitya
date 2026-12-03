@@ -24,7 +24,6 @@ from sqlalchemy import func, or_
 
 from anitya.lib import utilities
 from anitya.lib.backends import BaseBackend, get_versions_by_regex
-from anitya.lib.exceptions import AnityaPluginException
 
 REGEX = r"<a href='.*'>(?:%(name)s-)?(.*)\.(?:tar|tar\.[bglx]z|tbz2|zip)</a>"
 
@@ -43,6 +42,31 @@ class CgitBackend(BaseBackend):
         "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/",
     ]
 
+    @staticmethod
+    def _strip_subpaths(url: str) -> str:
+        """
+        Strip query strings, fragments, trailing slashes, and Cgit subpaths from a URL.
+
+        Args:
+            url (str): Raw repository or page URL.
+
+        Returns:
+            str: Cleaned base repository URL.
+        """
+        clean_url = url.split("?")[0].split("#")[0].rstrip("/")
+        for subpath in (
+            "/refs/tags",
+            "/refs",
+            "/tree",
+            "/log",
+            "/commit",
+            "/summary",
+            "/tag",
+        ):
+            if subpath in clean_url:
+                clean_url = clean_url.split(subpath)[0].rstrip("/")
+        return clean_url
+
     @classmethod
     def get_version_url(cls, project):
         """Method called to retrieve the url used to check for new version
@@ -56,19 +80,7 @@ class CgitBackend(BaseBackend):
             str: url used for version checking
         """
         raw_url = project.version_url or project.homepage or ""
-        clean_url = raw_url.split("?")[0].split("#")[0].rstrip("/")
-        for subpath in (
-            "/refs/tags",
-            "/refs",
-            "/tree",
-            "/log",
-            "/commit",
-            "/summary",
-            "/tag",
-        ):
-            if subpath in clean_url:
-                clean_url = clean_url.split(subpath)[0].rstrip("/")
-
+        clean_url = cls._strip_subpaths(raw_url)
         if not clean_url:
             return ""
 
@@ -122,11 +134,16 @@ class CgitBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        # We need to exclude the SourceHut backend urls
-        if "git.sr.ht/~" in url:
+        if not url:
             return False
-        return url.startswith(("https://git.", "http://git.")) or (
-            not url.startswith(("http://", "https://")) and url.startswith("git.")
+        parsed = urlparse(url if "://" in url else f"https://{url}")
+        hostname = parsed.hostname
+        if not hostname or hostname == "git.sr.ht":
+            return False
+        return (
+            parsed.scheme in ("http", "https")
+            and hostname.startswith("git.")
+            and len(hostname) > 4
         )
 
     @classmethod
@@ -139,44 +156,24 @@ class CgitBackend(BaseBackend):
 
         Returns:
             Dictionary containing project related data.
-
-        Raises:
-            AnityaPluginException: If URL cannot be parsed into a valid project.
         """
         orig_url = url
-        if not cls.is_url_valid(orig_url):
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
-
-        clean_url = url.split("?")[0].split("#")[0].rstrip("/")
-        for subpath in (
-            "/refs/tags",
-            "/refs",
-            "/tree",
-            "/log",
-            "/commit",
-            "/summary",
-            "/tag",
-        ):
-            if subpath in clean_url:
-                clean_url = clean_url.split(subpath)[0].rstrip("/")
-
+        clean_url = cls._strip_subpaths(orig_url)
         parsed = urlparse(clean_url if "://" in clean_url else f"https://{clean_url}")
         path_parts = [p for p in parsed.path.strip("/").split("/") if p]
-        if not path_parts:
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
+        name = (
+            utilities.remove_suffix(clean_url, ".git").split("/")[-1]
+            if path_parts
+            else ""
+        )
 
-        name = utilities.remove_suffix(clean_url, ".git").split("/")[-1]
-        if not name:
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
+        if name:
+            homepage = clean_url if clean_url != orig_url.rstrip("/") else orig_url
+            version_url = homepage
+        else:
+            homepage = f"{parsed.scheme}://{parsed.netloc}/" if parsed.netloc else ""
+            version_url = ""
 
-        homepage = clean_url if clean_url != url.rstrip("/") else url
-        version_url = clean_url if clean_url != url.rstrip("/") else url
         version_scheme = cls.default_version_scheme
         backend = cls.name
         return {
