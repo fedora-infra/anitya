@@ -1,0 +1,1 @@
+Fix URL validation, ``get_version_url``, and ``parse_url`` pre-fill handling for Sourceforge (git) backend.

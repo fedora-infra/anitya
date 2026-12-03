@@ -349,18 +349,34 @@ class SourceforgeGitBackendtests(DatabaseTestCase):
         valid_urls = [
             "https://sourceforge.net/p/ubuntuzilla/ubuntuzilla/ref/master/tags/",
             "http://sourceforge.net/p/ubuntuzilla/ubuntuzilla/ref/master/tags/",
+            "https://www.sourceforge.net/p/ubuntuzilla/ubuntuzilla/ref/master/tags/",
             "sourceforge.net/p/ubuntuzilla/ubuntuzilla/ref/master/tags/",
+            "www.sourceforge.net/p/ubuntuzilla/ubuntuzilla/ref/master/tags/",
         ]
         for url in valid_urls:
             self.assertTrue(backend.SourceforgeGitBackend.is_url_valid(url))
 
         invalid_urls = [
+            "",
             "https://sourceforge.net/projects/ubuntuzilla/",
+            "https://sourceforge.net.attacker.com/p/ubuntuzilla/",
+            "ftp://sourceforge.net/p/ubuntuzilla/",
             "https://example.com",
             "http://example.com/p/foo",
         ]
         for url in invalid_urls:
             self.assertFalse(backend.SourceforgeGitBackend.is_url_valid(url))
+
+    def test_get_version_url_www_host(self):
+        """Assert that www.sourceforge.net version_url is preserved."""
+        project = models.Project(
+            name="test",
+            homepage="https://www.sourceforge.net/p/test_name/ref/master/tags",
+            version_url="https://www.sourceforge.net/p/test_name/ref/master/tags",
+            backend=BACKEND,
+        )
+        exp = "https://www.sourceforge.net/p/test_name/ref/master/tags"
+        self.assertEqual(backend.SourceforgeGitBackend.get_version_url(project), exp)
 
     def test_parse_url(self):
         """Test the parse_url function of the SourceforgeGit backend."""
@@ -424,15 +440,31 @@ class SourceforgeGitBackendtests(DatabaseTestCase):
         )
         self.assertEqual(res_no_scheme["name"], "ubuntuzilla")
 
-        # Test invalid URLs
-        invalid_urls = [
+        # Test project slug containing 'log' is not falsely truncated
+        res_slug = backend.SourceforgeGitBackend.parse_url(
+            "https://sourceforge.net/p/logtool/logtool/ref/master/tags/"
+        )
+        self.assertEqual(res_slug["name"], "logtool")
+
+    def test_parse_url_directory_prefill(self):
+        """Test that parse_url safely pre-fills empty fields for incomplete URLs."""
+        incomplete_urls = [
+            "",
             "https://sourceforge.net/p/",
+            "https://sourceforge.net/p",
             "https://sourceforge.net/projects/flightgear",
             "https://example.com/foo/bar",
         ]
-        for url in invalid_urls:
-            with self.assertRaises(AnityaPluginException):
-                backend.SourceforgeGitBackend.parse_url(url)
+        exp = {
+            "name": "",
+            "homepage": "https://sourceforge.net/p/",
+            "backend": "Sourceforge (git)",
+            "version_url": "",
+            "version_scheme": "RPM",
+        }
+        for url in incomplete_urls:
+            with self.subTest(url=url):
+                self.assertEqual(backend.SourceforgeGitBackend.parse_url(url), exp)
 
 
 if __name__ == "__main__":
