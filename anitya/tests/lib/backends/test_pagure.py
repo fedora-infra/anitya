@@ -128,6 +128,48 @@ class PagureBackendtests(DatabaseTestCase):
         obs_api = backend.PagureBackend.get_version_url(project_api)
         self.assertEqual(obs_api, exp)
 
+    def test_get_version_url_namespaced_shorthand_and_schemeless(self):
+        """Assert namespaced version_url shorthand and schemeless URLs work."""
+        exp_ns = "https://pagure.io/api/0/fedora-rust/rust2rpm/git/tags"
+
+        # Namespaced shorthand in version_url (#1544)
+        project = models.Project(
+            name="rust2rpm",
+            homepage="https://example.org",
+            version_url="fedora-rust/rust2rpm",
+            backend=BACKEND,
+        )
+        self.assertEqual(backend.PagureBackend.get_version_url(project), exp_ns)
+
+        # Schemeless pagure.io URL in version_url
+        project.version_url = "pagure.io/fedora-rust/rust2rpm"
+        self.assertEqual(backend.PagureBackend.get_version_url(project), exp_ns)
+
+        # Schemeless pagure.io URL in homepage
+        project.version_url = ""
+        project.homepage = "pagure.io/fedora-rust/rust2rpm"
+        self.assertEqual(backend.PagureBackend.get_version_url(project), exp_ns)
+
+        # Schemeless non-pagure homepage falls back to project.name
+        project.homepage = "example.org/rust2rpm"
+        self.assertEqual(
+            backend.PagureBackend.get_version_url(project),
+            "https://pagure.io/api/0/rust2rpm/git/tags",
+        )
+
+        # Root Pagure URL and missing URLs fall back to project.name
+        project.version_url = "https://pagure.io/"
+        self.assertEqual(
+            backend.PagureBackend.get_version_url(project),
+            "https://pagure.io/api/0/rust2rpm/git/tags",
+        )
+        project.version_url = ""
+        project.homepage = ""
+        self.assertEqual(
+            backend.PagureBackend.get_version_url(project),
+            "https://pagure.io/api/0/rust2rpm/git/tags",
+        )
+
     def test_pagure_get_versions(self):
         """Test the get_versions function of the pagure backend."""
         pid = 1
@@ -184,6 +226,12 @@ class PagureBackendtests(DatabaseTestCase):
             backend.PagureBackend.is_url_valid("http://www.pagure.io/pagure")
         )
         self.assertTrue(backend.PagureBackend.is_url_valid("pagure.io/pagure"))
+        self.assertTrue(
+            backend.PagureBackend.is_url_valid("  HTTPS://Pagure.io/pagure  ")
+        )
+        self.assertFalse(backend.PagureBackend.is_url_valid(""))
+        self.assertFalse(backend.PagureBackend.is_url_valid("   "))
+        self.assertFalse(backend.PagureBackend.is_url_valid("ftp://pagure.io/pagure"))
         self.assertFalse(backend.PagureBackend.is_url_valid("https://example.com"))
         self.assertFalse(
             backend.PagureBackend.is_url_valid("https://evil-pagure.io/repo")
