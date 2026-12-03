@@ -1,0 +1,1 @@
+Fix recursive ``expand_subdirs`` argument forwarding in ``BaseBackend`` so ``last_change`` and ``glob_char`` are preserved across nested globs.

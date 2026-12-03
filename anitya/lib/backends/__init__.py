@@ -141,7 +141,7 @@ class BaseBackend(object):
             latest = sorted_subdirs[-1].version
 
             url = f"{url_prefix}{latest}/{url_suffix}"
-            return cls.expand_subdirs(url, glob_char)
+            return cls.expand_subdirs(url, last_change=last_change, glob_char=glob_char)
         return url
 
     @classmethod
