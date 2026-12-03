@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """sourceforge_git"""
 
+from urllib.parse import urlparse
+
 from bs4 import BeautifulSoup
 
 from anitya.lib.backends import REQUEST_HEADERS, BaseBackend, http_session
@@ -29,6 +31,22 @@ class SourceforgeGitBackend(BaseBackend):
     prefix = "https://sourceforge.net/p/"
     suffix = "/ref/master/tags/"
 
+    @staticmethod
+    def _extract_p_parts(raw_url: str) -> list:
+        """Extract normalized project path segments after ``/p/``."""
+        if not raw_url:
+            return []
+        parsed = urlparse(raw_url if "://" in raw_url else f"https://{raw_url}")
+        if parsed.hostname not in ("sourceforge.net", "www.sourceforge.net"):
+            return []
+        if not parsed.path.startswith("/p/") and parsed.path != "/p":
+            return []
+        segments = [p for p in parsed.path[len("/p") :].strip("/").split("/") if p]
+        for idx, seg in enumerate(segments):
+            if seg in ("ref", "ci", "tree", "log", "commit", "tags"):
+                return segments[:idx]
+        return segments
+
     @classmethod
     def get_version_url(cls, project):
         """Method called to retrieve the url used to check for new version
@@ -46,7 +64,8 @@ class SourceforgeGitBackend(BaseBackend):
             version_url = project.version_url.replace("+", r"\+")
             url = (
                 version_url
-                if version_url.startswith((cls.prefix, "http://sourceforge.net/p/"))
+                if version_url.startswith(("http://", "https://"))
+                and cls.is_url_valid(version_url)
                 else f"{cls.prefix}{version_url}/git{cls.suffix}"
             )
 
@@ -66,35 +85,14 @@ class SourceforgeGitBackend(BaseBackend):
         """
 
         namespace = repo = ""
-        raw_url = ""
-
-        if project.version_url:
-            raw_url = project.version_url
-        elif project.homepage:
-            raw_url = project.homepage
-
-        url_path = ""
-        for pfx in (
-            cls.prefix,
-            "http://sourceforge.net/p/",
-            "sourceforge.net/p/",
-        ):
-            if raw_url.startswith(pfx):
-                url_path = raw_url[len(pfx) :]
-                break
-
-        if url_path:
-            clean = url_path.split("?")[0].split("#")[0].strip("/")
-            for subpath in ("/ci/", "/ref/"):
-                if subpath in clean:
-                    clean = clean.split(subpath)[0].strip("/")
-            parts = [p for p in clean.split("/") if p]
-            if len(parts) >= 2:
-                namespace = parts[0]
-                repo = parts[1]
-            elif len(parts) == 1:
-                namespace = parts[0]
-                repo = "git"
+        raw_url = project.version_url or project.homepage or ""
+        parts = cls._extract_p_parts(raw_url)
+        if len(parts) >= 2:
+            namespace = parts[0]
+            repo = parts[1]
+        elif len(parts) == 1:
+            namespace = parts[0]
+            repo = "git"
 
         if not namespace:
             namespace = project.name if project.name else ""
@@ -160,14 +158,13 @@ class SourceforgeGitBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return url.startswith(
-            (
-                "https://sourceforge.net/p/",
-                "http://sourceforge.net/p/",
-            )
-        ) or (
-            not url.startswith(("http://", "https://"))
-            and url.startswith("sourceforge.net/p/")
+        if not url:
+            return False
+        parsed = urlparse(url if "://" in url else f"https://{url}")
+        return (
+            parsed.scheme in ("http", "https")
+            and parsed.hostname in ("sourceforge.net", "www.sourceforge.net")
+            and (parsed.path == "/p" or parsed.path.startswith("/p/"))
         )
 
     @classmethod
@@ -180,43 +177,17 @@ class SourceforgeGitBackend(BaseBackend):
 
         Returns:
             Dictionary containing project related data.
-
-        Raises:
-            AnityaPluginException: If URL cannot be parsed into a valid project.
         """
         orig_url = url
-        if not cls.is_url_valid(orig_url):
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
-
-        clean = orig_url.split("?")[0].split("#")[0].rstrip("/")
-        path_clean = clean
-        if "/ref/" in path_clean:
-            path_clean = path_clean.split("/ref/")[0]
-        if "/ci/" in path_clean:
-            path_clean = path_clean.split("/ci/")[0]
-        for subpath in ("/tree", "/log", "/commit", "/tags"):
-            if subpath in path_clean:
-                path_clean = path_clean.split(subpath)[0]
-
-        for pfx in (
-            "https://sourceforge.net/p/",
-            "http://sourceforge.net/p/",
-            "sourceforge.net/p/",
-            "https://sourceforge.net/p",
-            "http://sourceforge.net/p",
-            "sourceforge.net/p",
-        ):
-            if path_clean.startswith(pfx):
-                path_clean = path_clean[len(pfx) :]
-                break
-
-        parts = [x for x in path_clean.strip("/").split("/") if x]
+        parts = cls._extract_p_parts(orig_url)
         if not parts:
-            raise AnityaPluginException(
-                f"Could not extract project name from {orig_url}"
-            )
+            return {
+                "name": "",
+                "homepage": "https://sourceforge.net/p/",
+                "backend": cls.name,
+                "version_url": "",
+                "version_scheme": cls.default_version_scheme,
+            }
 
         if parts[-1] == "git" and len(parts) > 1:
             name = parts[0]
