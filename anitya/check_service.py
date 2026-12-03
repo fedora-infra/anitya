@@ -299,7 +299,7 @@ class Checker:
             Queue of project's ids to check. Blacklisted projects will be on start of
             the queue
         """
-        queue = []
+        queue: list[int] = []
         # Add blacklisted items first
         backends = []
         for backend, reset_time in self.blacklist_dict.items():
@@ -316,11 +316,13 @@ class Checker:
             del self.blacklist_dict[backend]
 
         if queue:
-            archived_stmt = sa.select(models.Project.id).filter(
+            archived_stmt = sa.select(models.Project).filter(
                 models.Project.id.in_(queue),
                 models.Project.archived.is_(True),
             )
-            archived_ids = set(db.session.scalars(archived_stmt).all())
+            archived_ids = {
+                project.id for project in db.session.scalars(archived_stmt).all()
+            }
             queue = [pid for pid in queue if pid not in archived_ids]
 
         # Get all projects, that are ready for check
