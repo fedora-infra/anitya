@@ -56,14 +56,29 @@ class PagureBackend(BaseBackend):
         """
         raw_url = ""
         if project.version_url:
-            raw_url = project.version_url
+            raw_url = project.version_url.strip()
         elif project.homepage:
-            raw_url = project.homepage
+            raw_url = project.homepage.strip()
 
-        if raw_url and cls.is_url_valid(raw_url):
+        if raw_url:
             clean = cls._clean_url(raw_url)
-            parsed = urlparse(clean)
-            path = parsed.path.strip("/")
+            lower = clean.lower()
+            is_pagure_host = (
+                "://" in clean
+                or lower in ("pagure.io", "www.pagure.io")
+                or lower.startswith(("pagure.io/", "www.pagure.io/"))
+            )
+            if is_pagure_host:
+                if cls.is_url_valid(clean):
+                    parsed = urlparse(clean if "://" in clean else f"https://{clean}")
+                    path = parsed.path.strip("/")
+                else:
+                    path = ""
+            elif project.version_url:
+                path = clean.strip("/")
+            else:
+                path = ""
+
             if path.startswith("api/0/"):
                 path = path[len("api/0/") :]
             if path.endswith("/git"):
@@ -133,9 +148,14 @@ class PagureBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        if not url.startswith(("http://", "https://")):
-            url = f"https://{url}"
-        parsed = urlparse(url)
+        clean = url.strip().lower()
+        if not clean:
+            return False
+        if "://" not in clean:
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
+        if parsed.scheme not in ("http", "https"):
+            return False
         return parsed.hostname in ("pagure.io", "www.pagure.io")
 
     @classmethod
@@ -149,7 +169,7 @@ class PagureBackend(BaseBackend):
         Returns:
             Dictionary containing project related data.
         """
-        clean_url = cls._clean_url(url)
+        clean_url = cls._clean_url(url.strip())
         if "://" not in clean_url:
             clean_url = f"https://{clean_url}"
         parsed = urlparse(clean_url)
