@@ -94,6 +94,10 @@ class Checker:
         with self.flask_app.app_context():
             stmt = sa.select(models.Project).filter(models.Project.id == project_id)
             project = db.session.scalars(stmt).one()
+            if project.archived:
+                _log.debug("Skipping archived project %s", project.name)
+                db.session.close()
+                return
             if project.backend in self.blacklist_dict:
                 if arrow.now("UTC").datetime < self.blacklist_dict[project.backend]:
                     self.blacklist_project(
@@ -310,6 +314,14 @@ class Checker:
         # Erase backends that were processed from blacklist dictionary
         for backend in backends:
             del self.blacklist_dict[backend]
+
+        if queue:
+            archived_stmt = sa.select(models.Project.id).filter(
+                models.Project.id.in_(queue),
+                models.Project.archived.is_(True),
+            )
+            archived_ids = set(db.session.scalars(archived_stmt).all())
+            queue = [pid for pid in queue if pid not in archived_ids]
 
         # Get all projects, that are ready for check
         stmt = (

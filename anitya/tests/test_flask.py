@@ -1343,6 +1343,28 @@ class FlaskTest(DatabaseTestCase):
         self.assertIn(b"<!DOCTYPE html>", output.data)
         self.assertIn(b'id="updates-table-container"', output.data)
 
+    def test_projects_updated_failed_excludes_archived(self):
+        """Assert archived projects do not appear in /projects/updates/failed."""
+        create_project(self.session)
+        projects = self.session.query(models.Project).order_by(models.Project.id).all()
+        projects[0].check_successful = False
+        projects[0].error_counter = 3
+        projects[0].archived = True
+        projects[1].check_successful = False
+        projects[1].error_counter = 1
+        projects[1].archived = False
+        self.session.commit()
+
+        output = self.app.get("/projects/updates/failed")
+
+        self.assertEqual(output.status_code, 200)
+        self.assertNotIn(
+            f'<a href="/project/{projects[0].id}'.encode("utf-8"), output.data
+        )
+        self.assertIn(
+            f'<a href="/project/{projects[1].id}'.encode("utf-8"), output.data
+        )
+
 
 class SimilarProjectsTests(DatabaseTestCase):
     """Tests for the ``/projects/similar`` endpoint."""

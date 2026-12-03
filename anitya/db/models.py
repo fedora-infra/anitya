@@ -654,6 +654,7 @@ class Project(Base):
                 Project.check_successful.isnot(None),
                 Project.check_successful.is_(False),
                 Project.error_counter > 0,
+                Project.archived.is_(False),
             ).order_by(Project.error_counter.desc())
 
         elif status == "never_updated":
