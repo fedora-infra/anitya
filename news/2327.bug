@@ -1,0 +1,1 @@
+Fix ``CalendarVersion`` ``MODIFIER`` regex so multi-digit pre-release numbers are captured intact instead of splitting off leading digits.

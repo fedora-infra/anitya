@@ -341,6 +341,20 @@ class CalendarVersionTests(unittest.TestCase):
         }
         self.assertEqual(version.split(), expected)
 
+    def test_split_pattern_MODIFIER_multi_digit_number(self):
+        """Assert split parses multi-digit MODIFIER numbers without splitting digits."""
+        version = calver.CalendarVersion(version="rc12", pattern="MODIFIER")
+        expected = {
+            "year": None,
+            "month": None,
+            "day": None,
+            "minor": None,
+            "micro": None,
+            "modifier": "rc",
+            "rc_number": "12",
+        }
+        self.assertEqual(version.split(), expected)
+
     def test_split_ubuntu_pattern(self):
         """Assert that Ubuntu version can be correctly split."""
         version = calver.CalendarVersion(version="18.04.1", pattern="YY.0M.MICRO")
@@ -453,6 +467,17 @@ class CalendarVersionTests(unittest.TestCase):
         )
         new_version = calver.CalendarVersion(
             version="2019.04.23-pre2", pattern="YYYY.0M.DD-MODIFIER"
+        )
+        self.assertTrue(old_version < new_version)
+        self.assertFalse(new_version < old_version)
+
+    def test_lt_multi_digit_prerelease_fields(self):
+        """Assert multi-digit prerelease numbers compare numerically."""
+        old_version = calver.CalendarVersion(
+            version="2019.04.23-rc20", pattern="YYYY.0M.DD-MODIFIER"
+        )
+        new_version = calver.CalendarVersion(
+            version="2019.04.23-rc100", pattern="YYYY.0M.DD-MODIFIER"
         )
         self.assertTrue(old_version < new_version)
         self.assertFalse(new_version < old_version)

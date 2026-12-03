@@ -230,7 +230,7 @@ class CalendarVersion(Version):
                 index_pattern = 5
             # MODIFIER should be the last item in pattern
             elif pattern_str == "MODIFIER":
-                match = re.match(r"(.+?)(\d)+", version_str)
+                match = re.match(r"(.+?)(\d+)", version_str)
                 if match:
                     result_dict["modifier"] = match.group(1)
                     result_dict["rc_number"] = match.group(2)
