@@ -440,6 +440,37 @@ class SetProjectArchiveState(DatabaseTestCase):
             self.assertEqual(200, output.status_code)
             self.assertEqual(project.archived, False)
 
+    def test_admin_post_preserves_version_filter(self):
+        """Assert archiving and unarchiving preserve version_filter."""
+        self.project.pre_release_filter = "rc"
+        self.project.version_filter = "alpha"
+        self.session.add(self.project)
+        self.session.commit()
+
+        with login_user(self.flask_app, self.admin):
+            for state, expected_archived in (("true", True), ("false", False)):
+                output = self.client.get(
+                    f"/project/{self.project.id}/archive/set/{state}"
+                )
+                csrf_token = output.data.split(
+                    b'name="csrf_token" type="hidden" value="'
+                )[1].split(b'">')[0]
+                data = {"confirm": True, "csrf_token": csrf_token}
+
+                with fml_testing.mock_sends(anitya_schema.ProjectEdited):
+                    output = self.client.post(
+                        f"/project/{self.project.id}/archive/set/{state}",
+                        data=data,
+                        follow_redirects=True,
+                    )
+
+                project = self.session.scalars(select(models.Project)).one()
+
+                self.assertEqual(200, output.status_code)
+                self.assertEqual(project.archived, expected_archived)
+                self.assertEqual(project.pre_release_filter, "rc")
+                self.assertEqual(project.version_filter, "alpha")
+
     def test_admin_post_unconfirmed(self):
         """Assert admin users must confirm archiving projects."""
         with login_user(self.flask_app, self.admin):
