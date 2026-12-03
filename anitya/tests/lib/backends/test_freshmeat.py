@@ -120,12 +120,89 @@ class FreshmeatBackendtests(DatabaseTestCase):
 
     def test_is_url_valid(self):
         """Test the is_url_valid function of the freshmeat backend."""
-        self.assertTrue(
-            backend.FreshmeatBackend.is_url_valid(
-                "https://freecode.com/projects/atmail"
-            )
-        )
-        self.assertFalse(backend.FreshmeatBackend.is_url_valid("https://example.com"))
+        valid_urls = [
+            "https://freecode.com/projects/atmail",
+            "http://freecode.com/projects/atmail",
+            "https://www.freecode.com/projects/atmail",
+            "freecode.com/projects/atmail",
+            "http://freshmeat.net/projects/atmail",
+            "https://freshmeat.net/projects/atmail",
+            "https://www.freshmeat.net/projects/atmail",
+        ]
+        for url in valid_urls:
+            with self.subTest(url=url):
+                self.assertTrue(backend.FreshmeatBackend.is_url_valid(url))
+
+        invalid_urls = [
+            "",
+            "https://example.com",
+            "https://freecode.com.attacker.com/projects/atmail",
+            "https://freecode.com@attacker.com/projects/atmail",
+            "ftp://freecode.com/projects/atmail",
+        ]
+        for url in invalid_urls:
+            with self.subTest(url=url):
+                self.assertFalse(backend.FreshmeatBackend.is_url_valid(url))
+
+    def test_parse_url(self):
+        """Test the parse_url function of the freshmeat backend."""
+        cases = [
+            (
+                "https://freecode.com/projects/atmail",
+                "atmail",
+                "https://freecode.com/projects/atmail",
+            ),
+            (
+                "http://freecode.com/projects/atmail/releases/1234",
+                "atmail",
+                "http://freecode.com/projects/atmail",
+            ),
+            (
+                "https://www.freecode.com/projects/awstats?tab=releases#top",
+                "awstats",
+                "https://www.freecode.com/projects/awstats",
+            ),
+            (
+                "freecode.com/projects/atmail",
+                "atmail",
+                "https://freecode.com/projects/atmail",
+            ),
+            (
+                "http://freshmeat.net/projects/atmail/",
+                "atmail",
+                "http://freshmeat.net/projects/atmail",
+            ),
+        ]
+        for url, exp_name, exp_homepage in cases:
+            with self.subTest(url=url):
+                exp = {
+                    "name": exp_name,
+                    "homepage": exp_homepage,
+                    "backend": "Freshmeat",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(backend.FreshmeatBackend.parse_url(url), exp)
+
+    def test_parse_url_directory_prefill(self):
+        """Test that parse_url safely pre-fills empty fields for incomplete URLs."""
+        cases = {
+            "": "https://freecode.com/",
+            "https://freecode.com/": "https://freecode.com/",
+            "https://freecode.com/projects/": "https://freecode.com/",
+            "freecode.com": "https://freecode.com/",
+            "http://freshmeat.net/about": "http://freshmeat.net/",
+        }
+        for url, exp_homepage in cases.items():
+            with self.subTest(url=url):
+                exp = {
+                    "name": "",
+                    "homepage": exp_homepage,
+                    "backend": "Freshmeat",
+                    "version_url": "",
+                    "version_scheme": "RPM",
+                }
+                self.assertEqual(backend.FreshmeatBackend.parse_url(url), exp)
 
 
 if __name__ == "__main__":

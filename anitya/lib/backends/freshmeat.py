@@ -8,6 +8,8 @@ Authors:
 
 """
 
+from urllib.parse import urlparse
+
 from anitya.lib.backends import BaseBackend, get_versions_by_regex
 
 REGEX = '<a href="/projects/[^/]*/releases/[0-9]*">([^<]*)</a>'
@@ -74,7 +76,46 @@ class FreshmeatBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        return url.startswith("https://freecode.com")
+        if not url:
+            return False
+        parsed = urlparse(url if "://" in url else f"https://{url}")
+        return parsed.scheme in ("http", "https") and parsed.hostname in (
+            "freecode.com",
+            "www.freecode.com",
+            "freshmeat.net",
+            "www.freshmeat.net",
+        )
+
+    @classmethod
+    def parse_url(cls, url: str) -> dict:
+        """
+        Parse url to obtain project related data.
+
+        Attributes:
+            url (str): URL to check
+
+        Returns:
+            Dictionary containing project related data.
+        """
+        parsed = urlparse(url if "://" in url else f"https://{url}")
+        parts = [p for p in parsed.path.strip("/").split("/") if p]
+        host = parsed.hostname or "freecode.com"
+        scheme = parsed.scheme if parsed.scheme in ("http", "https") else "https"
+
+        if len(parts) >= 2 and parts[0] == "projects":
+            name = parts[1]
+            homepage = f"{scheme}://{host}/projects/{name}"
+        else:
+            name = ""
+            homepage = f"{scheme}://{host}/"
+
+        return {
+            "name": name,
+            "homepage": homepage,
+            "backend": cls.name,
+            "version_url": "",
+            "version_scheme": cls.default_version_scheme,
+        }
 
     @classmethod
     def check_feed(cls):
