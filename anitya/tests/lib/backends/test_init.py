@@ -137,6 +137,57 @@ class BaseBackendTests(AnityaTestCase):
 
         self.assertEqual(exp, url)
 
+    @mock.patch("anitya.lib.backends.BaseBackend.call_url")
+    def test_expand_subdirs_preserves_last_change_on_recursion(self, mock_call_url):
+        """Assert recursive expand_subdirs forwards last_change instead of glob_char."""
+        last_change = arrow.get("2024-01-01T00:00:00Z")
+        mock_call_url.side_effect = [
+            mock.Mock(text='<a href="1.0/">1.0</a>'),
+            mock.Mock(text='<a href="2.0/">2.0</a>'),
+        ]
+        url = self.backend.expand_subdirs(
+            "https://example.com/releases/*/tarballs/*/",
+            last_change=last_change,
+        )
+
+        self.assertEqual(url, "https://example.com/releases/1.0/tarballs/2.0/")
+        self.assertEqual(
+            mock_call_url.call_args_list,
+            [
+                mock.call("https://example.com/releases/", last_change=last_change),
+                mock.call(
+                    "https://example.com/releases/1.0/tarballs/",
+                    last_change=last_change,
+                ),
+            ],
+        )
+
+    @mock.patch("anitya.lib.backends.BaseBackend.call_url")
+    def test_expand_subdirs_preserves_custom_glob_char_on_recursion(
+        self, mock_call_url
+    ):
+        """Assert recursive expand_subdirs preserves a non-default glob_char."""
+        mock_call_url.side_effect = [
+            mock.Mock(text='<a href="v1/">v1</a>'),
+            mock.Mock(text='<a href="v2/">v2</a>'),
+        ]
+        url = self.backend.expand_subdirs(
+            "https://example.com/releases/v?/tarballs/v?/",
+            glob_char="?",
+        )
+
+        self.assertEqual(url, "https://example.com/releases/v1/tarballs/v2/")
+        self.assertEqual(
+            mock_call_url.call_args_list,
+            [
+                mock.call("https://example.com/releases/", last_change=None),
+                mock.call(
+                    "https://example.com/releases/v1/tarballs/",
+                    last_change=None,
+                ),
+            ],
+        )
+
     @mock.patch("anitya.lib.backends.http_session")
     def test_call_url_last_change(self, mock_http_session):
         """Test call url last change"""
