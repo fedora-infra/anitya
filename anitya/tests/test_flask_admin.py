@@ -1045,6 +1045,33 @@ class BrowseFlagsTests(DatabaseTestCase):
                 and b"This project is wrong" in page_one.data
             )
 
+            page_two = self.client.get("/flags?limit=1&page=2")
+            self.assertEqual(200, page_two.status_code)
+            self.assertTrue(
+                b"I wanted to flag it" in page_two.data
+                or b"This project is wrong" in page_two.data
+            )
+            self.assertNotEqual(
+                b"I wanted to flag it" in page_one.data,
+                b"I wanted to flag it" in page_two.data,
+            )
+
+    def test_limit_zero(self):
+        """Assert limit=0 does not raise ZeroDivisionError."""
+        with login_user(self.flask_app, self.admin):
+            output = self.client.get("/flags?limit=0&page=1")
+            self.assertEqual(200, output.status_code)
+
+    @mock.patch(
+        "anitya.db.models.ProjectFlag.search",
+        side_effect=RuntimeError("DB error"),
+    )
+    def test_search_exception(self, _mock_search):
+        """Assert search failure does not raise UnboundLocalError on cnt_flags."""
+        with login_user(self.flask_app, self.admin):
+            output = self.client.get("/flags")
+            self.assertEqual(200, output.status_code)
+
     def test_from_date(self):
         """Assert admin users can see the flags."""
         with login_user(self.flask_app, self.admin):
