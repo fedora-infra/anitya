@@ -109,6 +109,38 @@ class CheckerTests(DatabaseTestCase):
         self.assertEqual(self.checker.error_counter, 0)
         self.assertEqual(self.checker.blacklist_dict, {})
 
+    def test_update_project_backend_blacklist_concurrent_removal(self):
+        """
+        Assert update_project does not crash if blacklist_dict is cleared concurrently
+        before blacklist_project runs.
+        """
+        project = models.Project(
+            name="Foobar",
+            backend="GitHub",
+            homepage="www.fakeproject.com",
+            next_check=arrow.now("UTC").datetime,
+        )
+        self.session.add(project)
+        self.session.commit()
+        reset_time = (project.next_check + timedelta(hours=1)).replace(
+            tzinfo=timezone.utc
+        )
+        self.checker.blacklist_dict = {"GitHub": reset_time}
+
+        orig_blacklist_project = self.checker.blacklist_project
+
+        def clear_and_blacklist(proj, rt):
+            self.checker.blacklist_dict.clear()
+            return orig_blacklist_project(proj, rt)
+
+        with mock.patch.object(
+            self.checker, "blacklist_project", side_effect=clear_and_blacklist
+        ):
+            self.checker.update_project(project.id)
+
+        self.assertEqual(self.checker.ratelimit_counter, 1)
+        self.assertEqual(self.checker.blacklist_dict["GitHub"], reset_time)
+
     @mock.patch(
         "anitya.lib.utilities.check_project_release",
         mock.Mock(side_effect=exceptions.AnityaException("")),
