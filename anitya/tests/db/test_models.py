@@ -536,6 +536,123 @@ class ProjectTests(DatabaseTestCase):
         )
         self.assertEqual([p.name for p in results], ["foo_bar", "foo_bar_baz"])
 
+    def test_project_search_exact_with_underscore(self):
+        """Assert exact search matches underscores in project and package names."""
+        create_distro(self.session)
+        p_exact = models.Project(
+            name="foo_bar",
+            homepage="https://example.com/foo_bar",
+            backend="custom",
+        )
+        p_other = models.Project(
+            name="fooxbar",
+            homepage="https://example.com/fooxbar",
+            backend="custom",
+        )
+        p_pkg = models.Project(
+            name="other",
+            homepage="https://example.com/other",
+            backend="custom",
+        )
+        self.session.add_all([p_exact, p_other, p_pkg])
+        self.session.flush()
+        self.session.add(
+            models.Packages(
+                distro_name="Fedora",
+                project_id=p_pkg.id,
+                package_name="pkg_name",
+            )
+        )
+        self.session.commit()
+
+        results = models.Project.search(self.session, pattern="foo_bar")
+        self.assertEqual([p.name for p in results], ["foo_bar"])
+
+        pkg_results = models.Project.search(self.session, pattern="pkg_name")
+        self.assertEqual([p.name for p in pkg_results], ["other"])
+
+    def test_project_search_escapes_like_wildcards(self):
+        """Assert wildcard search escapes literal %, _, and \\ characters."""
+        projects = [
+            models.Project(
+                name="100%pure",
+                homepage="https://example.com/100percent",
+                backend="custom",
+            ),
+            models.Project(
+                name="1000pure",
+                homepage="https://example.com/1000",
+                backend="custom",
+            ),
+            models.Project(
+                name="a\\b_c",
+                homepage="https://example.com/abc",
+                backend="custom",
+            ),
+            models.Project(
+                name="axbxc",
+                homepage="https://example.com/axbxc",
+                backend="custom",
+            ),
+            models.Project(
+                name="foo_bar",
+                homepage="https://example.com/foo_bar",
+                backend="custom",
+            ),
+            models.Project(
+                name="fooxbar",
+                homepage="https://example.com/fooxbar",
+                backend="custom",
+            ),
+        ]
+        self.session.add_all(projects)
+        self.session.commit()
+
+        self.assertEqual(
+            [p.name for p in models.Project.search(self.session, pattern="100%*")],
+            ["100%pure"],
+        )
+        self.assertEqual(
+            [p.name for p in models.Project.search(self.session, pattern="a\\b_*")],
+            ["a\\b_c"],
+        )
+        self.assertEqual(
+            [p.name for p in models.Project.search(self.session, pattern="foo_b*")],
+            ["foo_bar"],
+        )
+
+    def test_project_sort_projects_escapes_like_in_relevance(self):
+        """Assert sort_projects escapes LIKE characters when ranking query prefix matches."""
+        projects = [
+            models.Project(
+                name="fooxbar_baz",
+                homepage="https://example.com/fooxbar_baz",
+                backend="custom",
+            ),
+            models.Project(
+                name="foo_bar_baz",
+                homepage="https://example.com/foo_bar_baz",
+                backend="custom",
+            ),
+            models.Project(
+                name="foo_bar",
+                homepage="https://example.com/foo_bar",
+                backend="custom",
+            ),
+        ]
+        self.session.add_all(projects)
+        self.session.commit()
+
+        sorted_q = models.Project.sort_projects(
+            self.session.query(models.Project),
+            sort="name_desc",
+            pattern="foo_bar*",
+        )
+        self.assertEqual(
+            [p.name for p in sorted_q.all()],
+            ["foo_bar", "foo_bar_baz", "fooxbar_baz"],
+        )
+
     def test_project_search_by_distro(self):
         """
         Assert that only projects with mappings to specific distro

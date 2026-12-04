@@ -272,7 +272,7 @@ class AnityaWebAPItests(DatabaseTestCase):
         self.assertEqual(data["total"], 1)
 
     def test_api_projects_names_escapes_wildcards(self):
-        """Assert literal '_' and '%' in pattern do not act as SQL wildcards."""
+        """Assert literal '_', '%', and '\\' in pattern do not act as SQL wildcards."""
         projects = [
             models.Project(
                 name="foo_bar",
@@ -294,21 +294,31 @@ class AnityaWebAPItests(DatabaseTestCase):
                 homepage="https://example.com/1000pure",
                 backend="custom",
             ),
+            models.Project(
+                name="a\\b_c",
+                homepage="https://example.com/abc",
+                backend="custom",
+            ),
+            models.Project(
+                name="axbxc",
+                homepage="https://example.com/axbxc",
+                backend="custom",
+            ),
         ]
         self.session.add_all(projects)
         self.session.commit()
 
-        output = self.app.get("/api/projects/names/?pattern=foo_bar")
-        self.assertEqual(output.status_code, 200)
-        data = _read_json(output)
-        self.assertEqual(data["projects"], ["foo_bar"])
-        self.assertEqual(data["total"], 1)
-
-        output = self.app.get("/api/projects/names/?pattern=100%25")
-        self.assertEqual(output.status_code, 200)
-        data = _read_json(output)
-        self.assertEqual(data["projects"], ["100%pure"])
-        self.assertEqual(data["total"], 1)
+        for pattern, expected in [
+            ("foo_bar", ["foo_bar"]),
+            ("foo_b", ["foo_bar"]),
+            ("100%25", ["100%pure"]),
+            ("a\\b_", ["a\\b_c"]),
+        ]:
+            output = self.app.get(f"/api/projects/names/?pattern={pattern}")
+            self.assertEqual(output.status_code, 200)
+            data = _read_json(output)
+            self.assertEqual(data["projects"], expected)
+            self.assertEqual(data["total"], len(expected))
 
     def test_api_projects_versions(self):
         """
