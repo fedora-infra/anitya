@@ -49,6 +49,11 @@ def _utcnow():
     return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
 
 
+def escape_like(value: str) -> str:
+    """Escape SQL LIKE wildcards and escape character in ``value``."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def _paginate_query(query, page):
     """Paginate a given query to returned the specified page (if any)."""
     if page:
@@ -715,26 +720,24 @@ class Project(Base):
     def search(cls, session, pattern, distro=None, page=None, count=False, sort=None):
         """Search the projects by their name or package name"""
 
-        query1 = session.query(cls)
+        like_pattern = (
+            escape_like(pattern).replace("*", "%")
+            if pattern and "*" in pattern
+            else None
+        )
 
-        if pattern:
-            pattern = pattern.replace("_", r"\_")
-            if "*" in pattern:
-                pattern = pattern.replace("*", "%")
-            if "%" in pattern:
-                query1 = query1.filter(Project.name.ilike(pattern, escape="\\"))
-            else:
-                query1 = query1.filter(Project.name == pattern)
+        def _filter_by_pattern(query, column):
+            if not pattern:
+                return query
+            if like_pattern is not None:
+                return query.filter(column.ilike(like_pattern, escape="\\"))
+            return query.filter(column == pattern)
 
-        query2 = session.query(cls).filter(Project.id == Packages.project_id)
-
-        if pattern:
-            if "%" in pattern:
-                query2 = query2.filter(
-                    Packages.package_name.ilike(pattern, escape="\\")
-                )
-            else:
-                query2 = query2.filter(Packages.package_name == pattern)
+        query1 = _filter_by_pattern(session.query(cls), Project.name)
+        query2 = _filter_by_pattern(
+            session.query(cls).filter(Project.id == Packages.project_id),
+            Packages.package_name,
+        )
 
         if distro is not None:
             query1 = query1.filter(Project.id == Packages.project_id).filter(
@@ -757,22 +760,17 @@ class Project(Base):
     @classmethod
     def sort_projects(cls, items, sort=None, pattern=None):
         """Sort a query or list of projects by the given sort spec."""
-        clean = (
-            pattern.replace(r"\_", "_")
-            .replace("*", "")
-            .replace("%", "")
-            .strip()
-            .lower()
-            if pattern
-            else None
-        )
+        clean = pattern.replace("*", "").strip().lower() if pattern else None
         if isinstance(items, sa.orm.Query):
             order_by_clauses = []
             if clean:
                 order_by_clauses.append(
                     sa.case(
                         (sa.func.lower(Project.name) == clean, 0),
-                        (Project.name.ilike(clean + "%"), 1),
+                        (
+                            Project.name.ilike(escape_like(clean) + "%", escape="\\"),
+                            1,
+                        ),
                         else_=2,
                     )
                 )

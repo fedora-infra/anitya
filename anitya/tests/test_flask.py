@@ -1070,6 +1070,25 @@ class FlaskTest(DatabaseTestCase):
         self.assertEqual(output.status_code, 302)
         self.assertIn(f"/project/{p1.id}", output.location)
 
+    def test_projects_search_exact_param_with_underscore(self):
+        """Assert exact=1 finds projects with underscores without treating _ as a wildcard."""
+        p_exact = models.Project(
+            name="foo_bar",
+            homepage="https://example.com/foo_bar",
+            backend="custom",
+        )
+        p_other = models.Project(
+            name="fooxbar",
+            homepage="https://example.com/fooxbar",
+            backend="custom",
+        )
+        self.session.add_all([p_exact, p_other])
+        self.session.commit()
+
+        output = self.app.get("/projects/search/?pattern=foo_bar&exact=1")
+        self.assertEqual(output.status_code, 302)
+        self.assertIn(f"/project/{p_exact.id}", output.location)
+
     def test_projects_search(self):
         """Test the projects_search function."""
         create_distro(self.session)
