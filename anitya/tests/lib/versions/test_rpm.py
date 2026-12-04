@@ -280,3 +280,37 @@ class RpmVersionTests(unittest.TestCase):
         new_version = rpm.RpmVersion(version="v1.0.0")
         self.assertTrue(new_version != old_version)
         self.assertTrue(old_version != new_version)
+
+    def test_eq_and_lt_both_empty_versions(self):
+        """Assert two empty versions are equal and neither is less than the other."""
+        v1 = rpm.RpmVersion(version="")
+        v2 = rpm.RpmVersion(version="")
+        self.assertTrue(v1 == v2)
+        self.assertFalse(v1 < v2)
+        self.assertFalse(v2 < v1)
+
+    def test_eq_prerelease_case_and_zero_padding(self):
+        """Assert RPM prerelease equality matches __lt__ case and numeric rules."""
+        self.assertEqual(
+            rpm.RpmVersion(version="1.0.0-RC1"),
+            rpm.RpmVersion(version="1.0.0-rc1"),
+        )
+        self.assertEqual(
+            rpm.RpmVersion(version="1.0.0-rc01"),
+            rpm.RpmVersion(version="1.0.0-rc1"),
+        )
+        self.assertNotEqual(
+            rpm.RpmVersion(version="1.0.0-alpha1"),
+            rpm.RpmVersion(version="1.0.0-beta1"),
+        )
+        self.assertNotEqual(
+            rpm.RpmVersion(version="1.0.0-rc1"),
+            rpm.RpmVersion(version="1.0.0-rc"),
+        )
+
+    def test_comparison_non_version(self):
+        """Assert comparing RpmVersion with non-Version returns NotImplemented."""
+        v = rpm.RpmVersion(version="1.0.0")
+        self.assertFalse(v == "1.0.0")
+        with self.assertRaises(TypeError):
+            _ = v < "1.0.0"
