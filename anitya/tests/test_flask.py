@@ -429,6 +429,30 @@ class NewProjectTests(DatabaseTestCase):
                 self.assertTrue(b"<h1>Add project</h1>" in output.data)
                 self.assertTrue(b"Check failed: validation" in output.data)
 
+    def test_new_project_missing_required_version_url(self):
+        """Assert custom backend without version_url fails validation and does not save."""
+        with login_user(self.flask_app, self.user):
+            with self.flask_app.test_client() as c:
+                output = c.get("/project/new", follow_redirects=True)
+                self.assertEqual(output.status_code, 200)
+                csrf_token = output.data.split(
+                    b'name="csrf_token" type="hidden" value="'
+                )[1].split(b'">')[0]
+                data = {
+                    "name": "lenovo-thinkpad-x250",
+                    "homepage": "https://example.com/x250",
+                    "backend": "custom",
+                    "version_scheme": "RPM",
+                    "csrf_token": csrf_token,
+                }
+                output = c.post("/project/new", data=data, follow_redirects=True)
+                self.assertEqual(output.status_code, 400)
+                self.assertIn(
+                    b'The "custom" backend requires a Version URL.',
+                    output.data,
+                )
+        self.assertEqual(models.Project.all(self.session, count=True), 0)
+
     @mock.patch("anitya.lib.utilities._validate_backend", return_value=None)
     def test_new_project_keeps_version_pattern_and_insecure(self, mock_validate):
         """Assert the version pattern and insecure flag are saved on creation."""

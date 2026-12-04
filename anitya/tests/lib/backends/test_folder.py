@@ -526,6 +526,20 @@ class FolderBackendtests(DatabaseTestCase):
             AnityaPluginException, backend.FolderBackend.get_version, project
         )
 
+    @mock.patch("anitya.lib.backends.BaseBackend.call_url")
+    def test_folder_get_versions_missing_url(self, mock_call_url):
+        """Assert missing version_url raises a clear error without calling call_url."""
+        project = models.Project(
+            name="missing-url",
+            homepage="https://www.example.com/",
+            version_url=None,
+            backend=BACKEND,
+        )
+        with self.assertRaises(AnityaPluginException) as ctx:
+            backend.FolderBackend.get_versions(project)
+        self.assertIn("missing version URL", str(ctx.exception))
+        mock_call_url.assert_not_called()
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(FolderBackendtests)

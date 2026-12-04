@@ -1789,3 +1789,24 @@ class CreateProjectValidationTests(DatabaseTestCase):
         self.assertIn(
             'No backend was found for "nonexistent_backend"', str(ctx.exception)
         )
+
+    def test_create_project_validate_missing_required_version_url(self):
+        """Test that backends requiring version_url fail clearly without saving."""
+        for backend_name in ("custom", "folder"):
+            for version_url in (None, "   "):
+                with self.subTest(backend=backend_name, version_url=version_url):
+                    with self.assertRaises(exceptions.InvalidProjectException) as ctx:
+                        utilities.create_project(
+                            self.session,
+                            name=f"missing_url_{backend_name}",
+                            homepage="https://example.com/missing",
+                            backend=backend_name,
+                            version_url=version_url,
+                            user_id="noreply@fedoraproject.org",
+                            validate=True,
+                        )
+                    self.assertIn(
+                        f'The "{backend_name}" backend requires a Version URL.',
+                        str(ctx.exception),
+                    )
+        self.assertEqual(models.Project.all(self.session, count=True), 0)

@@ -235,6 +235,18 @@ class GetVersionsByRegexTests(unittest.TestCase):
             mock_project,
         )
 
+    @mock.patch("anitya.lib.backends.BaseBackend.call_url")
+    def test_get_versions_by_regex_missing_url(self, mock_call_url):
+        """Assert that a missing or blank URL raises a clear AnityaPluginException."""
+        mock_project = mock.Mock(backend="custom")
+        mock_project.name = "test-project"
+        for url in (None, "", "   "):
+            with self.subTest(url=url):
+                with self.assertRaises(AnityaPluginException) as ctx:
+                    backends.get_versions_by_regex(url, "regex", mock_project)
+                self.assertIn("missing version URL", str(ctx.exception))
+        mock_call_url.assert_not_called()
+
 
 class GetVersionsByRegexTextTests(unittest.TestCase):
     """
