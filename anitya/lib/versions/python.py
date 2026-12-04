@@ -87,6 +87,8 @@ class PythonVersion(base.Version):
         Raises:
             base.InvalidVersion: If the version cannot be parsed.
         """
+        if not self.version:
+            return None
         # The base implementation does some minimal string processing
         version = super().parse()
         # The result should be usable with packaging.version
@@ -162,16 +164,16 @@ class PythonVersion(base.Version):
             if not isinstance(version, type(self)):
                 version = type(self)(version=version)
             cast_versions.append(version)
-        return all(  # pylint: disable=R1729
-            [self.version_object > v.version_object for v in cast_versions]
-        )
+        return all([self > v for v in cast_versions])  # pylint: disable=R1729
 
     def __lt__(self, other):
         """Support < comparison via objects returned from :meth:`version_object`"""
+        if not isinstance(other, base.Version):
+            return NotImplemented
         # Handle the cases where one or both can't be validated. Validated versions
         # always sort higher than unvalidated versions.
         if not self.version_object and not other.version_object:
-            return self.version.__lt__(other.version)
+            return (self.version or "") < (other.version or "")
         if not other.version_object:
             return False
         if not self.version_object:
@@ -181,7 +183,9 @@ class PythonVersion(base.Version):
 
     def __eq__(self, other):
         """Support == comparison via objects returned from :meth:`version_object`"""
+        if not isinstance(other, base.Version):
+            return NotImplemented
         # Handle the cases where one or both can't be validated.
         if not self.version_object or not other.version_object:
-            return self.version.__eq__(other.version)
+            return self.version == other.version
         return self.version_object.__eq__(other.version_object)
