@@ -1,0 +1,1 @@
+Fix ``SemanticVersion.__lt__`` to fall back to string comparison when both versions are invalid semantic versions instead of breaking strict weak ordering.

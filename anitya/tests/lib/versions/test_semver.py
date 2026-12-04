@@ -140,6 +140,16 @@ class SemanticVersionTests(unittest.TestCase):
         self.assertTrue(old_version < new_version)
         self.assertFalse(new_version < old_version)
 
+    def test_lt_both_invalid(self):
+        """Assert comparing two invalid semantic versions falls back to string order."""
+        v1 = semver.SemanticVersion(version="1.0")
+        v2 = semver.SemanticVersion(version="2.0")
+        valid = semver.SemanticVersion(version="1.0.0")
+        self.assertTrue(v1 < v2)
+        self.assertFalse(v2 < v1)
+        self.assertFalse(v1 < semver.SemanticVersion(version="1.0"))
+        self.assertEqual(sorted([v2, valid, v1]), [v1, v2, valid])
+
     def test_le(self):
         """Assert SemanticVersion supports <= comparison."""
         old_version = semver.SemanticVersion(version="1.0.0")

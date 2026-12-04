@@ -115,10 +115,12 @@ class SemanticVersion(Version):
         try:
             result = semver.Version.parse(self.parse()).compare(other.parse())
         except ValueError:
-            # If self is invalid, it sorts to the bottom (i.e. is less than valid ones)
-            return not self.is_valid
+            # Handle the cases where one or both can't be validated. Validated versions
+            # always sort higher than unvalidated versions.
+            if not self.is_valid and not other.is_valid:
+                return bool(self.parse() < other.parse())
+            if not other.is_valid:
+                return False
+            return True
 
-        if result != -1:
-            return False
-
-        return True
+        return result == -1
