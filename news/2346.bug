@@ -1,0 +1,1 @@
+Deduplicate user entries in ``sar.py`` when both ``SAR_EMAIL`` and ``SAR_USERNAME`` match the same user.

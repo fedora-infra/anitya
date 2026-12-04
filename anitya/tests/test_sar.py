@@ -123,3 +123,60 @@ class SARTests(DatabaseTestCase):
         out, _ = self.capsys.readouterr()
 
         self.assertEqual("[]", out)
+
+    @mock.patch.dict(
+        "os.environ",
+        {"SAR_EMAIL": "user@fedoraproject.org", "SAR_USERNAME": "user"},
+    )
+    def test_main_email_and_username_same_user(self):
+        """Assert duplicate user entries are not dumped when both env vars match."""
+        user = models.User(email="user@fedoraproject.org", username="user", active=True)
+        self.session.add(user)
+        self.session.commit()
+
+        exp = [
+            {
+                "id": str(user.id),
+                "username": user.username,
+                "email": user.email,
+                "active": user.active,
+            }
+        ]
+
+        sar.main()
+
+        out, _ = self.capsys.readouterr()
+        obs = json.loads(out)
+        self.assertEqual(exp, obs)
+
+    @mock.patch.dict(
+        "os.environ",
+        {"SAR_EMAIL": "user@fedoraproject.org", "SAR_USERNAME": "user2"},
+    )
+    def test_main_email_and_username_different_users(self):
+        """Assert distinct users matching email and username are both dumped."""
+        user = models.User(email="user@fedoraproject.org", username="user", active=True)
+        user2 = models.User(email="user2@email.org", username="user2", active=True)
+        self.session.add_all([user, user2])
+        self.session.commit()
+
+        exp = [
+            {
+                "id": str(user.id),
+                "username": user.username,
+                "email": user.email,
+                "active": user.active,
+            },
+            {
+                "id": str(user2.id),
+                "username": user2.username,
+                "email": user2.email,
+                "active": user2.active,
+            },
+        ]
+
+        sar.main()
+
+        out, _ = self.capsys.readouterr()
+        obs = json.loads(out)
+        self.assertEqual(exp, obs)
