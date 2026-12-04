@@ -388,7 +388,7 @@ def browse_flags():
         page = 1
 
     try:
-        int(limit)
+        limit = int(limit)
     except ValueError:
         limit = 50
         flask.flash("Incorrect limit provided, using default", "errors")
@@ -404,10 +404,11 @@ def browse_flags():
         from_date = from_date.date()
 
     offset = 0
-    if page is not None and limit is not None and limit != 0:
+    if page is not None and limit is not None and limit > 0:
         offset = (page - 1) * limit
 
     flags = []
+    cnt_flags = 0
 
     try:
         flags = models.ProjectFlag.search(
@@ -432,7 +433,10 @@ def browse_flags():
         _log.exception(err)
         flask.flash(err, "errors")
 
-    total_page = int(ceil(cnt_flags / float(limit)))
+    try:
+        total_page = int(ceil(cnt_flags / float(limit)))
+    except ZeroDivisionError:
+        total_page = 1
 
     form = anitya.forms.ConfirmationForm()
 

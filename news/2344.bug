@@ -1,0 +1,1 @@
+Fix ``browse_flags`` pagination by converting ``limit`` to ``int``, initializing ``cnt_flags``, and handling ``ZeroDivisionError``.
