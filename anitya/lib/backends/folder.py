@@ -60,6 +60,11 @@ class FolderBackend(BaseBackend):
 
         """
         url = cls.get_version_url(project)
+        if not (url and url.strip()):
+            raise AnityaPluginException(
+                f'{project.name}: missing version URL for "{project.backend}" backend'
+            )
+
         last_change = project.get_time_last_created_version()
 
         try:
