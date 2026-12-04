@@ -298,7 +298,7 @@ def delete_project_version(project_id):
             if len(sorted_versions) > 1 and sorted_versions[0].version == version:
                 project.latest_version = sorted_versions[1].parse()
                 db.session.add(project)
-            elif len(sorted_versions) == 1:
+            elif len(sorted_versions) == 1 and sorted_versions[0].version == version:
                 project.latest_version = None
                 db.session.add(project)
             db.session.commit()

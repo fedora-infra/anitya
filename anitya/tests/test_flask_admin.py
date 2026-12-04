@@ -793,6 +793,37 @@ class DeleteProjectVersionTests(DatabaseTestCase):
             )
             self.assertEqual(self.project.latest_version, "1.0.1")
 
+    def test_admin_post_latest_version_delete_filtered(self):
+        """Assert deleting a filtered version preserves latest_version."""
+        self.project.version_filter = "alpha"
+        self.project.latest_version = "1.0.0"
+        filtered_version = models.ProjectVersion(
+            project=self.project, version="1.1.0-alpha"
+        )
+        self.session.add(filtered_version)
+        self.session.commit()
+
+        with login_user(self.flask_app, self.admin):
+            output = self.client.get("/project/1/delete/version?version=1.1.0-alpha")
+            csrf_token = output.data.split(b'name="csrf_token" type="hidden" value="')[
+                1
+            ].split(b'">')[0]
+            data = {
+                "confirm": True,
+                "csrf_token": csrf_token,
+                "version": "1.1.0-alpha",
+            }
+
+            with fml_testing.mock_sends(anitya_schema.ProjectVersionDeletedV2):
+                output = self.client.post(
+                    "/project/1/delete/version", data=data, follow_redirects=True
+                )
+            self.assertEqual(200, output.status_code)
+            self.assertEqual(
+                1, len(self.session.execute(select(models.ProjectVersion)).all())
+            )
+            self.assertEqual(self.project.latest_version, "1.0.0")
+
     def test_admin_post_unconfirmed(self):
         """Assert failing to confirm the action results in no change."""
         with login_user(self.flask_app, self.admin):

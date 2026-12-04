@@ -1,0 +1,1 @@
+Fix ``delete_project_version`` clearing ``latest_version`` when deleting a filtered-out version while one visible version remains.
