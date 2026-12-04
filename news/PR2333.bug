@@ -1,0 +1,1 @@
+Handle unparseable versions in PythonVersion.newer and guard comparisons.
