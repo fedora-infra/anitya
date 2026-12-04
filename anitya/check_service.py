@@ -94,23 +94,23 @@ class Checker:
         with self.flask_app.app_context():
             stmt = sa.select(models.Project).filter(models.Project.id == project_id)
             project = db.session.scalars(stmt).one()
-            if project.backend in self.blacklist_dict:
-                if arrow.now("UTC").datetime < self.blacklist_dict[project.backend]:
-                    self.blacklist_project(
-                        project, self.blacklist_dict[project.backend]
-                    )
-                    _log.info(
-                        "%s: Backend is blacklisted. Rescheduling to %s",
-                        project.name,
-                        self.blacklist_dict[project.backend],
-                    )
-                    project.next_check = self.blacklist_dict[project.backend]
-                    db.session.add(project)
-                    db.session.commit()
-                    return
-                else:
-                    with self.blacklist_dict_lock:
-                        self.blacklist_dict.pop(project.backend)
+            with self.blacklist_dict_lock:
+                reset_time = self.blacklist_dict.get(project.backend)
+                if reset_time is not None and arrow.now("UTC").datetime >= reset_time:
+                    self.blacklist_dict.pop(project.backend, None)
+                    reset_time = None
+
+            if reset_time is not None:
+                self.blacklist_project(project, arrow.get(reset_time))
+                _log.info(
+                    "%s: Backend is blacklisted. Rescheduling to %s",
+                    project.name,
+                    reset_time,
+                )
+                project.next_check = reset_time
+                db.session.add(project)
+                db.session.commit()
+                return
             try:
                 _log.debug("Checking project %s", project.name)
                 utilities.check_project_release(project, db.session)

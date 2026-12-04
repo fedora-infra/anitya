@@ -1,0 +1,1 @@
+Fix thread-safety race condition on ``blacklist_dict`` in ``Checker.update_project``.
