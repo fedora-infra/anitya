@@ -72,10 +72,13 @@ def main():
             ).all()
         )
 
+    seen_ids = set()
     users_list = []
     for user in users:
-        user_dict = user.to_dict()
-        users_list.append(user_dict)
+        if user.id in seen_ids:
+            continue
+        seen_ids.add(user.id)
+        users_list.append(user.to_dict())
 
     json.dump(users_list, sys.stdout)
     _log.debug("SAR script end")
