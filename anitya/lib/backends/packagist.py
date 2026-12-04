@@ -37,10 +37,10 @@ class PackagistBackend(BaseBackend):
     def _clean_path_parts(cls, path: str):
         """Strip Packagist prefixes, subpaths, and extensions into path segments."""
         clean = path.strip("/")
-        if "packages/" in clean:
-            clean = clean.split("packages/")[-1]
-        elif clean == "packages":
+        if clean == "packages":
             return []
+        if clean.startswith("packages/"):
+            clean = clean[len("packages/") :]
 
         for subpath in (
             "/stats",
@@ -71,7 +71,9 @@ class PackagistBackend(BaseBackend):
         vendor = ""
         if project.version_url:
             raw = project.version_url.strip()
-            if "://" in raw or raw.startswith(("packagist.org/", "www.packagist.org/")):
+            if "://" in raw or raw.lower().startswith(
+                ("packagist.org/", "www.packagist.org/")
+            ):
                 if not cls.is_url_valid(raw):
                     return ""
                 parsed = urlparse(raw if "://" in raw else f"https://{raw}")
@@ -170,9 +172,14 @@ class PackagistBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        if not url.startswith(("http://", "https://")):
-            url = f"https://{url}"
-        parsed = urlparse(url)
+        clean = url.strip().lower()
+        if not clean:
+            return False
+        if "://" not in clean:
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
+        if parsed.scheme not in ("http", "https"):
+            return False
         return parsed.hostname in ("packagist.org", "www.packagist.org")
 
     @classmethod
@@ -186,8 +193,8 @@ class PackagistBackend(BaseBackend):
         Returns:
             Dictionary containing project related data.
         """
-        clean_url = url if "://" in url else f"https://{url}"
-        parsed = urlparse(clean_url)
+        clean_url = url.strip()
+        parsed = urlparse(clean_url if "://" in clean_url else f"https://{clean_url}")
         parts = cls._clean_path_parts(parsed.path)
 
         if len(parts) >= 2:
