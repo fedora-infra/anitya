@@ -146,7 +146,7 @@ class Version(object):
 
         for pre_release_filter in self.pre_release_filters:
             if not pre_release_filter:
-                return False
+                continue
 
             # special filter mode "odds"
             #
@@ -226,6 +226,8 @@ class Version(object):
 
     def __lt__(self, other):
         """Support < comparison via objects returned from :meth:`parse`"""
+        if not isinstance(other, Version):
+            return NotImplemented
         try:
             parsed_self = self.parse()
         except InvalidVersion:
@@ -238,7 +240,7 @@ class Version(object):
         # Handle the cases where one or both aren't parsable. Parsable versions
         # always sort higher than unparsable versions.
         if not parsed_self and not parsed_other:
-            return self.version.__lt__(other.version)
+            return (self.version or "") < (other.version or "")
         if not parsed_other:
             return False
         if not parsed_self:
@@ -248,6 +250,8 @@ class Version(object):
 
     def __eq__(self, other):
         """Support == comparison via objects returned from :meth:`parse`"""
+        if not isinstance(other, Version):
+            return NotImplemented
         try:
             parsed_self = self.parse()
         except InvalidVersion:
@@ -258,5 +262,5 @@ class Version(object):
             parsed_other = None
 
         if not parsed_self or not parsed_other:
-            return self.version.__eq__(other.version)
+            return self.version == other.version
         return parsed_self.__eq__(parsed_other)
