@@ -150,7 +150,7 @@ class PackagistBackendtests(DatabaseTestCase):
         self.assertEqual(obs, exp)
 
         project.version_url = (
-            "packagist.org/packages/phpunit/php-code-coverage?tab=readme#versions"
+            "Packagist.org/packages/phpunit/php-code-coverage?tab=readme#versions"
         )
         self.assertEqual(backend.PackagistBackend.get_version_url(project), exp)
 
@@ -254,13 +254,17 @@ class PackagistBackendtests(DatabaseTestCase):
             "http://packagist.org/packages/phpunit/php-code-coverage",
             "packagist.org/packages/phpunit/php-code-coverage",
             "https://www.packagist.org/packages/phpunit/php-code-coverage",
+            "  HTTPS://Packagist.org/packages/phpunit/php-code-coverage  ",
         ]
         for url in valid_urls:
             self.assertTrue(backend.PackagistBackend.is_url_valid(url))
 
         invalid_urls = [
+            "",
+            "   ",
             "https://example.com",
             "https://github.com/foo/bar",
+            "ftp://packagist.org/packages/phpunit/php-code-coverage",
             "https://evil-packagist.org/packages/phpunit/php-code-coverage",
             "https://packagist.org.attacker.com/packages/phpunit/php-code-coverage",
             "https://example.com/?q=packagist.org",
@@ -282,6 +286,7 @@ class PackagistBackendtests(DatabaseTestCase):
             "https://packagist.org/packages/phpunit/php-code-coverage/",
             "http://packagist.org/packages/phpunit/php-code-coverage",
             "packagist.org/packages/phpunit/php-code-coverage",
+            "  https://packagist.org/packages/phpunit/php-code-coverage  ",
             "https://packagist.org/packages/phpunit/php-code-coverage.json",
             "https://packagist.org/packages/phpunit/php-code-coverage.git",
             "https://packagist.org/packages/phpunit/php-code-coverage/stats",
@@ -292,9 +297,23 @@ class PackagistBackendtests(DatabaseTestCase):
         for url in urls:
             self.assertEqual(backend.PackagistBackend.parse_url(url), exp)
 
+        self.assertEqual(
+            backend.PackagistBackend.parse_url(
+                "https://packagist.org/packages/packages/my-pkg"
+            ),
+            {
+                "name": "my-pkg",
+                "homepage": "https://packagist.org/packages/packages/my-pkg",
+                "backend": "Packagist",
+                "version_url": "packages",
+                "version_scheme": "RPM",
+            },
+        )
+
     def test_parse_url_directory_prefill(self):
         """Test that root or incomplete Packagist URLs pre-fill safely without crashing."""
         directory_urls = [
+            "",
             "https://packagist.org",
             "https://packagist.org/",
             "https://packagist.org/packages",
