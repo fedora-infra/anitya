@@ -270,6 +270,54 @@ class AnityaWebAPItests(DatabaseTestCase):
         self.assertEqual(data["projects"], ["polyglot"])
         self.assertEqual(data["total"], 1)
 
+    def test_api_projects_names_escapes_like_wildcards(self):
+        """Assert autocomplete escapes literal _, %, and \\ characters."""
+        projects = [
+            models.Project(
+                name="foo_bar",
+                homepage="https://example.com/foo_bar",
+                backend="custom",
+            ),
+            models.Project(
+                name="fooxbar",
+                homepage="https://example.com/fooxbar",
+                backend="custom",
+            ),
+            models.Project(
+                name="100%pure",
+                homepage="https://example.com/100percent",
+                backend="custom",
+            ),
+            models.Project(
+                name="1000pure",
+                homepage="https://example.com/1000",
+                backend="custom",
+            ),
+            models.Project(
+                name="a\\b_c",
+                homepage="https://example.com/abc",
+                backend="custom",
+            ),
+            models.Project(
+                name="axbxc",
+                homepage="https://example.com/axbxc",
+                backend="custom",
+            ),
+        ]
+        self.session.add_all(projects)
+        self.session.commit()
+
+        for pattern, expected in [
+            ("foo_b", ["foo_bar"]),
+            ("100%25", ["100%pure"]),
+            ("a\\b_", ["a\\b_c"]),
+        ]:
+            output = self.app.get(f"/api/projects/names/?pattern={pattern}")
+            self.assertEqual(output.status_code, 200)
+            data = _read_json(output)
+            self.assertEqual(data["projects"], expected)
+            self.assertEqual(data["total"], len(expected))
+
     def test_api_projects_versions(self):
         """
         Assert that the correct version prefix is removed.

@@ -258,8 +258,8 @@ def api_projects_names():
         if "*" not in pattern:
             pattern += "*"
 
-        pattern = pattern.replace("_", r"\_").replace("*", "%")
-        query = query.filter(models.Project.name.ilike(pattern))
+        like_pattern = models.escape_like(pattern).replace("*", "%")
+        query = query.filter(models.Project.name.ilike(like_pattern, escape="\\"))
 
     query = query.group_by(models.Project.name).order_by(
         sa.func.lower(models.Project.name)
