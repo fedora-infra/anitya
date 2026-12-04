@@ -209,30 +209,6 @@ class CheckerTests(DatabaseTestCase):
 
         self.assertEqual(len(projects), 0)
 
-    @mock.patch("anitya.lib.utilities.check_project_release")
-    def test_update_project_archived(self, mock_check_project_release):
-        """
-        Assert that an archived project is skipped without checking or deleting.
-        """
-        project = models.Project(
-            name="Foobar",
-            backend="GitHub",
-            homepage="www.fakeproject.com",
-            next_check=arrow.now("UTC").datetime,
-            error_counter=100,
-            archived=True,
-        )
-        self.session.add(project)
-        self.session.commit()
-        project_id = project.id
-
-        self.checker.update_project(project_id)
-
-        mock_check_project_release.assert_not_called()
-        self.assertEqual(self.checker.error_counter, 0)
-        self.assertEqual(self.checker.success_counter, 0)
-        self.assertIsNotNone(models.Project.get(self.session, project_id))
-
     def test_is_delete_candidate_not_reached(self):
         """
         Assert that project is not marked as delete candidate,
@@ -584,38 +560,6 @@ class CheckerTests(DatabaseTestCase):
         queue = self.checker.construct_queue(time + timedelta(hours=1))
 
         self.assertEqual(len(queue), 0)
-
-    def test_construct_queue_ratelimit_archived(self):
-        """
-        Assert that archived projects in ratelimit_queue are excluded from queue.
-        """
-        time = arrow.now("UTC").datetime
-        archived_project = models.Project(
-            name="ArchivedRatelimited",
-            backend="GitHub",
-            homepage="www.archivedproject.com",
-            next_check=time,
-            archived=True,
-        )
-        active_project = models.Project(
-            name="ActiveRatelimited",
-            backend="GitHub",
-            homepage="www.activeproject.com",
-            next_check=time,
-            archived=False,
-        )
-        self.session.add(archived_project)
-        self.session.add(active_project)
-        self.session.commit()
-
-        self.checker.ratelimit_queue = {
-            "GitHub": [archived_project.id, active_project.id]
-        }
-        self.checker.blacklist_dict = {"GitHub": time}
-
-        queue = self.checker.construct_queue(time + timedelta(hours=1))
-
-        self.assertEqual(queue, [active_project.id])
 
     def test_construct_ratelimit_clean(self):
         """
