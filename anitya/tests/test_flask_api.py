@@ -270,6 +270,45 @@ class AnityaWebAPItests(DatabaseTestCase):
         self.assertEqual(data["projects"], ["polyglot"])
         self.assertEqual(data["total"], 1)
 
+    def test_api_projects_names_escapes_wildcards(self):
+        """Assert literal '_' and '%' in pattern do not act as SQL wildcards."""
+        projects = [
+            models.Project(
+                name="foo_bar",
+                homepage="https://example.com/foo_bar",
+                backend="custom",
+            ),
+            models.Project(
+                name="fooxbar",
+                homepage="https://example.com/fooxbar",
+                backend="custom",
+            ),
+            models.Project(
+                name="100%pure",
+                homepage="https://example.com/100pure",
+                backend="custom",
+            ),
+            models.Project(
+                name="1000pure",
+                homepage="https://example.com/1000pure",
+                backend="custom",
+            ),
+        ]
+        self.session.add_all(projects)
+        self.session.commit()
+
+        output = self.app.get("/api/projects/names/?pattern=foo_bar")
+        self.assertEqual(output.status_code, 200)
+        data = _read_json(output)
+        self.assertEqual(data["projects"], ["foo_bar"])
+        self.assertEqual(data["total"], 1)
+
+        output = self.app.get("/api/projects/names/?pattern=100%25")
+        self.assertEqual(output.status_code, 200)
+        data = _read_json(output)
+        self.assertEqual(data["projects"], ["100%pure"])
+        self.assertEqual(data["total"], 1)
+
     def test_api_projects_versions(self):
         """
         Assert that the correct version prefix is removed.
