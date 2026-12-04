@@ -1,0 +1,1 @@
+Fix LIKE escape handling in ``/api/projects/names`` so literal ``_`` and ``%`` characters in ``pattern`` match accurately.
