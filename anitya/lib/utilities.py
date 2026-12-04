@@ -316,6 +316,13 @@ def _validate_backend(
     if not backend_plugin:
         raise exceptions.AnityaException(f'No backend was found for "{backend}"')
 
+    if backend_plugin.required_version_url and not (
+        version_url and version_url.strip()
+    ):
+        raise exceptions.InvalidProjectException(
+            f'The "{backend}" backend requires a Version URL.'
+        )
+
     temp_project = models.Project(
         name=name,
         homepage=homepage,

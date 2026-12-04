@@ -548,6 +548,10 @@ def get_versions_by_regex(url, regex, project, insecure=False):
     specified regular expression.
 
     """
+    if not (url and url.strip()):
+        raise AnityaPluginException(
+            f'{project.name}: missing version URL for "{project.backend}" backend'
+        )
 
     last_change = project.get_time_last_created_version()
     try:
