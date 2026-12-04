@@ -370,3 +370,28 @@ class PythonVersionTests(unittest.TestCase):
         versions = "4.0.0rc1"
 
         self.assertEqual(version.newer(versions), True)
+
+    def test_newer_with_unparseable_versions(self):
+        """Assert newer handles unparseable versions without TypeError."""
+        valid = python.PythonVersion(version="1.0.0")
+        unparseable = python.PythonVersion(version="unstable")
+
+        self.assertTrue(valid.newer(["unstable", "0.9.0"]))
+        self.assertFalse(unparseable.newer(["1.0.0"]))
+
+    def test_comparison_non_version_and_none(self):
+        """Assert comparing PythonVersion with non-Version or None behaves safely."""
+        v = python.PythonVersion(version="1.0.0")
+        self.assertFalse(v == "1.0.0")
+        with self.assertRaises(TypeError):
+            _ = v < "1.0.0"
+
+        v_none_1 = python.PythonVersion(version=None)
+        v_none_2 = python.PythonVersion(version=None)
+        self.assertFalse(v_none_1.is_valid)
+        self.assertTrue(v_none_1 == v_none_2)
+        self.assertFalse(v_none_1 < v_none_2)
+
+        v_empty = python.PythonVersion(version="")
+        self.assertFalse(v_empty.is_valid)
+        self.assertEqual(v_empty.parse(), "")
