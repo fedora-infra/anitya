@@ -154,23 +154,33 @@ class RpmVersion(Version):
         Compare two versions for equality using the RPM rules with pre-release
         support.
         """
+        if not isinstance(other, Version):
+            return NotImplemented
         v1, rc1, rcn1 = self.split_rc(self.parse())
-        if not v1:
-            return False
         v2, rc2, rcn2 = self.split_rc(other.parse())
-        if not v2:
+        if not v1 and not v2:
+            return bool(self.parse() == other.parse())
+        if not v1 or not v2:
             return False
         result = _compare_rpm_labels((None, v1, None), (None, v2, None))
         if result != 0:
             return False
 
-        return bool(rc1 == rc2 and rcn1 == rcn2)
+        if rc1.lower() != rc2.lower():
+            return False
+        if rcn1 and rcn2:
+            return int(rcn1) == int(rcn2)
+        return rcn1 == rcn2
 
     def __lt__(self, other):
+        if not isinstance(other, Version):
+            return NotImplemented
         v1, rc1, rcn1 = self.split_rc(self.parse())
+        v2, rc2, rcn2 = self.split_rc(other.parse())
+        if not v1 and not v2:
+            return bool(self.parse() < other.parse())
         if not v1:
             return True
-        v2, rc2, rcn2 = self.split_rc(other.parse())
         if not v2:
             return False
         result = _compare_rpm_labels((None, v1, None), (None, v2, None))
