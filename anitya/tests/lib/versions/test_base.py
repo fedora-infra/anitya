@@ -159,9 +159,19 @@ class VersionTests(unittest.TestCase):
         self.assertTrue(version.prerelease())
 
     def test_prerelease_misc_invalid_filter(self):
-        """Assert prerelease ignores invalid filters."""
+        """Assert prerelease ignores empty filter segments."""
         version = base.Version(version="1.0.0", pre_release_filter=";")
         self.assertFalse(version.prerelease())
+
+        version_leading_sep = base.Version(
+            version="1.0.0-alpha1", pre_release_filter=";alpha"
+        )
+        self.assertTrue(version_leading_sep.prerelease())
+
+        version_empty_middle = base.Version(
+            version="1.0.0-beta1", pre_release_filter="alpha;;beta"
+        )
+        self.assertTrue(version_empty_middle.prerelease())
 
     def test_prerelease_misc_invalid_version(self):
         """Assert prerelease ignores invalid version."""
@@ -272,3 +282,17 @@ class VersionTests(unittest.TestCase):
         v1.parse = mock.Mock(side_effect=exceptions.InvalidVersion("arg"))
         v2.parse = mock.Mock(side_effect=exceptions.InvalidVersion("arg"))
         self.assertEqual(v1, v2)
+
+    def test_comparison_non_version_and_none(self):
+        """Assert comparing Version with non-Version or None versions behaves safely."""
+        v = base.Version(version="1.0.0")
+        self.assertFalse(v == "1.0.0")
+        with self.assertRaises(TypeError):
+            _ = v < "1.0.0"
+
+        v_none_1 = base.Version(version=None)
+        v_none_2 = base.Version(version=None)
+        v_none_1.parse = mock.Mock(side_effect=exceptions.InvalidVersion("none"))
+        v_none_2.parse = mock.Mock(side_effect=exceptions.InvalidVersion("none"))
+        self.assertTrue(v_none_1 == v_none_2)
+        self.assertFalse(v_none_1 < v_none_2)
