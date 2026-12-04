@@ -453,6 +453,21 @@ class NewProjectTests(DatabaseTestCase):
                 )
         self.assertEqual(models.Project.all(self.session, count=True), 0)
 
+    def test_new_project_version_url_tooltip_updates_per_backend(self):
+        """Assert the version_url tooltip helper refreshes Bootstrap tooltips cleanly."""
+        with login_user(self.flask_app, self.user):
+            with self.flask_app.test_client() as c:
+                output = c.get("/project/new", follow_redirects=True)
+                self.assertEqual(output.status_code, 200)
+                self.assertIn(b"function set_version_url_tooltip(title)", output.data)
+                self.assertIn(
+                    b"set_version_url_tooltip(version_url_title);", output.data
+                )
+                self.assertNotIn(
+                    b'$("#version_url").prop(\'title\', "URL where to look for new releases");',
+                    output.data,
+                )
+
     @mock.patch("anitya.lib.utilities._validate_backend", return_value=None)
     def test_new_project_keeps_version_pattern_and_insecure(self, mock_validate):
         """Assert the version pattern and insecure flag are saved on creation."""
