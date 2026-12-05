@@ -2029,6 +2029,28 @@ class EditProjectMappingTests(DatabaseTestCase):
             output = self.client.post("/project/42/map/1", data={})
             self.assertEqual(output.status_code, 404)
 
+    def test_mismatched_project_and_package(self):
+        """Assert editing a mapping belonging to another project returns HTTP 404."""
+        other_project = models.Project(
+            name="other_project",
+            homepage="https://example.com/other_project",
+            backend="PyPI",
+            ecosystem_name="pypi",
+        )
+        self.session.add(other_project)
+        self.session.commit()
+
+        with login_user(self.flask_app, self.user):
+            get_output = self.client.get(
+                f"/project/{other_project.id}/map/{self.package.id}"
+            )
+            self.assertEqual(get_output.status_code, 404)
+
+            post_output = self.client.post(
+                f"/project/{other_project.id}/map/{self.package.id}", data={}
+            )
+            self.assertEqual(post_output.status_code, 404)
+
     def test_anitya_exception(self):
         """Assert handling of exception."""
         with mock.patch.object(

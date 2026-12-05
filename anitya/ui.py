@@ -922,7 +922,7 @@ def edit_project_mapping(project_id, pkg_id):
         flask.abort(404)
 
     package = models.Packages.by_id(db.session, pkg_id)
-    if not package:
+    if not package or package.project_id != project.id:
         flask.abort(404)
 
     # Get all available distros name
