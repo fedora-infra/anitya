@@ -141,8 +141,8 @@ def about():
 @ui_blueprint.route("/login", methods=("GET", "POST"))
 def login():
     """login"""
-    next_url = flask.request.args.get("next", "/")
-    if not next_url.startswith("/"):
+    next_url = flask.request.args.get("next", "/").strip()
+    if not next_url.startswith("/") or next_url.startswith(("//", "/\\")):
         next_url = "/"
 
     flask.session["next_url"] = next_url
