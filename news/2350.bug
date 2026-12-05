@@ -1,0 +1,1 @@
+Parse boolean ``test`` form parameter properly in ``/api/version/get``.
