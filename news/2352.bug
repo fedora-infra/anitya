@@ -1,0 +1,1 @@
+Return HTTP 404 when editing a package mapping via a different project's URL.
