@@ -369,7 +369,12 @@ def api_get_version():
     """
 
     project_id = flask.request.form.get("id", None)
-    test = flask.request.form.get("test", False)
+    test = str(flask.request.form.get("test", False)).strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
     httpcode = 200
 
     if not project_id:

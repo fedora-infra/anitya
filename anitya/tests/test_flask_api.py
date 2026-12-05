@@ -25,6 +25,7 @@ anitya tests for the flask API.
 
 import json
 import unittest
+from unittest import mock
 
 import anitya_schema
 from fedora_messaging import testing as fml_testing
@@ -438,6 +439,34 @@ class AnityaWebAPItests(DatabaseTestCase):
         exp = {"versions": ["1.36"]}
 
         self.assertEqual(data, exp)
+
+    @mock.patch("anitya.lib.utilities.check_project_release", return_value=["1.36"])
+    def test_api_get_version_test_param_boolean(self, mock_check):
+        """Test that the 'test' form parameter is parsed as a boolean."""
+        create_distro(self.session)
+        create_project(self.session)
+
+        for value, expected in [
+            (None, False),
+            ("false", False),
+            ("False", False),
+            ("0", False),
+            ("no", False),
+            ("off", False),
+            ("", False),
+            ("true", True),
+            ("True", True),
+            ("1", True),
+            ("yes", True),
+            ("on", True),
+        ]:
+            with self.subTest(value=value):
+                mock_check.reset_mock()
+                data = {"id": 1} if value is None else {"id": 1, "test": value}
+                output = self.app.post("/api/version/get", data=data)
+                self.assertEqual(output.status_code, 200)
+                mock_check.assert_called_once()
+                self.assertIs(mock_check.call_args.kwargs["test"], expected)
 
     def test_api_get_project(self):
         """Test the api_get_project function of the API."""
