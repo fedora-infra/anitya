@@ -114,6 +114,12 @@ class PagureBackend(BaseBackend):
         if req.status_code == 304:
             return []
 
+        if req.status_code != 200:
+            raise AnityaPluginException(
+                f"{project.name}: Server responded with status "
+                f'"{req.status_code}": "{req.reason}"'
+            )
+
         try:
             data = req.json()
         except Exception as err:  # pragma: no cover
