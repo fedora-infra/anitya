@@ -318,6 +318,28 @@ class NpmjsBackendtests(DatabaseTestCase):
             m_call.assert_called_with(exp_url, last_change=None)
             self.assertEqual(versions, [])
 
+    def test_npmjs_get_version_http_error(self):
+        """Assert that non-200 HTTP responses in get_version raise AnityaPluginException."""
+        project = models.Project.get(self.session, 1)
+
+        with mock.patch("anitya.lib.backends.BaseBackend.call_url") as m_call:
+            m_call.return_value = mock.Mock(status_code=502, reason="Bad Gateway")
+            with self.assertRaises(AnityaPluginException) as ctx:
+                backend.NpmjsBackend.get_version(project)
+            self.assertIn("502", str(ctx.exception))
+
+    def test_npmjs_get_versions_http_error(self):
+        """Assert that non-200 HTTP responses in get_versions raise AnityaPluginException."""
+        project = models.Project.get(self.session, 1)
+
+        with mock.patch("anitya.lib.backends.BaseBackend.call_url") as m_call:
+            m_call.return_value = mock.Mock(
+                status_code=503, reason="Service Unavailable"
+            )
+            with self.assertRaises(AnityaPluginException) as ctx:
+                backend.NpmjsBackend.get_versions(project)
+            self.assertIn("503", str(ctx.exception))
+
     def test_npmjs_check_feed(self):
         """Test the check_feed method of the npmjs backend."""
         generator = backend.NpmjsBackend.check_feed()

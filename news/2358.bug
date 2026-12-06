@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` on non-200 HTTP status in ``NpmjsBackend.get_version`` and ``NpmjsBackend.get_versions``.
