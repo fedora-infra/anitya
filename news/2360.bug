@@ -1,0 +1,1 @@
+Return ``""`` in ``Version.parse()`` when ``version`` is ``None`` or empty instead of raising ``TypeError`` or ``AttributeError``.

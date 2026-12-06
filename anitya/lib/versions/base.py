@@ -121,6 +121,8 @@ class Version(object):
         Raises:
             InvalidVersion: If the version cannot be parsed.
         """
+        if not self.version:
+            return ""
         # If there's a prefix set on the project, strip it if it's present
         version = self.version
         for prefix in self.prefixes:
