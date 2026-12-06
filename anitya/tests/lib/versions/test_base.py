@@ -108,6 +108,12 @@ class VersionTests(unittest.TestCase):
         version = base.Version(version="release_db-1.2.3", prefix="release_db-; ")
         self.assertEqual("1.2.3", version.parse())
 
+    def test_parse_none(self):
+        """Assert parsing a None or empty version returns an empty string."""
+        self.assertEqual("", base.Version().parse())
+        self.assertEqual("", base.Version(version=None, prefix="v").parse())
+        self.assertEqual("", str(base.Version()))
+
     def test_prerelease_default(self):
         """Assert prerelease is defined and returns False"""
         version = base.Version(version="v1.0.0")
