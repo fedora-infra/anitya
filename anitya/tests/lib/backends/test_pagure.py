@@ -215,6 +215,16 @@ class PagureBackendtests(DatabaseTestCase):
             m_call.assert_called_with(exp_url, last_change=None)
             self.assertEqual(versions, [])
 
+    def test_pagure_get_versions_http_error(self):
+        """Assert that non-200 HTTP responses raise AnityaPluginException."""
+        project = models.Project.get(self.session, 1)
+
+        with mock.patch("anitya.lib.backends.BaseBackend.call_url") as m_call:
+            m_call.return_value = mock.Mock(status_code=404, reason="Not Found")
+            with self.assertRaises(AnityaPluginException) as ctx:
+                backend.PagureBackend.get_versions(project)
+            self.assertIn("404", str(ctx.exception))
+
     def test_is_url_valid(self):
         """Test the is_url_valid function of the Pagure backend."""
         self.assertTrue(backend.PagureBackend.is_url_valid("https://pagure.io/pagure"))
