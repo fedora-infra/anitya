@@ -1,0 +1,1 @@
+Handle schemeless ``github.com`` URLs in ``GithubBackend.get_version_url``.
