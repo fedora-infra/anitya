@@ -675,6 +675,18 @@ class GithubBackendtests(DatabaseTestCase):
             "https://github.com/owner/repo/tags",
         )
 
+        project.version_url = "github.com/owner/repo"
+        self.assertEqual(
+            backend.GithubBackend.get_version_url(project),
+            "https://github.com/owner/repo/tags",
+        )
+
+        project.version_url = "www.github.com/owner/repo.git"
+        self.assertEqual(
+            backend.GithubBackend.get_version_url(project),
+            "https://github.com/owner/repo/tags",
+        )
+
         project.version_url = "owner/repo/releases"
         self.assertEqual(
             backend.GithubBackend.get_version_url(project),

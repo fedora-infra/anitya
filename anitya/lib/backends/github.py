@@ -59,6 +59,8 @@ class GithubBackend(BaseBackend):
             url = project.homepage.replace("https://github.com/", "")
 
         if url:
+            if url.startswith(("github.com/", "www.github.com/")):
+                url = f"https://{url}"
             parsed = urlparse(url)
             path = parsed.path.strip("/")
             parts = [p for p in path.split("/") if p]
