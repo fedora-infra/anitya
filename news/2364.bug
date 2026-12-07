@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` on non-200 HTTP status in ``RubygemsBackend.get_versions``.
