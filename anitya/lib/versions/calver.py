@@ -325,6 +325,8 @@ class CalendarVersion(Version):
         Returns:
             (bool) True if lower than, False otherwise.
         """
+        if not isinstance(other, Version):
+            return NotImplemented
         version_dict_self = None
         if isinstance(self, CalendarVersion):
             version_dict_self = self.maybe_split()

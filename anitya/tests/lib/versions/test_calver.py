@@ -656,3 +656,11 @@ class CalendarVersionTests(unittest.TestCase):
         # String comparison means "15.03.05" < "15.04.19"
         self.assertTrue(version_a < version_b)
         self.assertFalse(version_b < version_a)
+
+    def test_lt_non_version_and_none(self):
+        """Assert comparing CalendarVersion with None or non-Version raises TypeError."""
+        version = calver.CalendarVersion(version="2020.01", pattern="YYYY.MM")
+        with self.assertRaises(TypeError):
+            _ = version < None
+        with self.assertRaises(TypeError):
+            _ = version < "2020.02"
