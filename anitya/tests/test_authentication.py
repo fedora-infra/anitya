@@ -163,3 +163,32 @@ class AuthTests(DatabaseTestCase):
         """
         output = self.client.get("/login/warp")
         self.assertEqual(output.status_code, 404)
+
+    @mock.patch("authlib.integrations.flask_client.OAuth.create_client")
+    def test_auth_redirects_to_next_url_and_pops_session(self, mock_create_client):
+        """Assert OAuth callback redirects to next_url and removes it from session."""
+        mock_client = mock.Mock()
+        mock_client.authorize_access_token.return_value = {"access_token": "tok"}
+        mock_client.userinfo.return_value = {"preferred_username": "user"}
+        mock_create_client.return_value = mock_client
+
+        self.client.get("/login/?next=%2Fproject%2F1%2F")
+        output = self.client.get("/auth/fedora")
+
+        self.assertEqual(output.status_code, 302)
+        self.assertEqual(output.headers["Location"], "/project/1/")
+        with self.client.session_transaction() as sess:
+            self.assertNotIn("next_url", sess)
+
+    @mock.patch("authlib.integrations.flask_client.OAuth.create_client")
+    def test_auth_without_next_url_in_session(self, mock_create_client):
+        """Assert OAuth callback redirects to '/' if next_url is absent from session."""
+        mock_client = mock.Mock()
+        mock_client.authorize_access_token.return_value = {"access_token": "tok"}
+        mock_client.userinfo.return_value = {"preferred_username": "user"}
+        mock_create_client.return_value = mock_client
+
+        output = self.client.get("/auth/fedora")
+
+        self.assertEqual(output.status_code, 302)
+        self.assertEqual(output.headers["Location"], "/")

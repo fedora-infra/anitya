@@ -92,8 +92,9 @@ def create_auth_blueprint(oauth):
         _log.debug("Logging as user %s", user.email)
         flask_login.login_user(user)
 
-        if flask.session["next_url"]:
-            return flask.redirect(flask.session["next_url"])
+        next_url = flask.session.pop("next_url", None)
+        if next_url:
+            return flask.redirect(next_url)
         return flask.redirect("/")
 
     return auth_blueprint
