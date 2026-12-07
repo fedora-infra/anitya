@@ -87,6 +87,8 @@ class SemanticVersion(Version):
         Returns:
             (bool) Comparision result.
         """
+        if not isinstance(other, Version):
+            return NotImplemented
         try:
             result = semver.Version.parse(self.parse()).compare(other.parse())
         except ValueError:
@@ -112,6 +114,8 @@ class SemanticVersion(Version):
         Returns:
             (bool) Comparision result.
         """
+        if not isinstance(other, Version):
+            return NotImplemented
         try:
             result = semver.Version.parse(self.parse()).compare(other.parse())
         except ValueError:

@@ -1,0 +1,1 @@
+Return ``NotImplemented`` when comparing ``SemanticVersion`` with non-``Version`` objects.
