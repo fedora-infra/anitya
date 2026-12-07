@@ -436,3 +436,31 @@ class PypiBackendtests(DatabaseTestCase):
                 AnityaPluginException, "Package not found on PyPI"
             ):
                 backend.PypiBackend.get_versions(project)
+
+    def test_get_version_http_error(self):
+        """Test that a non-200 response raises AnityaPluginException in get_version."""
+        project = models.Project(
+            name="python_project",
+            homepage="https://pypi.org/project/python_project/",
+            backend=BACKEND,
+        )
+
+        with mock.patch("anitya.lib.backends.BaseBackend.call_url") as m_call:
+            m_call.return_value = mock.Mock(status_code=502, reason="Bad Gateway")
+            with self.assertRaisesRegex(AnityaPluginException, "502"):
+                backend.PypiBackend.get_version(project)
+
+    def test_get_versions_http_error(self):
+        """Test that a non-200 response raises AnityaPluginException in get_versions."""
+        project = models.Project(
+            name="python_project",
+            homepage="https://pypi.org/project/python_project/",
+            backend=BACKEND,
+        )
+
+        with mock.patch("anitya.lib.backends.BaseBackend.call_url") as m_call:
+            m_call.return_value = mock.Mock(
+                status_code=503, reason="Service Unavailable"
+            )
+            with self.assertRaisesRegex(AnityaPluginException, "503"):
+                backend.PypiBackend.get_versions(project)

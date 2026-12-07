@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` on non-200 HTTP status in ``PypiBackend.get_version`` and ``PypiBackend.get_versions``.
