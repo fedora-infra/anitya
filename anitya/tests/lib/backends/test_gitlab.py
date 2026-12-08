@@ -289,6 +289,8 @@ class GitlabBackendtests(DatabaseTestCase):
         cases = [
             "https://gitlab.com/test/repo/",
             "http://gitlab.com/test/repo",
+            "HTTPS://gitlab.com/test/repo",
+            "HTTP://gitlab.com/test/repo",
             "gitlab.com/test/repo",
             "https://gitlab.com/test/repo.git",
             "https://gitlab.com/test/repo/-/tags",
