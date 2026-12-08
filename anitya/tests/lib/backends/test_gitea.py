@@ -19,6 +19,7 @@ Anitya tests for the Gitea backend.
 """
 
 import unittest
+from unittest import mock
 
 import anitya.lib.backends.gitea as backend
 from anitya.db import models
@@ -279,6 +280,42 @@ class GiteaBackendtests(DatabaseTestCase):
         project = self.projects["invalid_owner_repo"]
         self.assertRaises(
             AnityaPluginException, backend.GiteaBackend.get_versions, project
+        )
+
+    def test_get_versions_fetches_all_pages(self):
+        """Assert all pages of tags are returned before filtering."""
+        project = models.Project(
+            name="repo",
+            homepage="https://codeberg.org/owner/repo",
+            backend=BACKEND,
+            version_filter="exclude",
+        )
+        first_page = [{"name": f"exclude-{index}"} for index in range(50)]
+        second_page = [{"name": "keep"}]
+        responses = []
+        for page_versions in (first_page, second_page):
+            response = mock.Mock(status_code=200, reason="OK")
+            response.json.return_value = page_versions
+            responses.append(response)
+
+        with mock.patch.object(
+            backend.GiteaBackend, "call_url", side_effect=responses
+        ) as call_url:
+            versions = backend.GiteaBackend.get_versions(project)
+
+        self.assertEqual(versions, ["keep"])
+        self.assertEqual(
+            call_url.call_args_list,
+            [
+                mock.call(
+                    "https://codeberg.org/api/v1/repos/owner/repo/tags"
+                    "?limit=50&page=1"
+                ),
+                mock.call(
+                    "https://codeberg.org/api/v1/repos/owner/repo/tags"
+                    "?limit=50&page=2"
+                ),
+            ],
         )
 
     def test_is_url_valid(self):

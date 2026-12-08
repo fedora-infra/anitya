@@ -138,17 +138,24 @@ class GiteaBackend(BaseBackend):
                 f"Project {project.name} was incorrectly set up"
             )
 
-        resp = cls.call_url(url)
+        limit = 50
+        page = 1
+        versions = []
+        while True:
+            resp = cls.call_url(f"{url}?limit={limit}&page={page}")
 
-        if resp.status_code == 200:
-            json = resp.json()
-        else:
-            raise AnityaPluginException(
-                f"{project.name}: Server responded with status "
-                f'"{resp.status_code}": "{resp.reason}"'
-            )
+            if resp.status_code != 200:
+                raise AnityaPluginException(
+                    f"{project.name}: Server responded with status "
+                    f'"{resp.status_code}": "{resp.reason}"'
+                )
 
-        versions = [version["name"] for version in json]
+            page_versions = [version["name"] for version in resp.json()]
+            versions.extend(page_versions)
+            if len(page_versions) < limit:
+                break
+            page += 1
+
         return cls.filter_versions(versions, project.version_filter)
 
     @classmethod

@@ -15,7 +15,7 @@ interactions:
       User-Agent:
       - Anitya 1.8.1 at release-monitoring.org
     method: GET
-    uri: https://gitea.com/api/v1/repos/project_with_malformed_url/invalid_project/tags
+    uri: https://gitea.com/api/v1/repos/project_with_malformed_url/invalid_project/tags?limit=50&page=1
   response:
     body:
       string: '{"errors":["user redirect does not exist [name: project_with_malformed_url]"],"message":"GetUserByName","url":"https://gitea.com/api/swagger"}
