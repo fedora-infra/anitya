@@ -82,13 +82,13 @@ class GnuBackend(BaseBackend):
                     f'"{req.status_code}": "{req.reason}"'
                 )
 
+            req = req.text
+
         try:
             regex = REGEX % {"name": project.name}
-            versions = get_versions_by_regex_for_text(req.text, url, regex, project)
+            versions = get_versions_by_regex_for_text(req, url, regex, project)
         except AnityaPluginException:
-            versions = get_versions_by_regex_for_text(
-                req.text, url, DEFAULT_REGEX, project
-            )
+            versions = get_versions_by_regex_for_text(req, url, DEFAULT_REGEX, project)
 
         return versions
 
