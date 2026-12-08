@@ -282,6 +282,19 @@ class GnuBackendtests(DatabaseTestCase):
             with self.subTest(url=url):
                 self.assertEqual(backend.GnuBackend.parse_url(url), expected)
 
+    @mock.patch(
+        "anitya.lib.backends.gnu.GnuBackend.call_url",
+        return_value='<a href="gnash-0.8.10.tar.gz">gnash-0.8.10.tar.gz</a>',
+    )
+    def test_get_versions_string_response(self, mock_call_url):
+        """Assert string responses from call_url are handled without AttributeError."""
+        project = models.Project(
+            name="gnash",
+            homepage="https://ftpmirror.gnu.org/gnash/",
+            backend=BACKEND,
+        )
+        self.assertEqual(backend.GnuBackend.get_versions(project), ["0.8.10"])
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(GnuBackendtests)
