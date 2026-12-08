@@ -72,7 +72,7 @@ class BitBucketBackendtests(DatabaseTestCase):
         self.session.add(project)
         self.session.commit()
 
-    @patch("anitya.lib.backends.bitbucket.requests.get")
+    @patch("anitya.lib.backends.BaseBackend.call_url")
     def test_get_version(self, mock_get):
         """Test the get_version function of the BitBucket backend."""
         mock_response = Mock()
@@ -218,7 +218,7 @@ class BitBucketBackendtests(DatabaseTestCase):
         obs = backend.BitBucketBackend.get_version_url(project)
         self.assertEqual(obs, exp)
 
-    @patch("anitya.lib.backends.bitbucket.requests.get")
+    @patch("anitya.lib.backends.BaseBackend.call_url")
     def test_get_versions(self, mock_get):
         """Test the get_versions function of the BitBucket backend."""
         mock_response = Mock()
@@ -377,7 +377,7 @@ class BitBucketBackendtests(DatabaseTestCase):
                 }
                 self.assertEqual(backend.BitBucketBackend.parse_url(url), exp)
 
-    @patch("anitya.lib.backends.bitbucket.requests.get")
+    @patch("anitya.lib.backends.BaseBackend.call_url")
     def test_get_versions_with_version_filter(self, mock_get):
         """Test that get_versions applies project.version_filter."""
         mock_response = Mock()
@@ -398,6 +398,13 @@ class BitBucketBackendtests(DatabaseTestCase):
         exp = ["1.0.0", "1.1.0"]
         obs = backend.BitBucketBackend.get_versions(project)
         self.assertEqual(obs, exp)
+
+    @patch("anitya.lib.backends.BaseBackend.call_url")
+    def test_get_versions_not_modified(self, mock_call):
+        """Test that 304 Not Modified returns an empty list."""
+        mock_call.return_value = Mock(status_code=304)
+        project = models.Project.get(self.session, 1)
+        self.assertEqual(backend.BitBucketBackend.get_versions(project), [])
 
 
 if __name__ == "__main__":
