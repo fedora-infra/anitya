@@ -53,8 +53,9 @@ class StackageBackend(BaseBackend):
         """
         url = cls.get_version_url(project)
 
+        escaped_name = re.escape(project.name)
         regex = (
-            rf"<a href=\"https://hackage.haskell.org/package/{project.name}\">"  # noqa: E231
+            rf"<a href=\"https://hackage.haskell.org/package/{escaped_name}\">"  # noqa: E231
             r"<span class=\"version\">([\d.]*).*</span></a>"
         )
 

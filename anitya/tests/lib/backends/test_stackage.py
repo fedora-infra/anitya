@@ -24,6 +24,7 @@ anitya tests for the Stackage backend.
 """
 
 import unittest
+import unittest.mock as mock
 
 import anitya.lib.backends.stackage as backend
 from anitya.db import models
@@ -197,6 +198,22 @@ class StackageBackendtests(DatabaseTestCase):
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)
+
+    @mock.patch(
+        "anitya.lib.backends.BaseBackend.call_url",
+        return_value=(
+            '<a href="https://hackage.haskell.org/package/foo+bar">'
+            '<span class="version">1.2.3</span></a>'
+        ),
+    )
+    def test_get_versions_escapes_project_name(self, mock_call_url):
+        """Assert regex metacharacters in project.name are escaped."""
+        project = models.Project(
+            name="foo+bar",
+            homepage="https://www.stackage.org/package/foo+bar",
+            backend=BACKEND,
+        )
+        self.assertEqual(backend.StackageBackend.get_versions(project), ["1.2.3"])
 
 
 if __name__ == "__main__":
