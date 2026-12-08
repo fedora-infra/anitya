@@ -42,19 +42,18 @@ class PackagistBackend(BaseBackend):
         if clean.startswith("packages/"):
             clean = clean[len("packages/") :]
 
-        for subpath in (
-            "/stats",
-            "/dependents",
-            "/suggesters",
-            "/security-advisories",
-            "/abandonments",
-        ):
-            if subpath in clean:
-                clean = clean.split(subpath)[0].rstrip("/")
-
         clean = utilities.remove_suffix(clean.rstrip("/"), ".json")
         clean = utilities.remove_suffix(clean, ".git")
-        return [p for p in clean.split("/") if p]
+        parts = [p for p in clean.split("/") if p]
+        if len(parts) > 2 and parts[-1] in (
+            "stats",
+            "dependents",
+            "suggesters",
+            "security-advisories",
+            "abandonments",
+        ):
+            parts.pop()
+        return parts
 
     @classmethod
     def get_version_url(cls, project):
