@@ -1,0 +1,1 @@
+Use ``project.version_url`` in ``LaunchpadBackend.get_version_url`` when set so projects whose name differs from their Launchpad project slug resolve correctly.
