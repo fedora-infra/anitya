@@ -151,6 +151,19 @@ class GnuBackendtests(DatabaseTestCase):
             m_call.assert_called_with(exp_url, last_change=None)
             self.assertEqual(versions, [])
 
+    def test_get_versions_string_response(self):
+        """Assert that a plain string response (e.g. FTP) is parsed"""
+        pid = 1
+        project = models.Project.get(self.session, pid)
+
+        with mock.patch("anitya.lib.backends.BaseBackend.call_url") as m_call:
+            m_call.return_value = (
+                '<a href="0.8.1/">0.8.1/</a> <a href="0.8.2/">0.8.2/</a>'
+            )
+            versions = backend.GnuBackend.get_versions(project)
+
+        self.assertEqual(sorted(versions), ["0.8.1", "0.8.2"])
+
     def test_get_versions_server_error(self):
         """Assert that exception is raised when server returns non-200/304 status code"""
         pid = 1
