@@ -184,6 +184,9 @@ class PypiBackendtests(DatabaseTestCase):
             backend.PypiBackend.is_url_valid("https://pypi.python.org/pypi/fedmsg/")
         )
         self.assertTrue(
+            backend.PypiBackend.is_url_valid("HTTPS://pypi.org/project/fedmsg/")
+        )
+        self.assertTrue(
             backend.PypiBackend.is_url_valid("http://pypi.python.org/pypi/fedmsg/")
         )
         self.assertTrue(backend.PypiBackend.is_url_valid("pypi.org/project/fedmsg/"))
