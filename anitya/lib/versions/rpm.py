@@ -113,7 +113,7 @@ class RpmVersion(Version):
     name = "RPM"
 
     _rc_upstream_regex = re.compile(
-        r"(.*?)\.?(-?(rc|pre|beta|alpha|dev)([0-9]*))", re.I
+        r"(.*?)\.?[_-]?((rc|pre|beta|alpha|dev)[_-]?([0-9]*))", re.I
     )
 
     @classmethod
