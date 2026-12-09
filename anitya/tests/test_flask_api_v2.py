@@ -119,6 +119,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Fedora",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": "1",
@@ -127,6 +128,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Debian",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": "1",
@@ -135,6 +137,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "jcline linux",
                     "name": "requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": "1",
@@ -177,6 +180,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Fedora",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": None,
@@ -185,6 +189,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Debian",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": None,
@@ -227,6 +232,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Fedora",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": None,
@@ -235,6 +241,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Debian",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": None,
@@ -284,6 +291,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Fedora",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": None,
@@ -322,6 +330,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Debian",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": None,
@@ -363,6 +372,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Fedora",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": None,
@@ -378,6 +388,7 @@ class PackagesResourceGetTests(DatabaseTestCase):
                     "distribution": "Debian",
                     "name": "python-requests",
                     "project": "requests",
+                    "project_id": 1,
                     "ecosystem": "pypi",
                     "version": "1",
                     "stable_version": None,
@@ -544,8 +555,50 @@ class PackagesResourcePostTests(DatabaseTestCase):
         error_details = data["message"]
         self.assertIn("distribution", error_details)
         self.assertIn("package_name", error_details)
-        self.assertIn("project_name", error_details)
-        self.assertIn("project_ecosystem", error_details)
+
+    def test_missing_project_identifier(self):
+        """Assert omitting both project_id and project_name/project_ecosystem returns 400."""
+        data = {
+            "distribution": "Fedora",
+            "package_name": "python-requests",
+        }
+        output = self.app.post("/api/v2/packages/", headers=self.auth, json=data)
+        self.assertEqual(output.status_code, 400)
+        self.assertEqual(
+            _read_json(output),
+            {
+                "error": "Either project_id or both project_name and "
+                "project_ecosystem are required"
+            },
+        )
+
+    def test_valid_request_by_project_id(self):
+        """Assert packages can be created using project_id."""
+        data = {
+            "distribution": "Fedora",
+            "package_name": "python-requests",
+            "project_id": self.project.id,
+        }
+        output = self.app.post("/api/v2/packages/", headers=self.auth, json=data)
+        self.assertEqual(output.status_code, 201)
+        self.assertEqual(
+            _read_json(output),
+            {"distribution": "Fedora", "name": "python-requests"},
+        )
+
+    def test_unknown_project_id(self):
+        """Assert unknown project_id returns HTTP 400."""
+        data = {
+            "distribution": "Fedora",
+            "package_name": "python-requests",
+            "project_id": 99999,
+        }
+        output = self.app.post("/api/v2/packages/", headers=self.auth, json=data)
+        self.assertEqual(output.status_code, 400)
+        self.assertEqual(
+            _read_json(output),
+            {"error": 'Project with id "99999" not found'},
+        )
 
     @mock.patch("anitya.lib.utilities.publish_message")
     def test_valid_request(self, mock_publish):

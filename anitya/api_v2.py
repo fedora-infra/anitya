@@ -140,8 +140,9 @@ class PackagesResource(MethodView):
                 "items": [
                     {
                         "distribution": "Fedora",
-                        "name": "python-requests"
+                        "name": "python-requests",
                         "project": "requests",
+                        "project_id": 1,
                         "ecosystem": "pypi",
                         "version": "2.28.1",
                         "stable_version": "2.28.1"
@@ -185,6 +186,7 @@ class PackagesResource(MethodView):
                     "distribution": package.distro_name,
                     "name": package.package_name,
                     "project": package.project.name,
+                    "project_id": package.project_id,
                     "ecosystem": package.project.ecosystem_name,
                     "version": package.project.latest_version,
                     "stable_version": package.project.latest_stable_version,
@@ -241,10 +243,13 @@ class PackagesResource(MethodView):
             package. (mandatory argument)
         :reqjson string package_name: The name of the package in the distribution
             repository. (mandatory argument)
-        :reqjson string project_name: The project name in Anitya. (mandatory argument)
+        :reqjson string project_name: The project name in Anitya. (required unless
+            ``project_id`` is provided)
         :reqjson string project_ecosystem: The ecosystem the project is a part of.
             If it's not part of an ecosystem, use the homepage used in the Anitya
-            project. (mandatory argument)
+            project. (required unless ``project_id`` is provided)
+        :reqjson int project_id: The project ID in Anitya. (optional alternative to
+            ``project_name`` and ``project_ecosystem``)
 
         :statuscode 201: When the package was successfully created.
         :statuscode 400: When required arguments are missing or malformed.
@@ -254,25 +259,43 @@ class PackagesResource(MethodView):
         user_args = {
             "distribution": fields.Str(required=True),
             "package_name": fields.Str(required=True),
-            "project_name": fields.Str(required=True),
-            "project_ecosystem": fields.Str(required=True),
+            "project_name": fields.Str(),
+            "project_ecosystem": fields.Str(),
+            "project_id": fields.Int(),
         }
         if not request.is_json:
             args = parser.parse(user_args, request, location="form")
         else:
             args = parser.parse(user_args, request, location="json")
-        project = db.session.scalars(
-            select(models.Project).filter(
-                func.lower(models.Project.name) == func.lower(args["project_name"]),
-                func.lower(models.Project.ecosystem_name)
-                == func.lower(args["project_ecosystem"]),
-            ),
-        ).first()
-        if not project:
+
+        if "project_id" in args:
+            project = models.Project.get(db.session, project_id=args["project_id"])
+            if not project:
+                return (
+                    {"error": f'Project with id "{args["project_id"]}" not found'},
+                    400,
+                )
+        elif "project_name" in args and "project_ecosystem" in args:
+            project = db.session.scalars(
+                select(models.Project).filter(
+                    func.lower(models.Project.name) == func.lower(args["project_name"]),
+                    func.lower(models.Project.ecosystem_name)
+                    == func.lower(args["project_ecosystem"]),
+                ),
+            ).first()
+            if not project:
+                return (
+                    {
+                        "error": f'Project "{args["project_name"]}" in ecosystem '
+                        f'"{args["project_ecosystem"]}" not found'
+                    },
+                    400,
+                )
+        else:
             return (
                 {
-                    "error": f'Project "{args["project_name"]}" in ecosystem '
-                    f'"{args["project_ecosystem"]}" not found'
+                    "error": "Either project_id or both project_name and "
+                    "project_ecosystem are required"
                 },
                 400,
             )
