@@ -54,9 +54,9 @@ class GitlabBackend(BaseBackend):
         clean = url.strip().split("?")[0].split("#")[0].rstrip("/")
         if not clean:
             return ""
-        if clean.startswith("http://"):
-            clean = f"https://{clean[7:]}"
-        elif not clean.startswith("https://"):
+        if clean.lower().startswith(("http://", "https://")):
+            clean = f"https://{clean.split('://', 1)[1]}"
+        else:
             clean = f"https://{clean}"
         if clean.endswith(".git"):
             clean = clean[:-4].rstrip("/")
