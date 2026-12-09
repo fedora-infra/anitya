@@ -32,9 +32,16 @@ class LaunchpadBackend(BaseBackend):
         Returns:
             str: url used for version checking
         """
-        url = f"https://launchpad.net/{project.name}/+download"  # noqa: E231
+        version_url = (project.version_url or "").strip()
+        if version_url:
+            if "/" not in version_url and "." not in version_url:
+                launchpad_name = version_url
+            else:
+                launchpad_name = cls.parse_url(version_url)["name"] or project.name
+        else:
+            launchpad_name = project.name
 
-        return url
+        return f"https://launchpad.net/{launchpad_name}/+download"  # noqa: E231
 
     @classmethod
     def get_versions(cls, project):

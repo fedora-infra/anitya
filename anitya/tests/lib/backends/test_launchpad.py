@@ -82,6 +82,28 @@ class LaunchpadBackendtests(DatabaseTestCase):
 
         self.assertEqual(obs, exp)
 
+    def test_get_version_url_with_version_url(self):
+        """Assert version_url is used when project name differs from Launchpad slug."""
+        cases = [
+            "https://launchpad.net/elementaryicons",
+            "https://launchpad.net/elementaryicons/",
+            "https://launchpad.net/elementaryicons/+download",
+            "launchpad.net/elementaryicons",
+            "elementaryicons",
+        ]
+        for version_url in cases:
+            with self.subTest(version_url=version_url):
+                project = models.Project(
+                    name="elementary-icon-theme",
+                    homepage="https://launchpad.net/elementaryicons",
+                    version_url=version_url,
+                    backend=BACKEND,
+                )
+                self.assertEqual(
+                    backend.LaunchpadBackend.get_version_url(project),
+                    "https://launchpad.net/elementaryicons/+download",
+                )
+
     def test_get_versions(self):
         """Test the get_versions function of the custom backend."""
         pid = 1
