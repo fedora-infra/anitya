@@ -942,6 +942,28 @@ class CheckProjectReleaseTests(DatabaseTestCase):
 
     @mock.patch(
         "anitya.lib.backends.npmjs.NpmjsBackend.get_versions",
+        return_value=["1" * 50],
+    )
+    def test_check_project_release_version_at_column_limit(self, mock_method):
+        """Store versions whose length exactly matches the database column limit."""
+        project = models.Project(
+            name="long-version",
+            homepage="https://example.com/long-version",
+            backend="npmjs",
+            version_scheme="RPM",
+        )
+        self.session.add(project)
+        self.session.commit()
+
+        with fml_testing.mock_sends(
+            anitya_schema.ProjectVersionUpdated, anitya_schema.ProjectVersionUpdatedV2
+        ):
+            utilities.check_project_release(project, self.session)
+
+        self.assertIn("1" * 50, project.versions)
+
+    @mock.patch(
+        "anitya.lib.backends.npmjs.NpmjsBackend.get_versions",
         return_value=["1.0.0", "0.9.9"],
     )
     def test_check_project_release_filtered_existing_version(self, mock_method):

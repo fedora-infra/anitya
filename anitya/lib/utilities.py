@@ -128,7 +128,7 @@ def check_project_release(project, session, test=False):
             if not version.version:
                 # Skip empty version
                 continue
-            if len(version.version) < version_column_len:
+            if len(version.version) <= version_column_len:
                 project.versions_obj.append(
                     models.ProjectVersion(
                         project_id=project.id,
