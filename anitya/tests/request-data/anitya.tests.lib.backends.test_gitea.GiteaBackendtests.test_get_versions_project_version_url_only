@@ -15,7 +15,7 @@ interactions:
       User-Agent:
       - Anitya 1.8.1 at release-monitoring.org
     method: GET
-    uri: https://codeberg.org/api/v1/repos/forgejo/forgejo/releases
+    uri: https://codeberg.org/api/v1/repos/forgejo/forgejo/releases?limit=50&page=1
   response:
     body:
       string: '[{"id":1604203,"tag_name":"v1.20.4-0","target_commitish":"","name":"v1.20.4-0","body":"See

@@ -15,7 +15,7 @@ interactions:
       User-Agent:
       - Anitya 1.8.1 at release-monitoring.org
     method: GET
-    uri: https://codeberg.org/api/v1/repos/freedroid/freedroid-src/tags
+    uri: https://codeberg.org/api/v1/repos/freedroid/freedroid-src/tags?limit=50&page=1
   response:
     body:
       string: '[{"name":"1.0","message":"This is FreedroidRPG 1.0","id":"aa17466841b67d1730304b308b874b8a3eb22a99","commit":{"url":"https://codeberg.org/api/v1/repos/freedroid/freedroid-src/git/commits/aa17466841b67d1730304b308b874b8a3eb22a99","sha":"e6147bb9fd996f9d3a614209c8d5f39bedc1c6a4","created":"2023-01-22T19:13:24+01:00"},"zipball_url":"https://codeberg.org/freedroid/freedroid-src/archive/1.0.zip","tarball_url":"https://codeberg.org/freedroid/freedroid-src/archive/1.0.tar.gz"},{"name":"1.0rc3","message":"This
