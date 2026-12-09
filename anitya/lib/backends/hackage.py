@@ -57,7 +57,7 @@ class HackageBackend(BaseBackend):
         """
         url = cls.get_version_url(project)
 
-        regex = REGEX % {"name": project.name}
+        regex = REGEX % {"name": re.escape(project.name)}
 
         return get_versions_by_regex(url, regex, project)
 

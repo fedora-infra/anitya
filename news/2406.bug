@@ -1,0 +1,1 @@
+Escape ``project.name`` in ``HackageBackend.get_versions`` regex so package names with regex metacharacters match properly.
