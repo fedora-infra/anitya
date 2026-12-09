@@ -205,6 +205,9 @@ class RubygemsBackendtests(DatabaseTestCase):
             backend.RubygemsBackend.is_url_valid("http://www.rubygems.org/gems/aa/")
         )
         self.assertTrue(backend.RubygemsBackend.is_url_valid("rubygems.org/gems/aa/"))
+        self.assertTrue(
+            backend.RubygemsBackend.is_url_valid("HTTPS://rubygems.org/gems/aa/")
+        )
         self.assertFalse(backend.RubygemsBackend.is_url_valid("https://example.com"))
         self.assertFalse(
             backend.RubygemsBackend.is_url_valid("https://notrubygems.org")
