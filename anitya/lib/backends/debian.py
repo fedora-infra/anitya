@@ -12,6 +12,7 @@ import re
 from urllib.parse import urlparse
 
 from anitya.lib.backends import BaseBackend, get_versions_by_regex
+from anitya.lib.exceptions import AnityaPluginException
 
 # Debian packagers upload the original source tarball in the format
 # <name>_<version>.orig.<compression format>. So, for example,
@@ -48,12 +49,17 @@ class DebianBackend(BaseBackend):
         Returns:
             str: url used for version checking
         """
-        if project.name.startswith("lib"):
-            short = project.name[:4]
+        name = (project.name or "").strip()
+        if not name:
+            raise AnityaPluginException(
+                f"Project {project.name!r} has an empty name for Debian backend."
+            )
+        if name.startswith("lib"):
+            short = name[:4]
         else:
-            short = project.name[0]
+            short = name[0]
 
-        return f"http://ftp.debian.org/debian/pool/main/{short}/{project.name}/"  # noqa: E231
+        return f"http://ftp.debian.org/debian/pool/main/{short}/{name}/"  # noqa: E231
 
     @classmethod
     def get_versions(cls, project):

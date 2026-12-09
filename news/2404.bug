@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` instead of ``IndexError`` in ``DebianBackend.get_version_url`` when ``project.name`` is empty.
