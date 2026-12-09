@@ -1,0 +1,1 @@
+Return ``NotImplemented`` in ``CalendarVersion.__lt__`` when comparing with non-``Version`` objects.
