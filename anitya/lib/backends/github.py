@@ -105,17 +105,27 @@ class GithubBackend(BaseBackend):
             ) from err
 
         if resp.ok:
-            if int(resp.headers["X-RateLimit-Remaining"]) == 0:
+            remaining = resp.headers.get("X-RateLimit-Remaining")
+            if remaining is not None and int(remaining) == 0:
                 _log.info("Github API ratelimit reached.")
-                reset_time = arrow.Arrow.utcfromtimestamp(
-                    resp.headers["X-RateLimit-Reset"]
+                reset_ts = resp.headers.get("X-RateLimit-Reset")
+                reset_time = (
+                    arrow.Arrow.utcfromtimestamp(reset_ts)
+                    if reset_ts is not None
+                    else arrow.now("UTC").shift(hours=1)
                 )
                 raise RateLimitException(reset_time.isoformat())
             json = resp.json()
         elif resp.status_code == 403:
-            _log.info("Github API ratelimit reached.")
-            reset_time = arrow.Arrow.utcfromtimestamp(resp.headers["X-RateLimit-Reset"])
-            raise RateLimitException(reset_time.isoformat())
+            reset_ts = resp.headers.get("X-RateLimit-Reset")
+            if reset_ts is not None:
+                _log.info("Github API ratelimit reached.")
+                reset_time = arrow.Arrow.utcfromtimestamp(reset_ts)
+                raise RateLimitException(reset_time.isoformat())
+            raise AnityaPluginException(
+                f"{project.name}: Server responded with status "
+                f'"{resp.status_code}": "{resp.reason}"'
+            )
         else:
             raise AnityaPluginException(
                 f"{project.name}: Server responded with status "

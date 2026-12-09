@@ -447,6 +447,53 @@ class GithubBackendtests(DatabaseTestCase):
         self.assertEqual(test.exception.reset_time, arrow.get("1970-01-01T00:00:00Z"))
 
     @mock.patch.dict("anitya.config.config", {"GITHUB_ACCESS_TOKEN": "foobar"})
+    @mock.patch("anitya.lib.backends.http_session.post")
+    def test_get_versions_403_without_ratelimit_header(self, mock_post):
+        """Test 403 without X-RateLimit-Reset raises AnityaPluginException."""
+        mock_resp = mock.MagicMock()
+        mock_resp.status_code = 403
+        mock_resp.reason = "Forbidden"
+        mock_resp.ok = False
+        mock_resp.headers = {}
+        mock_post.return_value = mock_resp
+        project = self.projects["valid_without_version_url"]
+        with self.assertRaisesRegex(AnityaPluginException, "403"):
+            backend.GithubBackend.get_versions(project)
+
+    @mock.patch.dict("anitya.config.config", {"GITHUB_ACCESS_TOKEN": "foobar"})
+    @mock.patch("anitya.lib.backends.http_session.post")
+    def test_get_versions_ok_without_ratelimit_header(self, mock_post):
+        """Test 200 OK without X-RateLimit-Remaining does not raise KeyError."""
+        mock_resp = mock.MagicMock()
+        mock_resp.ok = True
+        mock_resp.headers = {}
+        mock_resp.json.return_value = {
+            "data": {
+                "repository": {
+                    "refs": {
+                        "totalCount": 1,
+                        "edges": [
+                            {
+                                "node": {
+                                    "name": "v1.0.0",
+                                    "target": {
+                                        "commitUrl": "https://github.com/a/b/commit/1"
+                                    },
+                                },
+                                "cursor": "c1",
+                            },
+                        ],
+                        "pageInfo": {"hasNextPage": False},
+                    }
+                }
+            }
+        }
+        mock_post.return_value = mock_resp
+        project = self.projects["valid_without_version_url"]
+        versions = backend.GithubBackend.get_versions(project)
+        self.assertEqual([v["version"] for v in versions], ["v1.0.0"])
+
+    @mock.patch.dict("anitya.config.config", {"GITHUB_ACCESS_TOKEN": "foobar"})
     def test_plexus_utils(self):
         """Regression test for issue #286"""
         project = models.Project(

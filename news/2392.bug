@@ -1,0 +1,1 @@
+Avoid ``KeyError`` in ``GithubBackend`` when ``X-RateLimit`` headers are omitted.
