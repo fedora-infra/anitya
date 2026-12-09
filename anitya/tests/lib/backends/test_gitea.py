@@ -173,6 +173,10 @@ class GiteaBackendtests(DatabaseTestCase):
         project = models.Project(version_url="codeberg.org/forgejo/forgejo/tags")
         self.assertEqual(backend.GiteaBackend.get_version_url(project), exp)
 
+        # Uppercase scheme version_url
+        project = models.Project(version_url="HTTPS://codeberg.org/forgejo/forgejo")
+        self.assertEqual(backend.GiteaBackend.get_version_url(project), exp)
+
         project = models.Project(
             version_url="https://codeberg.org/forgejo/forgejo/src/branch/main"
         )

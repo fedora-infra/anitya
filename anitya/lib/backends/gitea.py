@@ -101,7 +101,7 @@ class GiteaBackend(BaseBackend):
             return ""
 
         clean = repo_url.split("?")[0].split("#")[0].rstrip("/")
-        if not clean.startswith(("http://", "https://")):
+        if not clean.lower().startswith(("http://", "https://")):
             clean = f"https://{clean}"
         parsed = urlparse(clean)
         host = f"{parsed.scheme}://{parsed.netloc}"
