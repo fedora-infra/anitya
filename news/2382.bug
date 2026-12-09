@@ -1,0 +1,1 @@
+Use ``BaseBackend.call_url`` and handle ``304 Not Modified`` in ``BitBucketBackend.get_versions``.

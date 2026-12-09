@@ -10,8 +10,6 @@ Authors:
 
 from urllib.parse import urlparse
 
-import requests
-
 from anitya.lib import utilities
 from anitya.lib.backends import BaseBackend
 from anitya.lib.exceptions import AnityaPluginException
@@ -115,9 +113,12 @@ class BitBucketBackend(BaseBackend):
                 f"Project {project.name} was incorrectly set up."
             )
 
+        last_change = project.get_time_last_created_version()
         try:
             # Fetch data from the Bitbucket API
-            req = requests.get(url, timeout=15)
+            req = cls.call_url(url, last_change=last_change)
+            if req.status_code == 304:
+                return []
             req.raise_for_status()
             data = req.json()
 
