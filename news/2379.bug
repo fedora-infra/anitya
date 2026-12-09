@@ -1,0 +1,1 @@
+Handle string responses from ``call_url`` in ``GnuBackend.get_versions`` without raising ``AttributeError``.
