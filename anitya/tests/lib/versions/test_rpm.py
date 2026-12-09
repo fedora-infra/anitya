@@ -47,6 +47,11 @@ class RpmVersionTests(unittest.TestCase):
         result = rpm.RpmVersion.split_rc("1.8.23-alpha1")
         self.assertEqual(("1.8.23", "alpha", "1"), result)
 
+    def test_split_rc_underscore_prerelease_tag(self):
+        """Test release candidates separated by underscores."""
+        result = rpm.RpmVersion.split_rc("1_11_0_rc_2")
+        self.assertEqual(("1_11_0", "rc", "2"), result)
+
     def test_split_rc_no_prerelease_tag(self):
         """test_split_rc_no_prerelease_tag"""
         result = rpm.RpmVersion.split_rc("1.8.23")
@@ -176,6 +181,13 @@ class RpmVersionTests(unittest.TestCase):
         """Assert pre prereleases are greater than beta prereleases of the same version."""
         old_version = rpm.RpmVersion(version="1.0.0pre2")
         new_version = rpm.RpmVersion(version="1.0.0rc1")
+        self.assertTrue(old_version < new_version)
+        self.assertFalse(new_version < old_version)
+
+    def test_lt_underscore_rc_numbers(self):
+        """Assert underscore-separated release candidate numbers are compared numerically."""
+        old_version = rpm.RpmVersion(version="1_11_0_rc_1")
+        new_version = rpm.RpmVersion(version="1_11_0_rc_2")
         self.assertTrue(old_version < new_version)
         self.assertFalse(new_version < old_version)
 
