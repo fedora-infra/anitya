@@ -198,3 +198,14 @@ class SemanticVersionTests(unittest.TestCase):
         old_version = semver.SemanticVersion(version="1.0.0junk")
         new_version = semver.SemanticVersion(version="1.0.0junk")
         self.assertTrue(old_version == new_version)
+
+    def test_comparison_non_version_and_none(self):
+        """Assert comparing SemanticVersion with None or non-Version behaves cleanly."""
+        version = semver.SemanticVersion(version="1.0.0")
+        self.assertFalse(version == None)  # noqa: E711
+        self.assertTrue(version != None)  # noqa: E711
+        self.assertFalse(version == "1.0.0")
+        with self.assertRaises(TypeError):
+            _ = version < None
+        with self.assertRaises(TypeError):
+            _ = version < "2.0.0"
