@@ -1,0 +1,1 @@
+Preserve Packagist package names that match reserved subpath names when parsing URLs.

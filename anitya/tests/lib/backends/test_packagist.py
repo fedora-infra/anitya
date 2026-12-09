@@ -342,6 +342,30 @@ class PackagistBackendtests(DatabaseTestCase):
                 }
                 self.assertEqual(backend.PackagistBackend.parse_url(url), exp)
 
+    def test_parse_url_preserves_package_names_matching_subpaths(self):
+        """Assert route names are not removed when they are package names."""
+        subpath_names = (
+            "stats",
+            "dependents",
+            "suggesters",
+            "security-advisories",
+            "abandonments",
+        )
+        for name in subpath_names:
+            with self.subTest(name=name):
+                self.assertEqual(
+                    backend.PackagistBackend.parse_url(
+                        f"https://packagist.org/packages/acme/{name}"
+                    ),
+                    {
+                        "name": name,
+                        "homepage": f"https://packagist.org/packages/acme/{name}",
+                        "backend": "Packagist",
+                        "version_url": "acme",
+                        "version_scheme": "RPM",
+                    },
+                )
+
     def test_check_duplicate(self):
         """Test the check_duplicate method of Packagist backend."""
         dup = models.Project(
