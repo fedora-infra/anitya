@@ -1,0 +1,1 @@
+Handle case-insensitive URL schemes and hostnames in ``SourceHutBackend``.
