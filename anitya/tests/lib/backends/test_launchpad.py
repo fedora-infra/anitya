@@ -128,6 +128,9 @@ class LaunchpadBackendtests(DatabaseTestCase):
             backend.LaunchpadBackend.is_url_valid("https://launchpad.net/exaile")
         )
         self.assertTrue(
+            backend.LaunchpadBackend.is_url_valid("HTTPS://launchpad.net/terminator/")
+        )
+        self.assertTrue(
             backend.LaunchpadBackend.is_url_valid("launchpad.net/terminator/")
         )
         self.assertFalse(backend.LaunchpadBackend.is_url_valid("https://example.com"))
