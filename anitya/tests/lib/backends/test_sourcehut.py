@@ -302,6 +302,9 @@ class SourceHutBackendTests(DatabaseTestCase):
         self.assertTrue(
             backend.SourceHutBackend.is_url_valid("git.sr.ht/~sircmpwn/scdoc/")
         )
+        self.assertTrue(
+            backend.SourceHutBackend.is_url_valid("HTTPS://git.sr.ht/~sircmpwn/scdoc/")
+        )
         self.assertFalse(backend.SourceHutBackend.is_url_valid("https://example.com"))
         self.assertFalse(
             backend.SourceHutBackend.is_url_valid("https://github.com/~sircmpwn/scdoc")
@@ -395,6 +398,12 @@ class SourceHutBackendTests(DatabaseTestCase):
         )
 
         project.version_url = "http://git.sr.ht/~sircmpwn/scdoc"
+        self.assertEqual(
+            backend.SourceHutBackend.get_version_url(project),
+            "https://git.sr.ht/~sircmpwn/scdoc/refs/rss.xml",
+        )
+
+        project.version_url = "HTTPS://git.sr.ht/~sircmpwn/scdoc"
         self.assertEqual(
             backend.SourceHutBackend.get_version_url(project),
             "https://git.sr.ht/~sircmpwn/scdoc/refs/rss.xml",

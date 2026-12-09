@@ -41,6 +41,7 @@ class SourceHutBackend(BaseBackend):
         if not raw:
             return ""
         clean = raw.split("?")[0].split("#")[0].strip("/")
+        lower = clean.lower()
         for prefix in (
             "https://git.sr.ht/~",
             "http://git.sr.ht/~",
@@ -50,7 +51,7 @@ class SourceHutBackend(BaseBackend):
             "www.git.sr.ht/~",
             "~",
         ):
-            if clean.startswith(prefix):
+            if lower.startswith(prefix):
                 clean = clean[len(prefix) :].strip("/")
                 break
         else:
@@ -147,7 +148,7 @@ class SourceHutBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        if not url.startswith(("http://", "https://")):
+        if not url.lower().startswith(("http://", "https://")):
             url = f"https://{url}"
         parsed = urlparse(url)
         return parsed.hostname in (
