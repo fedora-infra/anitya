@@ -1,0 +1,1 @@
+Handle case-insensitive ``http://`` and ``https://`` schemes in ``LaunchpadBackend.is_url_valid``.
