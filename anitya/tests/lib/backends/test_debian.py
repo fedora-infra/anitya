@@ -119,6 +119,18 @@ class DebianBackendtests(DatabaseTestCase):
 
         self.assertEqual(obs, exp)
 
+    def test_get_version_url_empty_name(self):
+        """Assert AnityaPluginException is raised when project.name is empty."""
+        for empty_name in ("", "   "):
+            with self.subTest(empty_name=empty_name):
+                project = models.Project(
+                    name=empty_name,
+                    homepage="http://example.org",
+                    backend=BACKEND,
+                )
+                with self.assertRaises(AnityaPluginException):
+                    backend.DebianBackend.get_version_url(project)
+
     def test_get_versions(self):
         """Test the get_versions function of the debian backend."""
         pid = 1
