@@ -1,0 +1,1 @@
+Redirect users back to the current page after clicking the navbar Login link and safely pop ``next_url`` during login callbacks.

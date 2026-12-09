@@ -741,6 +741,27 @@ class FlaskTest(DatabaseTestCase):
                     self.assertEqual(output.status_code, 302)
                     self.assertEqual(output.headers["Location"], "/")
 
+    def test_login_link_preserves_current_page(self):
+        """Test navbar Login link includes next parameter for the current page."""
+        create_distro(self.session)
+        create_project(self.session)
+
+        output = self.app.get("/project/1/")
+        self.assertEqual(output.status_code, 200)
+        self.assertIn(b'href="/login?next=/project/1/"', output.data)
+
+        output = self.app.get("/projects/?page=2")
+        self.assertEqual(output.status_code, 200)
+        self.assertIn(b'href="/login?next=/projects/?page%3D2"', output.data)
+
+        output = self.app.get("/")
+        self.assertEqual(output.status_code, 200)
+        self.assertIn(b'href="/login"', output.data)
+
+        output = self.app.get("/login?next=/project/1/")
+        self.assertEqual(output.status_code, 200)
+        self.assertIn(b'href="/login?next=/project/1/"', output.data)
+
     def test_about(self):
         """Assert the legacy about endpoint redirects to documentation"""
         output = self.app.get("/about")

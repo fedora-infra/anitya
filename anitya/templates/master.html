@@ -133,8 +133,16 @@
                         </ul>
                     </li>
                     {%- else -%}
+                    {%- if request.endpoint == 'anitya_ui.login' -%}
+                      {%- set login_next = request.args.get('next') -%}
+                    {%- elif request.endpoint -%}
+                      {%- set current_url = request.path ~ ('?' ~ request.query_string.decode('utf-8', 'replace') if request.query_string else '') -%}
+                      {%- set login_next = current_url if current_url != '/' else none -%}
+                    {%- else -%}
+                      {%- set login_next = none -%}
+                    {%- endif -%}
                     <li class="nav-item">
-                        <a class="nav-link active pe-0" href="{{url_for('anitya_ui.login')}}">Login</a>
+                        <a class="nav-link active pe-0" href="{{ url_for('anitya_ui.login', next=login_next) if login_next else url_for('anitya_ui.login') }}">Login</a>
                     </li>
                     {%- endif -%}
                 </ul>
