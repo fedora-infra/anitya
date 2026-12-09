@@ -102,7 +102,7 @@ class RubygemsBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        if not url.startswith(("http://", "https://")):
+        if not url.lower().startswith(("http://", "https://")):
             url = f"https://{url}"
         parsed = urlparse(url)
         return parsed.hostname in ("rubygems.org", "www.rubygems.org")
