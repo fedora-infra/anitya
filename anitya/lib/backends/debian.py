@@ -71,7 +71,7 @@ class DebianBackend(BaseBackend):
 
         """
         url = cls.get_version_url(project)
-        regex = DEBIAN_REGEX % {"name": project.name}
+        regex = DEBIAN_REGEX % {"name": re.escape(project.name)}
 
         return get_versions_by_regex(url, regex, project)
 

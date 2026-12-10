@@ -24,6 +24,7 @@ anitya tests for the debian backend.
 """
 
 import unittest
+from unittest import mock
 
 import anitya.lib.backends.debian as backend
 from anitya.db import models
@@ -285,6 +286,19 @@ class DebianBackendtests(DatabaseTestCase):
                 self.assertEqual(res["name"], exp_name)
                 self.assertEqual(res["backend"], "Debian project")
                 self.assertEqual(res["version_scheme"], "RPM")
+
+    @mock.patch(
+        "anitya.lib.backends.BaseBackend.call_url",
+        return_value='<a href="libsigc++_2.12.1.orig.tar.xz">libsigc++_2.12.1.orig.tar.xz</a>',
+    )
+    def test_get_versions_escapes_project_name(self, mock_call_url):
+        """Assert regex metacharacters in project.name are escaped."""
+        project = models.Project(
+            name="libsigc++",
+            homepage="http://ftp.debian.org/debian/pool/main/libs/libsigc++/",
+            backend=BACKEND,
+        )
+        self.assertEqual(backend.DebianBackend.get_versions(project), ["2.12.1"])
 
 
 if __name__ == "__main__":
