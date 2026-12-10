@@ -83,7 +83,7 @@ class GnuBackend(BaseBackend):
                 )
 
         try:
-            regex = REGEX % {"name": project.name}
+            regex = REGEX % {"name": re.escape(project.name)}
             versions = get_versions_by_regex_for_text(req.text, url, regex, project)
         except AnityaPluginException:
             versions = get_versions_by_regex_for_text(
