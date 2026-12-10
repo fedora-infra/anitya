@@ -316,6 +316,7 @@ class BitBucketBackendtests(DatabaseTestCase):
             "https://bitbucket.org/zzzeek/sqlalchemy",
             "http://bitbucket.org/zzzeek/sqlalchemy",
             "bitbucket.org/zzzeek/sqlalchemy",
+            "HTTPS://bitbucket.org/zzzeek/sqlalchemy",
             "https://www.bitbucket.org/zzzeek/sqlalchemy",
         ]
         for url in valid_urls:
