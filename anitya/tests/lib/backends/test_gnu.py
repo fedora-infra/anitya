@@ -282,6 +282,22 @@ class GnuBackendtests(DatabaseTestCase):
             with self.subTest(url=url):
                 self.assertEqual(backend.GnuBackend.parse_url(url), expected)
 
+    @mock.patch(
+        "anitya.lib.backends.gnu.GnuBackend.call_url",
+        return_value=mock.Mock(
+            status_code=200,
+            text='<a href="gtk+-3.24.0.tar.xz">gtk+-3.24.0.tar.xz</a>',
+        ),
+    )
+    def test_get_versions_escapes_project_name(self, mock_call_url):
+        """Assert regex metacharacters in project.name are escaped."""
+        project = models.Project(
+            name="gtk+",
+            homepage="https://ftpmirror.gnu.org/gtk+/",
+            backend=BACKEND,
+        )
+        self.assertEqual(backend.GnuBackend.get_versions(project), ["3.24.0"])
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(GnuBackendtests)
