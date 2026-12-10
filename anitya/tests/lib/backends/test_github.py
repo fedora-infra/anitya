@@ -533,6 +533,11 @@ class GithubBackendtests(DatabaseTestCase):
         )
         self.assertTrue(
             backend.GithubBackend.is_url_valid(
+                "HTTPS://github.com/fedora-infra/fedocal"
+            )
+        )
+        self.assertTrue(
+            backend.GithubBackend.is_url_valid(
                 "https://www.github.com/fedora-infra/fedocal"
             )
         )
