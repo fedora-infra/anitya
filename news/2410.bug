@@ -1,0 +1,1 @@
+Escape ``project.name`` in ``DebianBackend.get_versions`` regex so package names with regex metacharacters (such as ``libsigc++``) match properly.
