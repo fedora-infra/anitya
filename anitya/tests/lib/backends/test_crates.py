@@ -204,6 +204,9 @@ class CratesBackendTests(DatabaseTestCase):
             crates.CratesBackend.is_url_valid("http://www.crates.io/crates/clap/")
         )
         self.assertTrue(crates.CratesBackend.is_url_valid("crates.io/crates/clap/"))
+        self.assertTrue(
+            crates.CratesBackend.is_url_valid("HTTPS://crates.io/crates/clap/")
+        )
         self.assertFalse(crates.CratesBackend.is_url_valid("https://example.com"))
         self.assertFalse(crates.CratesBackend.is_url_valid("https://notcrates.io"))
         self.assertFalse(
