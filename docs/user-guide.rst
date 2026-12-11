@@ -154,9 +154,14 @@ The backends available are:
   You need to provide **GitHub owner/project**. For example if project is hosted on
   *https://github.com/zzzeek/sqlalchemy* this field needs to contain *zzzeek/sqlalchemy*.
 
-  When the **GitHub** backend is selected you can also check the option to **Check releases
-  instead of tags**, this will tell Anitya to retrieve GitHub releases instead of tags.
-  It could be helpful when project is using tags for other things than just releases.
+  Select **Check releases instead of tags** to retrieve versions from the tags
+  attached to GitHub releases. This is useful when the project also uses tags
+  for non-release work.
+
+  Anitya classifies versions using the selected :ref:`version scheme <version-scheme>`
+  and :ref:`pre-release filter <pre-release-filter>`. GitHub's **Pre-release**
+  badge does not affect this classification. If the version scheme does not
+  recognize a pre-release suffix such as ``-rc1``, use a filter that matches it.
 
 * **GitLab** for projects hosted on
   `GitLab server <https://about.gitlab.com/>`_.
@@ -371,6 +376,8 @@ More concrete examples:
   the form ``fdupes-<version>``, for this project, the version prefix can
   be set to ``fdupes-``.
 
+
+.. _pre-release-filter:
 
 Pre-release filter
 ------------------
