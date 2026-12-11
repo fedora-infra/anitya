@@ -1,0 +1,1 @@
+Match schemeless ``bitbucket.org`` hosts case-insensitively in ``BitBucketBackend.get_version_url``.

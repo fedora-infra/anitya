@@ -399,6 +399,19 @@ class BitBucketBackendtests(DatabaseTestCase):
         obs = backend.BitBucketBackend.get_versions(project)
         self.assertEqual(obs, exp)
 
+    def test_get_version_url_mixed_case_host(self):
+        """Assert schemeless bitbucket.org hosts are matched case-insensitively."""
+        project = models.Project(
+            name="repo",
+            homepage="https://bitbucket.org/owner/repo",
+            version_url="Bitbucket.org/owner/repo",
+            backend=BACKEND,
+        )
+        self.assertEqual(
+            backend.BitBucketBackend.get_version_url(project),
+            "https://api.bitbucket.org/2.0/repositories/owner/repo/refs/tags?sort=-target.date",
+        )
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(BitBucketBackendtests)
