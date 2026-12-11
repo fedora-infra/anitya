@@ -1,0 +1,1 @@
+Escape literal SQL ``LIKE`` wildcards in ``Distro.search``.

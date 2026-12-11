@@ -111,12 +111,17 @@ class Distro(Base):
     def search(cls, session, pattern, page=None, count=False):
         """Search the distribuutions by their name"""
 
-        if "*" in pattern:
-            pattern = pattern.replace("*", "%")
+        like_pattern = escape_like(pattern).replace("*", "%")
 
         query = (
             session.query(cls)
-            .filter(sa.or_(sa.func.lower(cls.name).like(sa.func.lower(pattern))))
+            .filter(
+                sa.or_(
+                    sa.func.lower(cls.name).like(
+                        sa.func.lower(like_pattern), escape="\\"
+                    )
+                )
+            )
             .order_by(cls.name)
             .distinct()
         )

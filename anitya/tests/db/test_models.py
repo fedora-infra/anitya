@@ -1006,6 +1006,27 @@ class DistroTestCase(DatabaseTestCase):
         self.assertEqual(len(logs), 1)
         self.assertEqual(logs[0].name, "Fedora")
 
+    def test_distro_search_escapes_wildcards(self):
+        """Assert that `Distro.search` escapes literal LIKE wildcards."""
+        self.session.add_all(
+            [
+                models.Distro(name="fedora_rawhide"),
+                models.Distro(name="fedora-rawhide"),
+                models.Distro(name="100%linux"),
+                models.Distro(name="1000linux"),
+            ]
+        )
+        self.session.commit()
+
+        results = models.Distro.search(self.session, "fedora_rawhide")
+        self.assertEqual([d.name for d in results], ["fedora_rawhide"])
+
+        results = models.Distro.search(self.session, "100%linux")
+        self.assertEqual([d.name for d in results], ["100%linux"])
+
+        results = models.Distro.search(self.session, "fedora_*")
+        self.assertEqual([d.name for d in results], ["fedora_rawhide"])
+
 
 class ProjectVersion(DatabaseTestCase):
     """Tests for ProjectVersion model."""
