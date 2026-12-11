@@ -148,6 +148,11 @@ class CranBackendTests(DatabaseTestCase):
         )
         self.assertTrue(
             backend.CranBackend.is_url_valid(
+                "HTTPS://cran.r-project.org/web/packages/tidyverse/"
+            )
+        )
+        self.assertTrue(
+            backend.CranBackend.is_url_valid(
                 "https://cran.r-project.org/package=tidyverse"
             )
         )
