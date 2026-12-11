@@ -70,7 +70,9 @@ class BitBucketBackend(BaseBackend):
         repo = ""
         if project.version_url:
             raw = project.version_url.strip()
-            if "://" in raw or raw.startswith(("bitbucket.org/", "www.bitbucket.org/")):
+            if "://" in raw or raw.lower().startswith(
+                ("bitbucket.org/", "www.bitbucket.org/")
+            ):
                 if not cls.is_url_valid(raw):
                     return ""
                 parsed = urlparse(raw if "://" in raw else f"https://{raw}")
