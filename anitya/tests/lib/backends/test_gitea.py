@@ -390,6 +390,29 @@ class GiteaBackendtests(DatabaseTestCase):
                 }
                 self.assertEqual(output, exp)
 
+    def test_get_version_url_whitespace_and_uppercase_scheme(self):
+        """Assert leading/trailing whitespace and uppercase schemes are handled."""
+        for version_url, expected in [
+            (
+                "  https://codeberg.org/freedroid/freedroid-src  ",
+                "https://codeberg.org/api/v1/repos/freedroid/freedroid-src/tags",
+            ),
+            (
+                "HTTP://codeberg.org/freedroid/freedroid-src",
+                "http://codeberg.org/api/v1/repos/freedroid/freedroid-src/tags",
+            ),
+        ]:
+            with self.subTest(version_url=version_url):
+                project = models.Project(
+                    name="freedroid-src",
+                    homepage="https://codeberg.org/freedroid/freedroid-src",
+                    version_url=version_url,
+                    backend=BACKEND,
+                )
+                self.assertEqual(
+                    backend.GiteaBackend.get_version_url(project), expected
+                )
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(GiteaBackendtests)

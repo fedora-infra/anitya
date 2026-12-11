@@ -1,0 +1,1 @@
+Strip whitespace and handle case-insensitive URL schemes in ``GiteaBackend.get_version_url``.

@@ -100,8 +100,8 @@ class GiteaBackend(BaseBackend):
         if not repo_url:
             return ""
 
-        clean = repo_url.split("?")[0].split("#")[0].rstrip("/")
-        if not clean.startswith(("http://", "https://")):
+        clean = repo_url.strip().split("?")[0].split("#")[0].rstrip("/")
+        if "://" not in clean:
             clean = f"https://{clean}"
         parsed = urlparse(clean)
         host = f"{parsed.scheme}://{parsed.netloc}"
