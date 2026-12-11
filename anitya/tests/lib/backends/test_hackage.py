@@ -114,6 +114,11 @@ class HackageBackendtests(DatabaseTestCase):
         )
         self.assertTrue(
             backend.HackageBackend.is_url_valid(
+                "HTTPS://hackage.haskell.org/package/Hs2lib/"
+            )
+        )
+        self.assertTrue(
+            backend.HackageBackend.is_url_valid(
                 "https://hackage.haskell.org/package/Biobase"
             )
         )
