@@ -1,0 +1,1 @@
+Apply the case-insensitive name ordering and escape literal SQL ``LIKE`` wildcards in ``Project.updated``.

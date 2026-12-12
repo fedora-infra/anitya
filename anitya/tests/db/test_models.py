@@ -920,6 +920,69 @@ class ProjectTests(DatabaseTestCase):
         projects = models.Project.updated(self.session, count=True)
         self.assertEqual(projects, 1)
 
+    def test_project_updated_ordered_by_name(self):
+        """
+        Assert that projects are ordered case-insensitively by name when no
+        status-specific ordering applies.
+        """
+        create_project(self.session)
+
+        projects = models.Project.updated(self.session, status="incorrect")
+        self.assertEqual(
+            [project.name for project in projects], ["geany", "R2spec", "subsurface"]
+        )
+
+    def test_project_updated_name_tie_breaker(self):
+        """
+        Assert that name is used as a tie-breaker for status-specific ordering.
+        """
+        create_project(self.session)
+        last_check = arrow.utcnow().datetime
+        for project in self.session.query(models.Project):
+            project.check_successful = True
+            project.last_check = last_check
+        self.session.commit()
+
+        projects = models.Project.updated(self.session, status="updated")
+        self.assertEqual(
+            [project.name for project in projects], ["geany", "R2spec", "subsurface"]
+        )
+
+    def test_project_updated_escapes_wildcards(self):
+        """
+        Assert that literal LIKE wildcards in name and log are escaped.
+        """
+        self.session.add_all(
+            [
+                models.Project(
+                    name="foo_bar",
+                    homepage="https://example.com/foo_bar",
+                    backend="custom",
+                    logs="100% done",
+                ),
+                models.Project(
+                    name="foo-bar",
+                    homepage="https://example.com/foo-bar",
+                    backend="custom",
+                    logs="1000 done",
+                ),
+            ]
+        )
+        self.session.commit()
+
+        projects = models.Project.updated(
+            self.session, status="incorrect", name="foo_bar"
+        )
+        self.assertEqual([project.name for project in projects], ["foo_bar"])
+
+        projects = models.Project.updated(
+            self.session, status="incorrect", name="foo_*"
+        )
+        self.assertEqual([project.name for project in projects], ["foo_bar"])
+
+        projects = models.Project.updated(self.session, status="incorrect", log="100%")
+        self.assertEqual([project.name for project in projects], ["foo_bar"])
+
 
 class DistroTestCase(DatabaseTestCase):
     """Tests for Distro model."""

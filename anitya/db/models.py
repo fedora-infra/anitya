@@ -670,23 +670,25 @@ class Project(Base):
             query = query.filter(
                 Project.archived.isnot(None), Project.archived.is_(True)
             )
-        query.order_by(sa.func.lower(Project.name))
+        query = query.order_by(sa.func.lower(Project.name))
 
         if name:
+            name = escape_like(name)
             if "*" in name:
                 name = name.replace("*", "%")
             else:
                 name = "%" + name + "%"
 
-            query = query.filter(Project.name.ilike(name))
+            query = query.filter(Project.name.ilike(name, escape="\\"))
 
         if log:
+            log = escape_like(log)
             if "*" in log:
                 log = log.replace("*", "%")
             else:
                 log = "%" + log + "%"
 
-            query = query.filter(Project.logs.ilike(log))
+            query = query.filter(Project.logs.ilike(log, escape="\\"))
 
         query = _paginate_query(query, page)
 
