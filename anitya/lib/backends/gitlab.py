@@ -141,7 +141,12 @@ class GitlabBackend(BaseBackend):
         resp = cls.call_url(url, last_change=last_change)
 
         if resp.status_code == 200:
-            json = resp.json()
+            try:
+                json = resp.json()
+            except ValueError as err:
+                raise AnityaPluginException(
+                    f"{project.name}: Could not parse JSON response from {url}"
+                ) from err
         else:
             # Not modified
             if resp.status_code == 304:
