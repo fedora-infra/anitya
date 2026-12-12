@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` when ``GitlabBackend.get_versions`` receives invalid JSON.

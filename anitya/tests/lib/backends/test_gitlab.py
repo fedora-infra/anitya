@@ -432,6 +432,22 @@ class GitlabBackendtests(DatabaseTestCase):
         for url, expected in partial_cases:
             self.assertEqual(backend.GitlabBackend.parse_url(url), expected)
 
+    def test_get_versions_invalid_json(self):
+        """Assert invalid JSON responses raise AnityaPluginException."""
+        project = models.Project(
+            name="test",
+            homepage="https://gitlab.com/owner/test",
+            backend=BACKEND,
+        )
+        mock_resp = mock.Mock(status_code=200)
+        mock_resp.json.side_effect = ValueError("Invalid JSON")
+        with mock.patch(
+            "anitya.lib.backends.gitlab.GitlabBackend.call_url",
+            return_value=mock_resp,
+        ):
+            with self.assertRaises(AnityaPluginException):
+                backend.GitlabBackend.get_versions(project)
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(GitlabBackendtests)
