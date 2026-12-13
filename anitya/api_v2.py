@@ -21,7 +21,6 @@ from anitya.db import db, models, paginate
 from anitya.lib import plugins, utilities
 from anitya.lib.exceptions import (
     AnityaException,
-    InvalidProjectException,
     ProjectExists,
 )
 
@@ -520,14 +519,18 @@ class ProjectsResource(MethodView):
         else:
             args = parser.parse(user_args, request, location="json")
 
-        if not args["version_url"]:
-            backend = plugins.get_plugin(args["backend"])
-            if backend.required_version_url:
-                response = (
-                    jsonify("Chosen backend requires version_url"),
-                    400,
-                )
-                return response
+        backend = plugins.get_plugin(args["backend"])
+        if not backend:
+            return (
+                jsonify({"error": f'No backend was found for "{args["backend"]}"'}),
+                400,
+            )
+        if not args["version_url"] and backend.required_version_url:
+            response = (
+                jsonify("Chosen backend requires version_url"),
+                400,
+            )
+            return response
 
         try:
             project = utilities.create_project(
@@ -553,12 +556,12 @@ class ProjectsResource(MethodView):
                 except AnityaException as err:
                     _log.error(str(err))
             return project.__json__(), 201
-        except InvalidProjectException as err:
-            return jsonify({"error": str(err)}), 400
         except ProjectExists as e:
             response = jsonify(e.to_dict())
             response.status_code = 409
             return response
+        except AnityaException as err:
+            return jsonify({"error": str(err)}), 400
 
 
 class VersionsResource(MethodView):

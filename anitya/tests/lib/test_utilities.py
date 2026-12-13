@@ -1810,3 +1810,23 @@ class CreateProjectValidationTests(DatabaseTestCase):
                         str(ctx.exception),
                     )
         self.assertEqual(models.Project.all(self.session, count=True), 0)
+
+    @mock.patch("anitya.lib.backends.pypi.PypiBackend.get_versions")
+    def test_create_project_validate_invalid_version_scheme(self, mock_get_versions):
+        """Test that validation fails for an unknown version scheme."""
+        with self.assertRaises(exceptions.InvalidProjectException) as ctx:
+            utilities.create_project(
+                self.session,
+                name="bad_scheme",
+                homepage="https://example.com/bad",
+                backend="PyPI",
+                version_scheme="nonexistent_scheme",
+                user_id="noreply@fedoraproject.org",
+                validate=True,
+            )
+        self.assertIn(
+            'No version scheme was found for "nonexistent_scheme"',
+            str(ctx.exception),
+        )
+        self.assertEqual(models.Project.all(self.session, count=True), 0)
+        mock_get_versions.assert_not_called()
