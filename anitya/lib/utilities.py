@@ -316,6 +316,11 @@ def _validate_backend(
     if not backend_plugin:
         raise exceptions.AnityaException(f'No backend was found for "{backend}"')
 
+    if version_scheme and not plugins.VERSION_PLUGINS.get_plugin(version_scheme):
+        raise exceptions.InvalidProjectException(
+            f'No version scheme was found for "{version_scheme}".'
+        )
+
     if backend_plugin.required_version_url and not (
         version_url and version_url.strip()
     ):

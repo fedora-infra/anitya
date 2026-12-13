@@ -1408,6 +1408,77 @@ class ProjectsResourcePostTests(DatabaseTestCase):
         self.assertEqual(output.status_code, 201)
         self.assertIn("Error", mock_log.error.call_args_list[0][0])
 
+    def test_invalid_backend_without_version_url(self):
+        """Assert unknown backend without version_url returns 400 instead of 500."""
+        request_data = {
+            "backend": "nonexistent_backend",
+            "homepage": "https://example.com/test",
+            "name": "test-project",
+        }
+
+        output = self.app.post(
+            "/api/v2/projects/", headers=self.auth, data=request_data
+        )
+
+        self.assertEqual(output.status_code, 400)
+        data = _read_json(output)
+        self.assertIn("No backend was found", data["error"])
+
+    def test_invalid_backend_with_version_url(self):
+        """Assert unknown backend with version_url returns 400 instead of 500."""
+        request_data = {
+            "backend": "nonexistent_backend",
+            "homepage": "https://example.com/test",
+            "name": "test-project",
+            "version_url": "https://example.com/releases",
+        }
+
+        output = self.app.post(
+            "/api/v2/projects/", headers=self.auth, data=request_data
+        )
+
+        self.assertEqual(output.status_code, 400)
+        data = _read_json(output)
+        self.assertIn("No backend was found", data["error"])
+
+    @mock.patch("anitya.lib.backends.pypi.PypiBackend.get_versions")
+    def test_invalid_version_scheme(self, mock_get_versions):
+        """Assert unknown version_scheme returns 400 instead of storing invalid data."""
+        request_data = {
+            "backend": "PyPI",
+            "homepage": "http://python-requests.org",
+            "name": "requests",
+            "version_scheme": "NonExistentScheme",
+        }
+
+        output = self.app.post(
+            "/api/v2/projects/", headers=self.auth, data=request_data
+        )
+
+        self.assertEqual(output.status_code, 400)
+        data = _read_json(output)
+        self.assertIn("No version scheme was found", data["error"])
+        self.assertEqual(models.Project.all(self.session, count=True), 0)
+        mock_get_versions.assert_not_called()
+
+    @mock.patch("anitya.lib.utilities.create_project")
+    def test_create_project_anitya_exception(self, mock_create):
+        """Assert AnityaException raised by create_project returns 400."""
+        mock_create.side_effect = exceptions.AnityaException("Could not add project")
+        request_data = {
+            "backend": "PyPI",
+            "homepage": "http://python-requests.org",
+            "name": "requests",
+        }
+
+        output = self.app.post(
+            "/api/v2/projects/", headers=self.auth, data=request_data
+        )
+
+        self.assertEqual(output.status_code, 400)
+        data = _read_json(output)
+        self.assertEqual("Could not add project", data["error"])
+
 
 class VersionsResourceGetTests(DatabaseTestCase):
     """Tests for ``api/v2/versions/`` API endpooint - GET method."""

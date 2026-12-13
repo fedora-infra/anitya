@@ -1,0 +1,1 @@
+Return HTTP 400 instead of 500 for unknown backends and validate ``version_scheme`` in ``POST /api/v2/projects/``.
