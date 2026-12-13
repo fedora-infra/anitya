@@ -837,6 +837,25 @@ class JsonTests(unittest.TestCase):
         obs = backend.parse_json(json, project)
         self.assertEqual([], obs)
 
+    def test_retrieve_versions_invalid_json(self):
+        """Assert invalid JSON responses raise AnityaPluginException."""
+        project = models.Project(
+            name="test",
+            homepage="https://github.com/owner/test",
+            backend=BACKEND,
+        )
+        mock_resp = mock.Mock(ok=True, headers={"X-RateLimit-Remaining": "5000"})
+        mock_resp.json.side_effect = ValueError("Invalid JSON")
+        with mock.patch.dict(
+            "anitya.lib.backends.github.config",
+            {"GITHUB_ACCESS_TOKEN": "dummy-token"},
+        ), mock.patch(
+            "anitya.lib.backends.github.http_session.post",
+            return_value=mock_resp,
+        ):
+            with self.assertRaises(AnityaPluginException):
+                backend.GithubBackend._retrieve_versions("owner", "test", project)
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(GithubBackendtests)
