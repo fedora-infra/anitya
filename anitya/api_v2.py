@@ -827,6 +827,10 @@ class VersionsResource(MethodView):
                 elif len(query_result) == 1:
                     project = query_result[0]
 
+        if project and project.archived:
+            response = jsonify("Project is archived"), 404
+            return response
+
         # If we still don't have project create temporary one
         if not project:
             # Check if we have all the required parameters
@@ -858,22 +862,28 @@ class VersionsResource(MethodView):
             if not dry_run:
                 dry_run = True
 
-            project = utilities.create_project(
-                db.session,
-                user_id=flask_login.current_user.email,
-                name=name,
-                homepage=homepage,
-                backend=backend,
-                version_url=version_url,
-                version_pattern=args.get("version_pattern"),
-                version_scheme=args.get("version_scheme"),
-                version_prefix=args.get("version_prefix"),
-                pre_release_filter=args.get("pre_release_filter"),
-                version_filter=args.get("version_filter"),
-                regex=args.get("regex"),
-                insecure=args.get("insecure"),
-                dry_run=dry_run,
-            )
+            try:
+                project = utilities.create_project(
+                    db.session,
+                    user_id=flask_login.current_user.email,
+                    name=name,
+                    homepage=homepage,
+                    backend=backend,
+                    version_url=version_url,
+                    version_pattern=args.get("version_pattern"),
+                    version_scheme=args.get("version_scheme"),
+                    version_prefix=args.get("version_prefix"),
+                    pre_release_filter=args.get("pre_release_filter"),
+                    version_filter=args.get("version_filter"),
+                    regex=args.get("regex"),
+                    insecure=args.get("insecure"),
+                    releases_only=args.get("releases_only"),
+                    dry_run=dry_run,
+                )
+            except ProjectExists as e:
+                response = jsonify(e.to_dict())
+                response.status_code = 409
+                return response
         # If the project was retrieved, update it with provided arguments
         else:
             # If argument is missing, use the actual one

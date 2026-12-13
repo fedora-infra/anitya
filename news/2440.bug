@@ -1,0 +1,1 @@
+Return HTTP 404 for archived projects, forward ``releases_only`` for temporary projects, and return HTTP 409 on ``ProjectExists`` in ``POST /api/v2/versions/``.
