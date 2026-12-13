@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` when ``GithubBackend._retrieve_versions`` receives invalid JSON.

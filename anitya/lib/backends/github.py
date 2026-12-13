@@ -111,7 +111,12 @@ class GithubBackend(BaseBackend):
                     resp.headers["X-RateLimit-Reset"]
                 )
                 raise RateLimitException(reset_time.isoformat())
-            json = resp.json()
+            try:
+                json = resp.json()
+            except ValueError as err:
+                raise AnityaPluginException(
+                    f"{project.name}: Could not parse JSON response from {API_URL}"
+                ) from err
         elif resp.status_code == 403:
             _log.info("Github API ratelimit reached.")
             reset_time = arrow.Arrow.utcfromtimestamp(resp.headers["X-RateLimit-Reset"])
