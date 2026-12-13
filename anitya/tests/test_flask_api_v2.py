@@ -2176,3 +2176,71 @@ class VersionsResourcePostTests(DatabaseTestCase):
             "fedora-infra/fedocal",
             data["requested_project"]["version_url"],
         )
+
+    def test_archived_project_id_returns_404(self):
+        """Assert checking an archived project by id returns 404."""
+        project = models.Project(
+            name="archivedpkg",
+            homepage="https://example.com/archivedpkg",
+            backend="custom",
+            archived=True,
+        )
+        self.session.add(project)
+        self.session.commit()
+
+        output = self.app.post(
+            "/api/v2/versions/", headers=self.auth, data={"id": project.id}
+        )
+
+        self.assertEqual(output.status_code, 404)
+        self.assertEqual("Project is archived", _read_json(output))
+
+    @mock.patch("anitya.lib.utilities.check_project_release")
+    def test_no_project_passes_releases_only(self, mock_check):
+        """Assert releases_only is forwarded when creating a temporary project."""
+        mock_check.return_value = ["1.0.0"]
+        request_data = {
+            "backend": "GitHub",
+            "homepage": "https://github.com/fedora-infra/anitya",
+            "name": "anitya",
+            "releases_only": "true",
+            "dry_run": "true",
+        }
+
+        output = self.app.post(
+            "/api/v2/versions/", headers=self.auth, data=request_data
+        )
+
+        self.assertEqual(output.status_code, 200)
+        checked_project = mock_check.call_args[0][0]
+        self.assertTrue(checked_project.releases_only)
+
+    def test_no_project_duplicate_backend_target_returns_409(self):
+        """Assert creating a temp project matching an existing backend target returns 409."""
+        project = models.Project(
+            name="fedocal",
+            homepage="https://example.com/fedocal",
+            backend="GitHub",
+            version_url="fedora-infra/fedocal",
+        )
+        self.session.add(project)
+        self.session.commit()
+
+        request_data = {
+            "backend": "GitHub",
+            "homepage": "https://example.com/other",
+            "name": "fedora-calendar",
+            "version_url": "fedora-infra/fedocal",
+            "dry_run": "true",
+        }
+
+        output = self.app.post(
+            "/api/v2/versions/", headers=self.auth, data=request_data
+        )
+
+        self.assertEqual(output.status_code, 409)
+        data = _read_json(output)
+        self.assertIn("requested_project", data)
+        self.assertEqual(
+            "fedora-infra/fedocal", data["requested_project"]["version_url"]
+        )
