@@ -145,6 +145,32 @@ class CreateProjectTests(DatabaseTestCase):
                 user_id="user@example.com",
             )
 
+    def test_create_project_github_monorepo_different_prefix_allowed(self):
+        """Allow projects that monitor different tag prefixes in one repository."""
+        with fml_testing.mock_sends(
+            anitya_schema.ProjectCreated, anitya_schema.ProjectCreated
+        ):
+            utilities.create_project(
+                self.session,
+                name="ghostty",
+                homepage="https://github.com/ghostty-org/ghostty",
+                backend="GitHub",
+                version_url="ghostty-org/ghostty",
+                version_prefix="ghostty-",
+                user_id="user@example.com",
+            )
+            project = utilities.create_project(
+                self.session,
+                name="libghostty-vt",
+                homepage="https://github.com/ghostty-org/ghostty",
+                backend="GitHub",
+                version_url="ghostty-org/ghostty",
+                version_prefix="libghostty-vt-",
+                user_id="user@example.com",
+            )
+
+        self.assertEqual(project.name, "libghostty-vt")
+
     def test_create_project_duplicate_gitlab_subgroup(self):
         """Assert duplicate GitLab repository with subgroup is rejected."""
         with fml_testing.mock_sends(anitya_schema.ProjectCreated):
