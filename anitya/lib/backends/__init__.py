@@ -539,7 +539,32 @@ class BaseBackend(object):
         for cand in candidates:
             cand_repo_id = cls._extract_repo_identifier(cand, multi_host=multi_host)
             if cand_repo_id and cand_repo_id.lower() == repo_id.lower():
-                return cand
+                candidate_settings = (
+                    project.version_prefix,
+                    project.regex,
+                    project.version_filter,
+                    project.pre_release_filter,
+                    project.releases_only,
+                    project.version_pattern,
+                )
+                candidate_settings = tuple(
+                    value.strip() if isinstance(value, str) else value
+                    for value in candidate_settings
+                )
+                existing_settings = (
+                    cand.version_prefix,
+                    cand.regex,
+                    cand.version_filter,
+                    cand.pre_release_filter,
+                    cand.releases_only,
+                    cand.version_pattern,
+                )
+                existing_settings = tuple(
+                    value.strip() if isinstance(value, str) else value
+                    for value in existing_settings
+                )
+                if candidate_settings == existing_settings:
+                    return cand
         return None
 
 
