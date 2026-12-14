@@ -14,7 +14,7 @@ import anitya
 import anitya.forms
 from anitya.db import db, models
 from anitya.lib import utilities
-from anitya.ui import login_required, ui_blueprint
+from anitya.ui import login_required, parse_page, ui_blueprint
 
 _log = logging.getLogger(__name__)
 
@@ -380,12 +380,7 @@ def browse_flags():
     flags_for_user = flask.request.args.get("user", None)
     refresh = flask.request.args.get("refresh", False)
     limit = flask.request.args.get("limit", 50)
-    page = flask.request.args.get("page", 1)
-
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
+    page = parse_page(flask.request.args.get("page", 1))
 
     try:
         limit = int(limit)
@@ -498,12 +493,7 @@ def browse_users():
     admin = flask.request.args.get("admin", None)
     active = flask.request.args.get("active", None)
     limit = flask.request.args.get("limit", 50)
-    page = flask.request.args.get("page", 1)
-
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
+    page = parse_page(flask.request.args.get("page", 1))
 
     if admin:
         if admin.upper() == "TRUE":

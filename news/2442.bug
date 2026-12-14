@@ -1,0 +1,1 @@
+Clamp non-positive ``page`` values to ``1`` in ``_paginate_query``, UI, and admin views, and guard ``project_name`` against ``IndexError`` when ``page > 1``.
