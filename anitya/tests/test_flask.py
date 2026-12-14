@@ -1277,6 +1277,23 @@ class FlaskTest(DatabaseTestCase):
         self.assertEqual(output.status_code, 200)
         self.assertEqual(output.data.count(b'<a href="/project/'), 2)
 
+    def test_projects_search_by_name_page_out_of_range(self):
+        """Assert `/project/<name>?page=2` with 1 match does not raise IndexError."""
+        create_project(self.session)
+
+        output = self.app.get("/project/geany/?page=2")
+        self.assertEqual(output.status_code, 200)
+
+    def test_projects_non_positive_page(self):
+        """Assert `/projects/?page=0` and `/projects/?page=-1` clamp to page 1."""
+        create_project(self.session)
+
+        for bad_page in ("0", "-1"):
+            output = self.app.get(f"/projects/?page={bad_page}")
+            self.assertEqual(output.status_code, 200)
+            self.assertNotIn(b"?page=-", output.data)
+            self.assertNotIn(b"?page=0", output.data)
+
     def test_projects_updated(self):
         """
         Assert that `anitya.ui.project_updated` renders

@@ -56,13 +56,16 @@ def escape_like(value: str) -> str:
 
 def _paginate_query(query, page):
     """Paginate a given query to returned the specified page (if any)."""
-    if page:
+    if page is not None:
         try:
             page = int(page)
-        except ValueError:
+        except (ValueError, TypeError):
             page = None
+        else:
+            if page < 1:
+                page = 1
 
-    if page:
+    if page is not None:
         limit = DEFAULT_PAGE_LIMIT
         offset = (page - 1) * limit
         query = query.offset(offset).limit(limit)

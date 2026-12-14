@@ -60,6 +60,14 @@ def _project_form(
     return form, backend_plugins
 
 
+def parse_page(raw_page: Any, default: int = 1) -> int:
+    """Parse a 1-based page number from query parameters, clamping values below 1."""
+    try:
+        return max(int(raw_page), 1)
+    except (ValueError, TypeError):
+        return default
+
+
 def _render_page_or_fragment(
     page_template: str, fragment_template: str, /, **context: Any
 ) -> flask.Response:
@@ -224,17 +232,12 @@ def project(project_id):
 @ui_blueprint.route("/project/<project_name>/")
 def project_name(project_name):
     """Project name"""
-    page = flask.request.args.get("page", 1)
-
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
+    page = parse_page(flask.request.args.get("page", 1))
 
     projects = models.Project.search(db.session, pattern=project_name, page=page)
     projects_count = models.Project.search(db.session, pattern=project_name, count=True)
 
-    if projects_count == 1:
+    if projects_count == 1 and projects:
         return project(projects[0].id)
 
     total_page = int(ceil(projects_count / float(50)))
@@ -254,12 +257,8 @@ def project_name(project_name):
 @ui_blueprint.route("/projects/")
 def projects():
     """Projects"""
-    page = flask.request.args.get("page", 1)
+    page = parse_page(flask.request.args.get("page", 1))
     sort = flask.request.args.get("sort", None)
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
 
     projects = models.Project.all(db.session, page=page, sort=sort)
     projects_count = models.Project.all(db.session, count=True)
@@ -282,14 +281,9 @@ def projects():
 @ui_blueprint.route("/projects/updates/<status>")
 def projects_updated(status="updated"):
     """Projects updated"""
-    page = flask.request.args.get("page", 1)
+    page = parse_page(flask.request.args.get("page", 1))
     name = flask.request.args.get("name", None)
     log = flask.request.args.get("log", None)
-
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
 
     statuses = ["updated", "failed", "never_updated", "archived"]
 
@@ -332,14 +326,7 @@ def projects_updated(status="updated"):
 def browse_logs():
     """Browse logs"""
     refresh = flask.request.args.get("refresh", False)
-    page = flask.request.args.get("page", 1)
-
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
-
-    page = max(page, 1)
+    page = parse_page(flask.request.args.get("page", 1))
     per_page = 25
 
     page_dict = paginate(
@@ -368,12 +355,7 @@ def browse_logs():
 @ui_blueprint.route("/distros/")
 def distros():
     """distros"""
-    page = flask.request.args.get("page", 1)
-
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
+    page = parse_page(flask.request.args.get("page", 1))
 
     distros = models.Distro.all(db.session, page=page)
     distros_count = models.Distro.all(db.session, count=True)
@@ -394,12 +376,7 @@ def distros():
 @ui_blueprint.route("/distro/<distroname>/")
 def distro(distroname):
     """distro"""
-    page = flask.request.args.get("page", 1)
-
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
+    page = parse_page(flask.request.args.get("page", 1))
 
     projects = models.Project.by_distro(db.session, distro=distroname, page=page)
     projects_count = models.Project.by_distro(db.session, distro=distroname, count=True)
@@ -456,14 +433,9 @@ def add_distro():
 def projects_search(pattern=None):
     """Search projects"""
     pattern = flask.request.args.get("pattern", pattern) or "*"
-    page = flask.request.args.get("page", 1)
+    page = parse_page(flask.request.args.get("page", 1))
     sort = flask.request.args.get("sort", "name_asc")
     exact = flask.request.args.get("exact", 0)
-
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
 
     if str(exact).lower() not in ["1", "true"]:
         search_pattern = get_extended_pattern(pattern)
@@ -525,12 +497,8 @@ def projects_search(pattern=None):
 def distro_projects_search(distroname, pattern=None):
     """Search distro projects"""
     pattern = flask.request.args.get("pattern", pattern) or "*"
-    page = flask.request.args.get("page", 1)
+    page = parse_page(flask.request.args.get("page", 1))
     exact = flask.request.args.get("exact", 0)
-    try:
-        page = int(page)
-    except ValueError:
-        page = 1
 
     if str(exact).lower() not in ["1", "true"]:
         search_pattern = get_extended_pattern(pattern)

@@ -1006,6 +1006,20 @@ class DistroTestCase(DatabaseTestCase):
         self.assertEqual(len(logs), 1)
         self.assertEqual(logs[0].name, "Fedora")
 
+    def test_paginate_query_non_positive_page(self):
+        """Assert non-positive page numbers clamp to page 1 in `_paginate_query`."""
+        self.session.add_all([models.Distro(name=f"Distro-{i}") for i in range(55)])
+        self.session.commit()
+
+        for bad_page in (0, "0", -1, "-2"):
+            results = models.Distro.all(self.session, page=bad_page)
+            self.assertEqual(len(results), models.DEFAULT_PAGE_LIMIT)
+
+            query = models._paginate_query(
+                self.session.query(models.Distro), page=bad_page
+            )
+            self.assertEqual(query._offset_clause.value, 0)
+
 
 class ProjectVersion(DatabaseTestCase):
     """Tests for ProjectVersion model."""
