@@ -173,11 +173,11 @@ class Version(object):
                     target_idx = 1
 
                 try:
-                    rguess = packaging.version.Version(self.version).release
+                    rguess = packaging.version.Version(self.parse()).release
                     if 0 <= target_idx < len(rguess):
                         if rguess[target_idx] % 2 == 1:
                             return True
-                except packaging.version.InvalidVersion:
+                except (packaging.version.InvalidVersion, InvalidVersion):
                     continue
             elif pre_release_filter in self.version:
                 return True

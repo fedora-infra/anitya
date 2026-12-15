@@ -164,6 +164,23 @@ class VersionTests(unittest.TestCase):
         version = base.Version(version="v1.3.0", pre_release_filter="alpha;!odds")
         self.assertTrue(version.prerelease())
 
+    def test_prerelease_odds_with_prefix(self):
+        """Assert odds-check strips project version prefix via parse()."""
+        odd_version = base.Version(
+            version="release-1.3.0", prefix="release-", pre_release_filter="!odds"
+        )
+        even_version = base.Version(
+            version="release-1.2.0", prefix="release-", pre_release_filter="!odds"
+        )
+        self.assertTrue(odd_version.prerelease())
+        self.assertFalse(even_version.prerelease())
+
+    def test_prerelease_odds_invalid_parse(self):
+        """Assert prerelease ignores InvalidVersion raised by parse()."""
+        version = base.Version(version="release-1.3.0", pre_release_filter="!odds")
+        version.parse = mock.Mock(side_effect=exceptions.InvalidVersion("bad"))
+        self.assertFalse(version.prerelease())
+
     def test_prerelease_misc_invalid_filter(self):
         """Assert prerelease ignores empty filter segments."""
         version = base.Version(version="1.0.0", pre_release_filter=";")
