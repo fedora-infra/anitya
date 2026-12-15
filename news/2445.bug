@@ -1,0 +1,1 @@
+Use ``self.parse()`` in ``Version.prerelease()`` when evaluating ``!odds`` filters so project ``version_prefix`` values are stripped before parsing.
