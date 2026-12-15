@@ -24,6 +24,7 @@ anitya tests for the custom backend.
 """
 
 import unittest
+from unittest import mock
 
 import anitya.lib.backends.sourceforge as backend
 from anitya.db import models
@@ -192,6 +193,26 @@ class SourceforgeBackendtests(DatabaseTestCase):
         self.assertRaises(
             AnityaPluginException, backend.SourceforgeBackend.get_versions, project
         )
+
+    def test_get_versions_treats_project_name_literally(self):
+        """Assert regex metacharacters in project names are treated literally."""
+        project = models.Project(
+            name="foo.bar",
+            homepage="https://sourceforge.net/projects/foo.bar/",
+            version_url="foo.bar",
+            backend=BACKEND,
+        )
+        self.session.add(project)
+        self.session.commit()
+
+        response = mock.Mock(status_code=200)
+        response.text = "fooXbar-1.0.tar.gz foo.bar-2.0.tar.gz"
+        with mock.patch(
+            "anitya.lib.backends.BaseBackend.call_url", return_value=response
+        ):
+            versions = backend.SourceforgeBackend.get_versions(project)
+
+        self.assertEqual(versions, ["2.0"])
 
     def test_get_version_url_full_url(self):
         """Assert that correct url is returned when version_url is a full URL."""
