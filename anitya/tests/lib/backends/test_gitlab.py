@@ -187,6 +187,30 @@ class GitlabBackendtests(DatabaseTestCase):
         pid = 1
         project = models.Project.get(self.session, pid)
         exp = [
+            "pcl-0.0.24",
+            "pcl-0.0.25",
+            "0.1",
+            "0.1.1",
+            "0.1.2",
+            "0.1.3",
+            "0.1.4",
+            "0.2.0",
+            "0.3.0",
+            "0.4",
+            "0.4.1",
+            "0.4.2",
+            "0.4.3",
+            "0.4.4",
+            "0.4.5",
+            "0.4.5.1",
+            "0.5.0",
+            "0.5.1",
+            "0.5.2",
+            "0.5.3",
+            "0.5.4",
+            "0.5.5",
+            "0.5.6",
+            "0.6.0",
             "0.6.1",
             "0.6.1.1",
             "0.6.2",
@@ -261,6 +285,50 @@ class GitlabBackendtests(DatabaseTestCase):
 
             m_call.assert_called_with(exp_url, last_change=None)
             self.assertEqual(versions, [])
+
+    def test_get_versions_follows_pagination(self):
+        """Assert that tags from every GitLab API page are returned."""
+        project = models.Project.get(self.session, 1)
+        url = (
+            "https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/"
+            "repository/tags"
+        )
+        first_page = mock.Mock(status_code=200)
+        first_page.headers = {"X-Next-Page": "2"}
+        first_page.json.return_value = [{"name": f"0.8.{patch}"} for patch in range(20)]
+        second_page = mock.Mock(status_code=200)
+        second_page.headers = {"X-Next-Page": ""}
+        second_page.json.return_value = [{"name": "0.9.0"}]
+
+        with mock.patch(
+            "anitya.lib.backends.BaseBackend.call_url",
+            side_effect=[first_page, second_page],
+        ) as m_call:
+            versions = backend.GitlabBackend.get_versions(project)
+
+        self.assertEqual(len(versions), 21)
+        self.assertIn("0.9.0", versions)
+        self.assertEqual(
+            [call.args[0] for call in m_call.call_args_list],
+            [url, f"{url}?page=2"],
+        )
+
+    def test_get_versions_pagination_error(self):
+        """Assert that an error fetching a later page is reported."""
+        project = models.Project.get(self.session, 1)
+        first_page = mock.Mock(status_code=200)
+        first_page.headers = {"X-Next-Page": "2"}
+        first_page.json.return_value = [{"name": "0.1.0"}]
+        second_page = mock.Mock(status_code=500, reason="Internal Server Error")
+
+        with mock.patch(
+            "anitya.lib.backends.BaseBackend.call_url",
+            side_effect=[first_page, second_page],
+        ):
+            with self.assertRaisesRegex(
+                AnityaPluginException, "Server responded with status"
+            ):
+                backend.GitlabBackend.get_versions(project)
 
     def test_is_url_valid(self):
         """Test the is_url_valid function of the GitLab backend."""
