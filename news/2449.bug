@@ -1,0 +1,2 @@
+The SourceForge backend now treats project names literally in its release-name
+regular expression, avoiding false matches for names containing regex characters.

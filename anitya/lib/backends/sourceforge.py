@@ -8,6 +8,7 @@ Authors:
 
 """
 
+import re
 from urllib.parse import urlparse
 
 from anitya.lib.backends import REGEX, BaseBackend, get_versions_by_regex
@@ -101,7 +102,7 @@ class SourceforgeBackend(BaseBackend):
 
         """
         url = cls.get_version_url(project)
-        regex = REGEX % {"name": project.name.replace("+", r"\+")}
+        regex = REGEX % {"name": re.escape(project.name)}
 
         return get_versions_by_regex(url, regex, project)
 
