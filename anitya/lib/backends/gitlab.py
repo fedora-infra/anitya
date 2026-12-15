@@ -141,7 +141,18 @@ class GitlabBackend(BaseBackend):
         resp = cls.call_url(url, last_change=last_change)
 
         if resp.status_code == 200:
-            json = resp.json()
+            tags = []
+            while True:
+                tags.extend(tag["name"] for tag in resp.json())
+                next_page = resp.headers.get("X-Next-Page")
+                if not next_page:
+                    break
+                resp = cls.call_url(f"{url}?page={next_page}", last_change=last_change)
+                if resp.status_code != 200:
+                    raise AnityaPluginException(
+                        f"{project.name}: Server responded with status "
+                        f'"{resp.status_code}": "{resp.reason}"'
+                    )
         else:
             # Not modified
             if resp.status_code == 304:
@@ -151,11 +162,7 @@ class GitlabBackend(BaseBackend):
                 f'"{resp.status_code}": "{resp.reason}"'
             )
 
-        _log.debug("Received %s tags for %s", len(json), project.name)
-
-        tags = []
-        for tag in json:
-            tags.append(tag["name"])
+        _log.debug("Received %s tags for %s", len(tags), project.name)
 
         if len(tags) == 0:
             raise AnityaPluginException(f"{project.name}: No upstream version found.")

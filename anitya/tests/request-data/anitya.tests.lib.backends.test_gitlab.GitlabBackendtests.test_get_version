@@ -2,16 +2,22 @@ interactions:
 - request:
     body: null
     headers:
-      Accept: ['*/*']
-      Accept-Encoding: ['gzip, deflate']
-      Connection: [keep-alive]
-      From: [admin@fedoraproject.org]
-      User-Agent: [Anitya 0.12.1 at release-monitoring.org]
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      From:
+      - admin@fedoraproject.org
+      User-Agent:
+      - Anitya 0.12.1 at release-monitoring.org
     method: GET
     uri: https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/repository/tags
   response:
-    body: {string: !!python/unicode '[{"name":"0.8.8","message":"GNOME Video Arcade
-        0.8.8\n-----BEGIN PGP SIGNATURE-----\n\niQIzBAABCAAdFiEErDEg6UgxL8MvuQzRYS6HsnWBOlkFAln3t9sACgkQYS6HsnWB\nOlktrxAAmFLyineyHHNzYx+f1g6flMcpxqxsZ3RM4n0D/qGc24+GLriNTtyowKnj\nLHwIJjmFknjbVCjgK3Ym/sVf0isEKeRmOE0bC6pRx9/z1FzXtKnZD/w797NEmliK\n8ydz4trI7NpuVvnTu9bFlBc/xDJE1UOU3p2Z48skla+BMWHTFCwwuSc6+pNhbPLO\nAMPEiECOX4Ecw6fMtM/bYV7rSH5fuFGbU6RaZMHp9tWFwdgBKy4vm0Tibl/QH6GG\nxSBGiqhKYVKqM1ZdZ24lO8eDYAbSx9UZbH7dibQ9aBe9w3fCGMAXRnGkU51kZjq5\nhEDrVou0sCx5tcJOYH8OeIfLF9orxgxhlujnXKPm0J2ePVIC0/cJHpAD/0CarGD8\nqmcyZw2ys45z6N07gCDlz0Mby7Z4I0XZ7JKk8j9PzNp+cu/uvEhTaWVeNLaWMPIA\n90nQRWfQiqX3TzBIVv26zEOo2hCw2xuzVVSGkiIshAwf5oAbJ8Pw9kSik/vl5XfD\nqX3hOC3OZYOw/nZc2efGzg3v65CNPj8aJL8Q2NGjKoW8nEPbqxV121ItkHpf4P+o\na/2qWrGqToZ2T0ujP0NhU6Zuh8FR8XOCYZYwBN6JfOxXpKGhfVzXlK6CnLKR65gs\n8/BCr1isPGqTgi+vjG1HARNoq0SGmYKnLhEuOrfzUA8cL6shIf8=\n=SvGY\n-----END
+    body:
+      string: '[{"name":"0.8.8","message":"GNOME Video Arcade 0.8.8\n-----BEGIN PGP
+        SIGNATURE-----\n\niQIzBAABCAAdFiEErDEg6UgxL8MvuQzRYS6HsnWBOlkFAln3t9sACgkQYS6HsnWB\nOlktrxAAmFLyineyHHNzYx+f1g6flMcpxqxsZ3RM4n0D/qGc24+GLriNTtyowKnj\nLHwIJjmFknjbVCjgK3Ym/sVf0isEKeRmOE0bC6pRx9/z1FzXtKnZD/w797NEmliK\n8ydz4trI7NpuVvnTu9bFlBc/xDJE1UOU3p2Z48skla+BMWHTFCwwuSc6+pNhbPLO\nAMPEiECOX4Ecw6fMtM/bYV7rSH5fuFGbU6RaZMHp9tWFwdgBKy4vm0Tibl/QH6GG\nxSBGiqhKYVKqM1ZdZ24lO8eDYAbSx9UZbH7dibQ9aBe9w3fCGMAXRnGkU51kZjq5\nhEDrVou0sCx5tcJOYH8OeIfLF9orxgxhlujnXKPm0J2ePVIC0/cJHpAD/0CarGD8\nqmcyZw2ys45z6N07gCDlz0Mby7Z4I0XZ7JKk8j9PzNp+cu/uvEhTaWVeNLaWMPIA\n90nQRWfQiqX3TzBIVv26zEOo2hCw2xuzVVSGkiIshAwf5oAbJ8Pw9kSik/vl5XfD\nqX3hOC3OZYOw/nZc2efGzg3v65CNPj8aJL8Q2NGjKoW8nEPbqxV121ItkHpf4P+o\na/2qWrGqToZ2T0ujP0NhU6Zuh8FR8XOCYZYwBN6JfOxXpKGhfVzXlK6CnLKR65gs\n8/BCr1isPGqTgi+vjG1HARNoq0SGmYKnLhEuOrfzUA8cL6shIf8=\n=SvGY\n-----END
         PGP SIGNATURE-----","target":"e8205537ba3f09bbc829d2df1042b6d872fdb45a","commit":{"id":"438e659ce98c5b05d87aae1a3f5d52a95958c473","short_id":"438e659c","title":"Update
         NEWS and README for 0.8.8 release.","created_at":"2017-10-30T23:37:33.000Z","parent_ids":["724b24cc5979fced420bcde676c93fe9e3afcbbd"],"message":"Update
         NEWS and README for 0.8.8 release.\n","author_name":"Matthew Barnes","author_email":"mbarnes@fedoraproject.org","authored_date":"2017-10-30T23:37:33.000Z","committer_name":"Matthew
@@ -91,74 +97,124 @@ interactions:
         Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2008-05-25T06:05:34.000Z"},"release":null},{"name":"0.6.1","message":"","target":"4d93dd270e86613d6b22390d31927cd0c4fbdecc","commit":{"id":"4d93dd270e86613d6b22390d31927cd0c4fbdecc","short_id":"4d93dd27","title":"Tag
         version 0.6.1.","created_at":"2008-05-17T19:32:03.000Z","parent_ids":["e008445ccb9319ae2139b12091ce2cde8e388229"],"message":"Tag
         version 0.6.1.\n\n","author_name":"Matthew Barnes","author_email":"mbarnes@redhat.com","authored_date":"2008-05-17T19:32:03.000Z","committer_name":"Matthew
-        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2008-05-17T19:32:03.000Z"},"release":null}]'}
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2008-05-17T19:32:03.000Z"},"release":null}]'
     headers:
-      cache-control: ['max-age=0, private, must-revalidate']
-      connection: [close]
-      content-length: ['15397']
-      content-type: [application/json]
-      date: ['Wed, 22 Aug 2018 15:36:08 GMT']
-      etag: [W/"581c52c49923baa23572741fb3bee301"]
-      link: ['<https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/repository/tags?id=GNOME%2Fgnome-video-arcade&order_by=updated&page=2&per_page=20&sort=desc>;
-          rel="next", <https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/repository/tags?id=GNOME%2Fgnome-video-arcade&order_by=updated&page=1&per_page=20&sort=desc>;
-          rel="first", <https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/repository/tags?id=GNOME%2Fgnome-video-arcade&order_by=updated&page=3&per_page=20&sort=desc>;
-          rel="last"']
-      server: [Apache/2.4.6 (Red Hat Enterprise Linux)]
-      strict-transport-security: [max-age=15768000;includeSubdomains]
-      vary: [Origin]
-      x-content-type-options: [nosniff]
-      x-frame-options: [SAMEORIGIN]
-      x-next-page: ['2']
-      x-page: ['1']
-      x-per-page: ['20']
-      x-prev-page: ['']
-      x-request-id: [5408e1d4-2409-454b-b56f-d2936d67afe0]
-      x-runtime: ['0.153366']
-      x-total: ['44']
-      x-total-pages: ['3']
-    status: {code: 200, message: OK}
+      cache-control:
+      - max-age=0, private, must-revalidate
+      connection:
+      - close
+      content-length:
+      - '15397'
+      content-type:
+      - application/json
+      date:
+      - Wed, 22 Aug 2018 15:36:08 GMT
+      etag:
+      - W/"581c52c49923baa23572741fb3bee301"
+      link:
+      - <https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/repository/tags?id=GNOME%2Fgnome-video-arcade&order_by=updated&page=2&per_page=20&sort=desc>;
+        rel="next", <https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/repository/tags?id=GNOME%2Fgnome-video-arcade&order_by=updated&page=1&per_page=20&sort=desc>;
+        rel="first", <https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/repository/tags?id=GNOME%2Fgnome-video-arcade&order_by=updated&page=3&per_page=20&sort=desc>;
+        rel="last"
+      server:
+      - Apache/2.4.6 (Red Hat Enterprise Linux)
+      strict-transport-security:
+      - max-age=15768000;includeSubdomains
+      vary:
+      - Origin
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-next-page:
+      - '2'
+      x-page:
+      - '1'
+      x-per-page:
+      - '20'
+      x-prev-page:
+      - ''
+      x-request-id:
+      - 5408e1d4-2409-454b-b56f-d2936d67afe0
+      x-runtime:
+      - '0.153366'
+      x-total:
+      - '44'
+      x-total-pages:
+      - '3'
+    status:
+      code: 200
+      message: OK
 - request:
     body: null
     headers:
-      Accept: ['*/*']
-      Accept-Encoding: ['gzip, deflate']
-      Connection: [keep-alive]
-      From: [admin@fedoraproject.org]
-      User-Agent: [Anitya 0.12.1 at release-monitoring.org]
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      From:
+      - admin@fedoraproject.org
+      User-Agent:
+      - Anitya 0.12.1 at release-monitoring.org
     method: GET
     uri: https://gitlab.com/api/v4/projects/foo%2Fbar/repository/tags
   response:
-    body: {string: !!python/unicode '{"message":"404 Project Not Found"}'}
+    body:
+      string: '{"message":"404 Project Not Found"}'
     headers:
-      cache-control: [no-cache]
-      content-length: ['35']
-      content-type: [application/json]
-      date: ['Wed, 22 Aug 2018 15:36:09 GMT']
-      ratelimit-limit: ['600']
-      ratelimit-observed: ['1']
-      ratelimit-remaining: ['599']
-      ratelimit-reset: ['1534952229']
-      ratelimit-resettime: ['Thu, 22 Aug 2018 15:37:09 GMT']
-      server: [nginx]
-      vary: [Origin]
-      x-content-type-options: [nosniff]
-      x-frame-options: [SAMEORIGIN]
-      x-request-id: [9730619f-e898-41d0-9cd8-05ce74634b6b]
-      x-runtime: ['0.016727']
-    status: {code: 404, message: Not Found}
+      cache-control:
+      - no-cache
+      content-length:
+      - '35'
+      content-type:
+      - application/json
+      date:
+      - Wed, 22 Aug 2018 15:36:09 GMT
+      ratelimit-limit:
+      - '600'
+      ratelimit-observed:
+      - '1'
+      ratelimit-remaining:
+      - '599'
+      ratelimit-reset:
+      - '1534952229'
+      ratelimit-resettime:
+      - Thu, 22 Aug 2018 15:37:09 GMT
+      server:
+      - nginx
+      vary:
+      - Origin
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-request-id:
+      - 9730619f-e898-41d0-9cd8-05ce74634b6b
+      x-runtime:
+      - '0.016727'
+    status:
+      code: 404
+      message: Not Found
 - request:
     body: null
     headers:
-      Accept: ['*/*']
-      Accept-Encoding: ['gzip, deflate']
-      Connection: [keep-alive]
-      From: [admin@fedoraproject.org]
-      User-Agent: [Anitya 0.12.1 at release-monitoring.org]
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      From:
+      - admin@fedoraproject.org
+      User-Agent:
+      - Anitya 0.12.1 at release-monitoring.org
     method: GET
     uri: https://gitlab.com/api/v4/projects/xonotic%2Fxonotic/repository/tags
   response:
-    body: {string: !!python/unicode '[{"name":"xonotic-v0.8.2","message":"Xonotic
-        0.8.2 release","target":"ef3adb2b7b693d006003e14f2b96e819b25e9c68","commit":{"id":"b0fef534526f470a1b3fc97f61206d454889656c","short_id":"b0fef534","title":"Add
+    body:
+      string: '[{"name":"xonotic-v0.8.2","message":"Xonotic 0.8.2 release","target":"ef3adb2b7b693d006003e14f2b96e819b25e9c68","commit":{"id":"b0fef534526f470a1b3fc97f61206d454889656c","short_id":"b0fef534","title":"Add
         the stupid Transifex cronjob here, for reference.","created_at":"2017-03-30T19:23:09.000Z","parent_ids":["3dec554e621255936f59c206d69082280fe314ae"],"message":"Add
         the stupid Transifex cronjob here, for reference.\n","author_name":"Rudolf
         Polzer","author_email":"divVerent@xonotic.org","authored_date":"2017-03-30T19:23:09.000Z","committer_name":"Rudolf
@@ -193,33 +249,457 @@ interactions:
         PGP SIGNATURE-----","target":"697545f5e79060696f3fc2ce9fc1ba745f59e13e","commit":{"id":"14753a9ef566d30edaa5136ea12d17fba98ef5db","short_id":"14753a9e","title":"instead,
         exclude background_l2 from that hashing stuff","created_at":"2010-12-22T22:34:08.000Z","parent_ids":["fbde4c1592b2f7583f80663c7fbb25db94848c67"],"message":"instead,
         exclude background_l2 from that hashing stuff\n","author_name":"Rudolf Polzer","author_email":"divverent@alientrap.org","authored_date":"2010-12-22T22:34:08.000Z","committer_name":"Rudolf
-        Polzer","committer_email":"divverent@alientrap.org","committed_date":"2010-12-22T22:34:08.000Z"},"release":null}]'}
+        Polzer","committer_email":"divverent@alientrap.org","committed_date":"2010-12-22T22:34:08.000Z"},"release":null}]'
     headers:
-      cache-control: ['max-age=0, private, must-revalidate']
-      content-length: ['7450']
-      content-type: [application/json]
-      date: ['Wed, 22 Aug 2018 15:36:09 GMT']
-      etag: [W/"c35bc5af5464e10985adca1e138cba1c"]
-      link: ['<https://gitlab.com/api/v4/projects/xonotic%2Fxonotic/repository/tags?id=xonotic%2Fxonotic&order_by=updated&page=1&per_page=20&sort=desc>;
-          rel="first", <https://gitlab.com/api/v4/projects/xonotic%2Fxonotic/repository/tags?id=xonotic%2Fxonotic&order_by=updated&page=1&per_page=20&sort=desc>;
-          rel="last"']
-      ratelimit-limit: ['600']
-      ratelimit-observed: ['2']
-      ratelimit-remaining: ['598']
-      ratelimit-reset: ['1534952229']
-      ratelimit-resettime: ['Thu, 22 Aug 2018 15:37:09 GMT']
-      server: [nginx]
-      strict-transport-security: [max-age=31536000]
-      vary: [Origin]
-      x-content-type-options: [nosniff]
-      x-frame-options: [SAMEORIGIN]
-      x-next-page: ['']
-      x-page: ['1']
-      x-per-page: ['20']
-      x-prev-page: ['']
-      x-request-id: [f29fd77b-34ee-4af4-926d-76c4c9c7c57d]
-      x-runtime: ['0.075589']
-      x-total: ['7']
-      x-total-pages: ['1']
-    status: {code: 200, message: OK}
+      cache-control:
+      - max-age=0, private, must-revalidate
+      content-length:
+      - '7450'
+      content-type:
+      - application/json
+      date:
+      - Wed, 22 Aug 2018 15:36:09 GMT
+      etag:
+      - W/"c35bc5af5464e10985adca1e138cba1c"
+      link:
+      - <https://gitlab.com/api/v4/projects/xonotic%2Fxonotic/repository/tags?id=xonotic%2Fxonotic&order_by=updated&page=1&per_page=20&sort=desc>;
+        rel="first", <https://gitlab.com/api/v4/projects/xonotic%2Fxonotic/repository/tags?id=xonotic%2Fxonotic&order_by=updated&page=1&per_page=20&sort=desc>;
+        rel="last"
+      ratelimit-limit:
+      - '600'
+      ratelimit-observed:
+      - '2'
+      ratelimit-remaining:
+      - '598'
+      ratelimit-reset:
+      - '1534952229'
+      ratelimit-resettime:
+      - Thu, 22 Aug 2018 15:37:09 GMT
+      server:
+      - nginx
+      strict-transport-security:
+      - max-age=31536000
+      vary:
+      - Origin
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-next-page:
+      - ''
+      x-page:
+      - '1'
+      x-per-page:
+      - '20'
+      x-prev-page:
+      - ''
+      x-request-id:
+      - f29fd77b-34ee-4af4-926d-76c4c9c7c57d
+      x-runtime:
+      - '0.075589'
+      x-total:
+      - '7'
+      x-total-pages:
+      - '1'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      From:
+      - admin@fedoraproject.org
+      If-modified-since:
+      - Thu, 01 Jan 1970 00:00:00 GMT
+      User-Agent:
+      - Anitya 2.4.0 at release-monitoring.org
+    method: GET
+    uri: https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/repository/tags?page=2
+  response:
+    body:
+      string: This resource has been moved permanently to https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?page=2
+    headers:
+      Accept-Ranges:
+      - bytes
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '112'
+      Date:
+      - Tue, 15 Dec 2026 05:51:58 GMT
+      Strict-Transport-Security:
+      - max-age=31557600
+      Vary:
+      - Origin
+      Via:
+      - 1.1 varnish
+      X-Cache:
+      - MISS
+      X-Cache-Hits:
+      - '0'
+      X-Served-By:
+      - cache-bom-vanm7210031-BOM
+      X-Timer:
+      - S1797313918.973128,VS0,VE819
+      cache-control:
+      - no-cache
+      content-type:
+      - text/plain; charset=utf-8
+      location:
+      - https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?page=2
+      nel:
+      - '{"max_age": 0}'
+      ratelimit-limit:
+      - '14'
+      ratelimit-name:
+      - throttle_unauthenticated_api
+      ratelimit-observed:
+      - '15'
+      ratelimit-remaining:
+      - '785'
+      ratelimit-reset:
+      - '1797314400'
+      server:
+      - openresty
+      x-gitlab-meta:
+      - '{"correlation_id":"01M9W43XPQV834E2ETGZSFKG74","version":"1"}'
+      x-request-id:
+      - 01M9W43XPQV834E2ETGZSFKG74
+      x-runtime:
+      - '0.015177'
+    status:
+      code: 301
+      message: Moved Permanently
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      From:
+      - admin@fedoraproject.org
+      If-modified-since:
+      - Thu, 01 Jan 1970 00:00:00 GMT
+      User-Agent:
+      - Anitya 2.4.0 at release-monitoring.org
+    method: GET
+    uri: https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?page=2
+  response:
+    body:
+      string: '[{"name":"0.6.0","message":"","target":"f45990955230ee51df9c65c04226499184c62e80","commit":{"id":"f45990955230ee51df9c65c04226499184c62e80","short_id":"f4599095","created_at":"2008-04-19T21:56:45.000+00:00","parent_ids":["211f34c12cf31bae146397de396f0692b65f1d15"],"title":"Tag
+        version 0.6.0","message":"Tag version 0.6.0\n\n","author_name":"Matthew Barnes","author_email":"mbarnes@redhat.com","authored_date":"2008-04-19T21:56:45.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2008-04-19T21:56:45.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/f45990955230ee51df9c65c04226499184c62e80"},"release":null,"protected":false,"created_at":null},{"name":"0.5.6","message":"","target":"066de12e6434247328d8263bdd211c7de9f8a9ff","commit":{"id":"066de12e6434247328d8263bdd211c7de9f8a9ff","short_id":"066de12e","created_at":"2008-03-01T23:55:36.000+00:00","parent_ids":["2eb3e9c6e3d46b01684e3886e8dba7f90d3e1a3d"],"title":"Tag
+        version 0.5.6.","message":"Tag version 0.5.6.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2008-03-01T23:55:36.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2008-03-01T23:55:36.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/066de12e6434247328d8263bdd211c7de9f8a9ff"},"release":null,"protected":false,"created_at":null},{"name":"0.5.5","message":"","target":"a1f690f21aed4dc9711444de3c85afa89d1b50dd","commit":{"id":"a1f690f21aed4dc9711444de3c85afa89d1b50dd","short_id":"a1f690f2","created_at":"2008-01-11T17:45:01.000+00:00","parent_ids":["3d19c72aa2c78ec182a32f71acd158a19c98f924"],"title":"Tag
+        0.5.5 release.","message":"Tag 0.5.5 release.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2008-01-11T17:45:01.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2008-01-11T17:45:01.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/a1f690f21aed4dc9711444de3c85afa89d1b50dd"},"release":null,"protected":false,"created_at":null},{"name":"0.5.4","message":"","target":"3829fc80b53abbe5dc9d25b8bcd8095c6fbc6dd4","commit":{"id":"3829fc80b53abbe5dc9d25b8bcd8095c6fbc6dd4","short_id":"3829fc80","created_at":"2007-12-29T03:07:09.000+00:00","parent_ids":["b643aaa6813bd52b036ff885cf022511fe6d0879"],"title":"Tag
+        release 0.5.4.","message":"Tag release 0.5.4.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-12-29T03:07:09.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-12-29T03:07:09.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/3829fc80b53abbe5dc9d25b8bcd8095c6fbc6dd4"},"release":null,"protected":false,"created_at":null},{"name":"0.5.3","message":"","target":"702070b0a87bc5b4f44b773e9df497bf1b2d6143","commit":{"id":"702070b0a87bc5b4f44b773e9df497bf1b2d6143","short_id":"702070b0","created_at":"2007-12-03T23:32:44.000+00:00","parent_ids":["dc9ef0953c22d8e16ab1ec7550522bdea1b598fd"],"title":"Tag
+        version 0.5.3","message":"Tag version 0.5.3\n\n","author_name":"Matthew Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-12-03T23:32:44.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-12-03T23:32:44.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/702070b0a87bc5b4f44b773e9df497bf1b2d6143"},"release":null,"protected":false,"created_at":null},{"name":"0.5.2","message":"","target":"0493edc8abd4acdbfece3759ff6a05d4e093f2b4","commit":{"id":"0493edc8abd4acdbfece3759ff6a05d4e093f2b4","short_id":"0493edc8","created_at":"2007-11-06T18:33:02.000+00:00","parent_ids":["988ab7026a0c23364ec45c892744206d61d3aeb3"],"title":"Tag
+        version 0.5.2.","message":"Tag version 0.5.2.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-11-06T18:33:02.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-11-06T18:33:02.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/0493edc8abd4acdbfece3759ff6a05d4e093f2b4"},"release":null,"protected":false,"created_at":null},{"name":"0.5.1","message":"","target":"3fc678e3715ffb084ac2e7e9693d8adec2ffc426","commit":{"id":"3fc678e3715ffb084ac2e7e9693d8adec2ffc426","short_id":"3fc678e3","created_at":"2007-10-25T17:31:37.000+00:00","parent_ids":["0acedddf7d8d2af0c3aed31efdf642400b2dfcc2"],"title":"Tag
+        version 0.5.1.","message":"Tag version 0.5.1.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-10-25T17:31:37.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-10-25T17:31:37.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/3fc678e3715ffb084ac2e7e9693d8adec2ffc426"},"release":null,"protected":false,"created_at":null},{"name":"0.5.0","message":"","target":"dae7c5a0cbd7181b766572e6d9b1b78f3fa6d912","commit":{"id":"dae7c5a0cbd7181b766572e6d9b1b78f3fa6d912","short_id":"dae7c5a0","created_at":"2007-10-17T20:48:43.000+00:00","parent_ids":["0acedddf7d8d2af0c3aed31efdf642400b2dfcc2"],"title":"Tag
+        the 0.5.0 release.","message":"Tag the 0.5.0 release.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-10-17T20:48:43.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-10-17T20:48:43.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/dae7c5a0cbd7181b766572e6d9b1b78f3fa6d912"},"release":null,"protected":false,"created_at":null},{"name":"0.1.4","message":"","target":"90e47f7f31d86a0ef589ec7c11ec722c822ded34","commit":{"id":"90e47f7f31d86a0ef589ec7c11ec722c822ded34","short_id":"90e47f7f","created_at":"2007-10-10T13:14:46.000+00:00","parent_ids":["d034ce54427fc97d75bca2ccc3335c6606a3610b"],"title":"Add
+        missing tags for past releases.","message":"Add missing tags for past releases.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-10-10T13:14:46.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-10-10T13:14:46.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/90e47f7f31d86a0ef589ec7c11ec722c822ded34"},"release":null,"protected":false,"created_at":null},{"name":"0.3.0","message":"","target":"9d52932acc6adc1c29a03aa4bdf8d1ae86c897a0","commit":{"id":"9d52932acc6adc1c29a03aa4bdf8d1ae86c897a0","short_id":"9d52932a","created_at":"2007-10-10T13:14:46.000+00:00","parent_ids":["421e4f07d9fa7146425ad27644ad7ae9921b8a0f"],"title":"Add
+        missing tags for past releases.","message":"Add missing tags for past releases.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-10-10T13:14:46.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-10-10T13:14:46.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/9d52932acc6adc1c29a03aa4bdf8d1ae86c897a0"},"release":null,"protected":false,"created_at":null},{"name":"0.4.2","message":"","target":"3495675ef570313d06ef367502cc9e701e8bdf82","commit":{"id":"3495675ef570313d06ef367502cc9e701e8bdf82","short_id":"3495675e","created_at":"2007-10-10T13:14:46.000+00:00","parent_ids":["13c734b1f27fa75a525a249839fb54d39e05680f"],"title":"Add
+        missing tags for past releases.","message":"Add missing tags for past releases.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-10-10T13:14:46.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-10-10T13:14:46.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/3495675ef570313d06ef367502cc9e701e8bdf82"},"release":null,"protected":false,"created_at":null},{"name":"0.4.5","message":"","target":"87c97a8d635314034db53fd65f76d367f0353998","commit":{"id":"87c97a8d635314034db53fd65f76d367f0353998","short_id":"87c97a8d","created_at":"2007-10-10T13:14:46.000+00:00","parent_ids":["08bdcbd949742d6a6aeec2684ccc6923fc908b13"],"title":"Add
+        missing tags for past releases.","message":"Add missing tags for past releases.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-10-10T13:14:46.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-10-10T13:14:46.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/87c97a8d635314034db53fd65f76d367f0353998"},"release":null,"protected":false,"created_at":null},{"name":"0.4.5.1","message":"","target":"ad13c4c0450c5cb800ee274a06bddeac1c414a53","commit":{"id":"ad13c4c0450c5cb800ee274a06bddeac1c414a53","short_id":"ad13c4c0","created_at":"2007-10-10T13:14:46.000+00:00","parent_ids":["88d4f74f752df2b005d9545f6ce7ce9baeb9b9c6"],"title":"Add
+        missing tags for past releases.","message":"Add missing tags for past releases.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-10-10T13:14:46.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-10-10T13:14:46.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/ad13c4c0450c5cb800ee274a06bddeac1c414a53"},"release":null,"protected":false,"created_at":null},{"name":"0.4.4","message":"","target":"f11335611fa79cca27859350cb04861d92194fd8","commit":{"id":"f11335611fa79cca27859350cb04861d92194fd8","short_id":"f1133561","created_at":"2007-09-16T04:19:54.000+00:00","parent_ids":["ade0627f8ecf92b2440125445a61d50f275f0214"],"title":"Tag
+        version 0.4.4","message":"Tag version 0.4.4\n\n","author_name":"Matthew Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-09-16T04:19:54.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-09-16T04:19:54.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/f11335611fa79cca27859350cb04861d92194fd8"},"release":null,"protected":false,"created_at":null},{"name":"0.4.3","message":"","target":"8f627b0bf339b8ceb2bd3fa6b2e0668e2bbf566d","commit":{"id":"8f627b0bf339b8ceb2bd3fa6b2e0668e2bbf566d","short_id":"8f627b0b","created_at":"2007-09-01T16:14:15.000+00:00","parent_ids":["7826b520ea530644360e5fd42dea2d38faaf3274"],"title":"Tag
+        for GNOME Video Arcade 0.4.3","message":"Tag for GNOME Video Arcade 0.4.3\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-09-01T16:14:15.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-09-01T16:14:15.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/8f627b0bf339b8ceb2bd3fa6b2e0668e2bbf566d"},"release":null,"protected":false,"created_at":null},{"name":"0.4.1","message":"","target":"790ac85d6a7fc9dbf5110b856e1b4b4daea99c97","commit":{"id":"790ac85d6a7fc9dbf5110b856e1b4b4daea99c97","short_id":"790ac85d","created_at":"2007-07-24T17:28:32.000+00:00","parent_ids":["551c63f72ab765a7a85fcb8276f93859e4bc6c0c"],"title":"GNOME
+        Video Arcade 0.4.1","message":"GNOME Video Arcade 0.4.1\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-07-24T17:28:32.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-07-24T17:28:32.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/790ac85d6a7fc9dbf5110b856e1b4b4daea99c97"},"release":null,"protected":false,"created_at":null},{"name":"0.4","message":"","target":"8b50efa7eec3d7fd9170b8011264e3278763a9e0","commit":{"id":"8b50efa7eec3d7fd9170b8011264e3278763a9e0","short_id":"8b50efa7","created_at":"2007-07-24T03:57:51.000+00:00","parent_ids":["948c6633aaedd4c8e49ea06537e478d9a7ffe2af"],"title":"-
+        Tag for 0.4 release.","message":"- Tag for 0.4 release.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-07-24T03:57:51.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-07-24T03:57:51.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/8b50efa7eec3d7fd9170b8011264e3278763a9e0"},"release":null,"protected":false,"created_at":null},{"name":"0.2.0","message":"","target":"f8ccaa6a1ea3b281a78c15448f68313d040fb206","commit":{"id":"f8ccaa6a1ea3b281a78c15448f68313d040fb206","short_id":"f8ccaa6a","created_at":"2007-06-22T04:47:54.000+00:00","parent_ids":["a222f70fbfabe9b3e4e5eade9add0552fd939c26"],"title":"No
+        commit message","message":"\n","author_name":"Matthew Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-06-22T04:47:54.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-06-22T04:47:54.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/f8ccaa6a1ea3b281a78c15448f68313d040fb206"},"release":null,"protected":false,"created_at":null},{"name":"0.1.3","message":"","target":"393ecf0a8af6cfefdb2026eb15b28e51fa223690","commit":{"id":"393ecf0a8af6cfefdb2026eb15b28e51fa223690","short_id":"393ecf0a","created_at":"2007-05-26T14:59:03.000+00:00","parent_ids":["54befda9149efc0ea04825c376be9aefbb1f8063"],"title":"-
+        Tag release 0.1.3.","message":"- Tag release 0.1.3.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-05-26T14:59:03.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-05-26T14:59:03.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/393ecf0a8af6cfefdb2026eb15b28e51fa223690"},"release":null,"protected":false,"created_at":null},{"name":"0.1.1","message":"","target":"ca2d9a4805c2b0d038142b6ee7f1a808a6c2d6e8","commit":{"id":"ca2d9a4805c2b0d038142b6ee7f1a808a6c2d6e8","short_id":"ca2d9a48","created_at":"2007-05-24T21:06:10.000+00:00","parent_ids":["7ac0d640eef6f4efffd77b3e66d3e33acd39326c"],"title":"Tag
+        0.1.1 and 0.1.2 releases.","message":"Tag 0.1.1 and 0.1.2 releases.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-05-24T21:06:10.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-05-24T21:06:10.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/ca2d9a4805c2b0d038142b6ee7f1a808a6c2d6e8"},"release":null,"protected":false,"created_at":null}]'
+    headers:
+      Accept-Ranges:
+      - bytes
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '15606'
+      Date:
+      - Tue, 15 Dec 2026 05:52:00 GMT
+      Strict-Transport-Security:
+      - max-age=31557600
+      Vary:
+      - Origin, Accept-Encoding
+      Via:
+      - 1.1 varnish
+      X-Cache:
+      - MISS
+      X-Cache-Hits:
+      - '0'
+      X-Served-By:
+      - cache-bom-vanm7210020-BOM
+      X-Timer:
+      - S1797313919.202616,VS0,VE1439
+      cache-control:
+      - max-age=0, private, must-revalidate
+      content-type:
+      - application/json
+      etag:
+      - W/"26c95c5ed67592063a1ea0f9a43f3edf"
+      link:
+      - <https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?id=1699&order_by=updated&page=1&per_page=20&sort=desc>;
+        rel="prev", <https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?id=1699&order_by=updated&page=3&per_page=20&sort=desc>;
+        rel="next", <https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?id=1699&order_by=updated&page=1&per_page=20&sort=desc>;
+        rel="first", <https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?id=1699&order_by=updated&page=3&per_page=20&sort=desc>;
+        rel="last"
+      nel:
+      - '{"max_age": 0}'
+      ratelimit-limit:
+      - '14'
+      ratelimit-name:
+      - throttle_unauthenticated_api
+      ratelimit-observed:
+      - '16'
+      ratelimit-remaining:
+      - '784'
+      ratelimit-reset:
+      - '1797314400'
+      server:
+      - openresty
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-gitlab-meta:
+      - '{"correlation_id":"01M9W43ZG672E857RH3ZRNW0SJ","version":"1"}'
+      x-next-page:
+      - '3'
+      x-page:
+      - '2'
+      x-per-page:
+      - '20'
+      x-prev-page:
+      - '1'
+      x-request-id:
+      - 01M9W43ZG672E857RH3ZRNW0SJ
+      x-runtime:
+      - '0.026029'
+      x-total:
+      - '44'
+      x-total-pages:
+      - '3'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      From:
+      - admin@fedoraproject.org
+      If-modified-since:
+      - Thu, 01 Jan 1970 00:00:00 GMT
+      User-Agent:
+      - Anitya 2.4.0 at release-monitoring.org
+    method: GET
+    uri: https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-video-arcade/repository/tags?page=3
+  response:
+    body:
+      string: This resource has been moved permanently to https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?page=3
+    headers:
+      Accept-Ranges:
+      - bytes
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '112'
+      Date:
+      - Tue, 15 Dec 2026 05:52:02 GMT
+      Strict-Transport-Security:
+      - max-age=31557600
+      Vary:
+      - Origin
+      Via:
+      - 1.1 varnish
+      X-Cache:
+      - MISS
+      X-Cache-Hits:
+      - '0'
+      X-Served-By:
+      - cache-bom-vanm7210048-BOM
+      X-Timer:
+      - S1797313921.254764,VS0,VE824
+      cache-control:
+      - no-cache
+      content-type:
+      - text/plain; charset=utf-8
+      location:
+      - https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?page=3
+      nel:
+      - '{"max_age": 0}'
+      ratelimit-limit:
+      - '14'
+      ratelimit-name:
+      - throttle_unauthenticated_api
+      ratelimit-observed:
+      - '17'
+      ratelimit-remaining:
+      - '783'
+      ratelimit-reset:
+      - '1797314400'
+      server:
+      - openresty
+      x-gitlab-meta:
+      - '{"correlation_id":"01M9W440XC1QMVEXAC78HRB17E","version":"1"}'
+      x-request-id:
+      - 01M9W440XC1QMVEXAC78HRB17E
+      x-runtime:
+      - '0.015718'
+    status:
+      code: 301
+      message: Moved Permanently
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      From:
+      - admin@fedoraproject.org
+      If-modified-since:
+      - Thu, 01 Jan 1970 00:00:00 GMT
+      User-Agent:
+      - Anitya 2.4.0 at release-monitoring.org
+    method: GET
+    uri: https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?page=3
+  response:
+    body:
+      string: '[{"name":"0.1.2","message":"","target":"fc7561a0884f6eca2ba2d330d2f228af7c259018","commit":{"id":"fc7561a0884f6eca2ba2d330d2f228af7c259018","short_id":"fc7561a0","created_at":"2007-05-24T21:06:10.000+00:00","parent_ids":["876e06ccf5b6d483322f7819bf6b383031ec6ce7"],"title":"Tag
+        0.1.1 and 0.1.2 releases.","message":"Tag 0.1.1 and 0.1.2 releases.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-05-24T21:06:10.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-05-24T21:06:10.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/fc7561a0884f6eca2ba2d330d2f228af7c259018"},"release":null,"protected":false,"created_at":null},{"name":"0.1","message":"","target":"8fba7f8554d4b3b15413797f62b7b74e6893f98a","commit":{"id":"8fba7f8554d4b3b15413797f62b7b74e6893f98a","short_id":"8fba7f85","created_at":"2007-05-22T02:28:24.000+00:00","parent_ids":["053e87cf85176e7560a414dc219b024672ba97a0"],"title":"-
+        Post-migration clean up.","message":"- Post-migration clean up.\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2007-05-22T02:28:24.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2007-05-22T02:28:24.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/8fba7f8554d4b3b15413797f62b7b74e6893f98a"},"release":null,"protected":false,"created_at":null},{"name":"pcl-0.0.25","message":"","target":"db7219f07937964cc09e598fc07c0d509b80bf69","commit":{"id":"db7219f07937964cc09e598fc07c0d509b80bf69","short_id":"db7219f0","created_at":"2006-06-25T08:34:49.000+00:00","parent_ids":["eecd213a1635997d2c23c1889197a42cc67dfef0"],"title":"pcl-0.0.25","message":"pcl-0.0.25\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2006-06-25T08:34:49.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2006-06-25T08:34:49.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/db7219f07937964cc09e598fc07c0d509b80bf69"},"release":null,"protected":false,"created_at":null},{"name":"pcl-0.0.24","message":"","target":"940754dd13c2cb329ccd2272cb848ad385a68c90","commit":{"id":"940754dd13c2cb329ccd2272cb848ad385a68c90","short_id":"940754dd","created_at":"2006-05-30T18:58:36.000+00:00","parent_ids":["1b897409003d30e616b224cb42750bf93cc75c79"],"title":"pcl-0.0.24
+        (initial revision)","message":"pcl-0.0.24 (initial revision)\n\n","author_name":"Matthew
+        Barnes","author_email":"mbarnes@redhat.com","authored_date":"2006-05-30T18:58:36.000+00:00","committer_name":"Matthew
+        Barnes","committer_email":"mbarnes@redhat.com","committed_date":"2006-05-30T18:58:36.000+00:00","trailers":{},"extended_trailers":{},"web_url":"https://gitlab.gnome.org/Archive/gnome-video-arcade/-/commit/940754dd13c2cb329ccd2272cb848ad385a68c90"},"release":null,"protected":false,"created_at":null}]'
+    headers:
+      Accept-Ranges:
+      - bytes
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '3129'
+      Date:
+      - Tue, 15 Dec 2026 05:52:02 GMT
+      Strict-Transport-Security:
+      - max-age=31557600
+      Vary:
+      - Origin, Accept-Encoding
+      Via:
+      - 1.1 varnish
+      X-Cache:
+      - MISS
+      X-Cache-Hits:
+      - '0'
+      X-Served-By:
+      - cache-bom-vanm7210020-BOM
+      X-Timer:
+      - S1797313922.445949,VS0,VE238
+      cache-control:
+      - max-age=0, private, must-revalidate
+      content-type:
+      - application/json
+      etag:
+      - W/"419b9f46abba1e9b1585238789d45ba3"
+      link:
+      - <https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?id=1699&order_by=updated&page=2&per_page=20&sort=desc>;
+        rel="prev", <https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?id=1699&order_by=updated&page=1&per_page=20&sort=desc>;
+        rel="first", <https://gitlab.gnome.org/api/v4/projects/1699/repository/tags?id=1699&order_by=updated&page=3&per_page=20&sort=desc>;
+        rel="last"
+      nel:
+      - '{"max_age": 0}'
+      ratelimit-limit:
+      - '14'
+      ratelimit-name:
+      - throttle_unauthenticated_api
+      ratelimit-observed:
+      - '18'
+      ratelimit-remaining:
+      - '782'
+      ratelimit-reset:
+      - '1797314400'
+      server:
+      - openresty
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-gitlab-meta:
+      - '{"correlation_id":"01M9W441FS9YJAMGJQ7511KJ3B","version":"1"}'
+      x-next-page:
+      - ''
+      x-page:
+      - '3'
+      x-per-page:
+      - '20'
+      x-prev-page:
+      - '2'
+      x-request-id:
+      - 01M9W441FS9YJAMGJQ7511KJ3B
+      x-runtime:
+      - '0.031700'
+      x-total:
+      - '44'
+      x-total-pages:
+      - '3'
+    status:
+      code: 200
+      message: OK
 version: 1

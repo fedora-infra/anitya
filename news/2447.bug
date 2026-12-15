@@ -1,0 +1,2 @@
+The GitLab backend now follows paginated tag responses, so projects with more than
+20 tags have their full version list available.
