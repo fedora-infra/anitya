@@ -90,6 +90,30 @@ class SourceHutBackendTests(DatabaseTestCase):
             AnityaPluginException, backend.SourceHutBackend.get_version, project
         )
 
+    def test_get_versions_request_exception(self):
+        """Assert RequestException from call_url raises AnityaPluginException."""
+        import requests
+        from unittest.mock import patch
+
+        project = self.projects["valid_with_homepage"]
+        with patch.object(
+            backend.SourceHutBackend,
+            "call_url",
+            side_effect=requests.RequestException("network error"),
+        ):
+            with self.assertRaises(AnityaPluginException):
+                backend.SourceHutBackend.get_versions(project)
+
+    def test_get_versions_invalid_xml(self):
+        """Assert malformed XML response raises AnityaPluginException."""
+        from unittest.mock import Mock, patch
+
+        project = self.projects["valid_with_homepage"]
+        mock_resp = Mock(status_code=200, text="<not-xml")
+        with patch.object(backend.SourceHutBackend, "call_url", return_value=mock_resp):
+            with self.assertRaises(AnityaPluginException):
+                backend.SourceHutBackend.get_versions(project)
+
     def test_get_version_url_project_homepage_only(self):
         """
         Assert that correct url is returned
