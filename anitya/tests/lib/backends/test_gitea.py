@@ -19,6 +19,7 @@ Anitya tests for the Gitea backend.
 """
 
 import unittest
+from unittest import mock
 
 import anitya.lib.backends.gitea as backend
 from anitya.db import models
@@ -389,6 +390,18 @@ class GiteaBackendtests(DatabaseTestCase):
                     "version_scheme": "RPM",
                 }
                 self.assertEqual(output, exp)
+
+    def test_get_versions_invalid_json(self):
+        """Assert invalid JSON responses raise AnityaPluginException."""
+        project = self.projects["valid_with_homepage"]
+        mock_resp = mock.Mock(status_code=200)
+        mock_resp.json.side_effect = ValueError("Invalid JSON")
+        with mock.patch(
+            "anitya.lib.backends.gitea.GiteaBackend.call_url",
+            return_value=mock_resp,
+        ):
+            with self.assertRaises(AnityaPluginException):
+                backend.GiteaBackend.get_versions(project)
 
 
 if __name__ == "__main__":

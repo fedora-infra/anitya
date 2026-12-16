@@ -141,7 +141,12 @@ class GiteaBackend(BaseBackend):
         resp = cls.call_url(url)
 
         if resp.status_code == 200:
-            json = resp.json()
+            try:
+                json = resp.json()
+            except ValueError as err:
+                raise AnityaPluginException(
+                    f"{project.name}: Could not parse JSON response from {url}"
+                ) from err
         else:
             raise AnityaPluginException(
                 f"{project.name}: Server responded with status "
