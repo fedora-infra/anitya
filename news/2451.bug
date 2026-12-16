@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` when ``GiteaBackend.get_versions`` receives invalid JSON.
