@@ -40,7 +40,8 @@ class SourceHutBackend(BaseBackend):
         """Extract owner/repo from a raw repository path or URL."""
         if not raw:
             return ""
-        clean = raw.split("?")[0].split("#")[0].strip("/")
+        clean = raw.strip().split("?")[0].split("#")[0].strip("/")
+        lower_clean = clean.lower()
         for prefix in (
             "https://git.sr.ht/~",
             "http://git.sr.ht/~",
@@ -50,7 +51,7 @@ class SourceHutBackend(BaseBackend):
             "www.git.sr.ht/~",
             "~",
         ):
-            if clean.startswith(prefix):
+            if lower_clean.startswith(prefix):
                 clean = clean[len(prefix) :].strip("/")
                 break
         else:
