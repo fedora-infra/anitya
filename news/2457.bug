@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` on non-200 HTTP responses in ``use_gnome_cache_json``.

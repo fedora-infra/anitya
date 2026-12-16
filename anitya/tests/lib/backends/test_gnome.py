@@ -24,6 +24,7 @@ anitya tests for the GNOME backend.
 """
 
 import unittest
+from unittest import mock
 
 import anitya.lib.backends.gnome as backend
 from anitya.db import models
@@ -759,6 +760,21 @@ class GnomeBackendtests(DatabaseTestCase):
         ]
         for url, exp_partial in partial_cases:
             self.assertEqual(backend.GnomeBackend.parse_url(url), exp_partial)
+
+    def test_use_gnome_cache_json_non_200(self):
+        """Assert non-200 responses in use_gnome_cache_json raise AnityaPluginException."""
+        project = models.Project(
+            name="evolution",
+            homepage="https://download.gnome.org/sources/evolution/",
+            backend=BACKEND,
+        )
+        mock_resp = mock.Mock(status_code=404, reason="Not Found")
+        with mock.patch(
+            "anitya.lib.backends.BaseBackend.call_url",
+            return_value=mock_resp,
+        ):
+            with self.assertRaises(AnityaPluginException):
+                backend.use_gnome_cache_json(project)
 
 
 if __name__ == "__main__":

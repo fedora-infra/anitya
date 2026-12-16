@@ -14,6 +14,7 @@ import re
 from urllib.parse import urlparse
 
 from anitya.lib.backends import BaseBackend, get_versions_by_regex
+from anitya.lib.exceptions import AnityaPluginException
 
 REGEX = 'href="([0-9][0-9.]*)/"'
 
@@ -28,6 +29,11 @@ def use_gnome_cache_json(project):
     output = []
     url = GnomeBackend.get_version_url(project) + "cache.json"
     req = BaseBackend.call_url(url)
+    if req.status_code != 200:
+        raise AnityaPluginException(
+            f"{project.name}: Server responded with status "
+            f'"{req.status_code}": "{req.reason}"'
+        )
     data = req.json()
     for item in data:
         if (
