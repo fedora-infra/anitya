@@ -17,6 +17,7 @@
 
 from urllib.parse import urlparse
 
+import requests
 from defusedxml import ElementTree
 
 from anitya.lib import utilities
@@ -106,9 +107,17 @@ class SourceHutBackend(BaseBackend):
             )
 
         last_change = project.get_time_last_created_version()
-        res = cls.call_url(url, last_change)
+        try:
+            res = cls.call_url(url, last_change)
+        except requests.RequestException as err:
+            raise AnityaPluginException(f"Could not contact {url}: {err}") from err
         if res.status_code == 200:
-            xml = ElementTree.fromstring(res.text)
+            try:
+                xml = ElementTree.fromstring(res.text)
+            except ElementTree.ParseError as err:
+                raise AnityaPluginException(
+                    f"{project.name}: Invalid XML returned by {url}: {err}"
+                ) from err
         elif res.status_code == 304:
             return []
         else:
