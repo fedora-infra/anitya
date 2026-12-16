@@ -428,6 +428,25 @@ class SourceHutBackendTests(DatabaseTestCase):
         project.homepage = ""
         self.assertEqual(backend.SourceHutBackend.get_version_url(project), "")
 
+    def test_get_version_url_whitespace_and_case(self):
+        """Assert leading/trailing whitespace and uppercase schemes/hosts are handled."""
+        for version_url in (
+            "  https://git.sr.ht/~owner/repo  ",
+            "HTTPS://git.sr.ht/~owner/repo",
+            "Git.sr.ht/~owner/repo",
+        ):
+            with self.subTest(version_url=version_url):
+                project = models.Project(
+                    name="repo",
+                    homepage="https://git.sr.ht/~owner/repo",
+                    version_url=version_url,
+                    backend=BACKEND,
+                )
+                self.assertEqual(
+                    backend.SourceHutBackend.get_version_url(project),
+                    "https://git.sr.ht/~owner/repo/refs/rss.xml",
+                )
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(SourceHutBackendTests)
