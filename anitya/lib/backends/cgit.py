@@ -53,7 +53,7 @@ class CgitBackend(BaseBackend):
         Returns:
             str: Cleaned base repository URL.
         """
-        clean_url = url.split("?")[0].split("#")[0].rstrip("/")
+        clean_url = url.strip().split("?")[0].split("#")[0].rstrip("/")
         for subpath in (
             "/refs/tags",
             "/refs",

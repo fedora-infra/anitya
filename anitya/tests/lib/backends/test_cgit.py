@@ -375,6 +375,19 @@ class CgitBackendtests(DatabaseTestCase):
                 }
                 self.assertEqual(output, exp)
 
+    def test_get_version_url_strips_whitespace(self):
+        """Assert leading and trailing whitespace is stripped from version_url."""
+        project = models.Project(
+            name="gnuzilla",
+            homepage="https://git.savannah.gnu.org/cgit/gnuzilla.git",
+            version_url="  https://git.savannah.gnu.org/cgit/gnuzilla.git/  ",
+            backend=BACKEND,
+        )
+        self.assertEqual(
+            backend.CgitBackend.get_version_url(project),
+            "https://git.savannah.gnu.org/cgit/gnuzilla.git/refs/tags",
+        )
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(CgitBackendtests)
