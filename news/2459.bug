@@ -1,0 +1,1 @@
+Guard against ``None`` ``project.homepage`` in ``MavenBackend.get_version_url``.

@@ -389,6 +389,18 @@ class MavenBackendTest(DatabaseTestCase):
         for url, exp_partial in partial_cases:
             self.assertEqual(MavenBackend.parse_url(url), exp_partial)
 
+    def test_get_version_url_none_homepage(self):
+        """Assert get_version_url handles None homepage without TypeError."""
+        project = models.Project(
+            name="com.google.guava:guava",
+            homepage=None,
+            backend=BACKEND,
+        )
+        self.assertEqual(
+            MavenBackend.get_version_url(project),
+            "https://repo1.maven.org/maven2/com/google/guava/guava/",
+        )
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(MavenBackendTest)

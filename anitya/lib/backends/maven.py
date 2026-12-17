@@ -94,7 +94,7 @@ class MavenBackend(BaseBackend):
         Returns:
             str: url used for version checking
         """
-        if MAVEN_HOMEPAGE_RE.match(project.homepage):
+        if project.homepage and MAVEN_HOMEPAGE_RE.match(project.homepage):
             return project.homepage
 
         coordinates = (project.version_url or project.name or "").strip()
