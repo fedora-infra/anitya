@@ -310,6 +310,16 @@ class PearBackendtests(DatabaseTestCase):
                 }
                 self.assertEqual(backend.PearBackend.parse_url(url), exp)
 
+    def test_is_url_valid_whitespace_and_case(self):
+        """Assert whitespace and uppercase schemes are handled in is_url_valid."""
+        self.assertTrue(
+            backend.PearBackend.is_url_valid("  https://pear.php.net/package/Auth/  ")
+        )
+        self.assertTrue(
+            backend.PearBackend.is_url_valid("HTTPS://pear.php.net/package/Auth/")
+        )
+        self.assertFalse(backend.PearBackend.is_url_valid(""))
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(PearBackendtests)
