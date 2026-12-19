@@ -414,6 +414,15 @@ class CalendarVersionTests(unittest.TestCase):
         version = calver.CalendarVersion(version="2019.04.23", pattern="AAAA")
         self.assertFalse(version.prerelease())
 
+    def test_prerelease_filter_on_unparseable_version(self):
+        """Assert pre_release_filter still applies when CalVer split fails."""
+        version = calver.CalendarVersion(
+            version="2019.04.23-custom",
+            pattern="YYYY.0M.DD",
+            pre_release_filter="custom",
+        )
+        self.assertTrue(version.prerelease())
+
     def test_lt_years(self):
         """Assert CalendarVersion supports < comparison by years."""
         old_version = calver.CalendarVersion(version="2019.04.23", pattern="YYYY.0M.DD")

@@ -77,6 +77,13 @@ class SemanticVersionTests(unittest.TestCase):
         version = semver.SemanticVersion(version="v1.0.0", pre_release_filter="a;v")
         self.assertTrue(version.prerelease())
 
+    def test_prerelease_filter_on_unparseable_version(self):
+        """Assert pre_release_filter still applies when SemVer parsing fails."""
+        version = semver.SemanticVersion(
+            version="1.0-custom", pre_release_filter="custom"
+        )
+        self.assertTrue(version.prerelease())
+
     def test_lt(self):
         """Assert SemanticVersion supports < comparison."""
         old_version = semver.SemanticVersion(version="1.0.0")

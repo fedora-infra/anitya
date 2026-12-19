@@ -59,8 +59,8 @@ class SemanticVersion(Version):
         try:
             version_info = semver.Version.parse(self.parse())
         except ValueError:
-            # version is not correct semantic version, so it's not a pre-release
-            return False
+            # version is not a valid semantic version; fall back to pre_release_filter
+            return super().prerelease()
 
         if version_info.prerelease:
             return True
