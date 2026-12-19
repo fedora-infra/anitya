@@ -269,8 +269,8 @@ class CalendarVersion(Version):
         try:
             version_dict = self.split()
         except ValueError:
-            # The version can't be parsed, so it's not pre-release
-            return False
+            # The version can't be parsed; fall back to pre_release_filter
+            return super().prerelease()
 
         if version_dict["modifier"]:
             return True

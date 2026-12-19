@@ -118,10 +118,7 @@ class PythonVersion(base.Version):
         """
         Check this is a pre-release version.
         """
-        if not self.version_object:
-            return False
-
-        if self.version_object.is_prerelease:
+        if self.version_object and self.version_object.is_prerelease:
             return True
 
         return super().prerelease()

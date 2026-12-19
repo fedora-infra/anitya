@@ -1,0 +1,1 @@
+Fall back to ``super().prerelease()`` in ``PythonVersion``, ``SemanticVersion``, and ``CalendarVersion`` when version parsing fails so ``pre_release_filter`` is still respected.

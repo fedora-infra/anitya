@@ -95,6 +95,13 @@ class PythonVersionTests(unittest.TestCase):
         version = python.PythonVersion(version="v1.0.0", pre_release_filter="a;v")
         self.assertTrue(version.prerelease())
 
+    def test_prerelease_filter_on_unparseable_version(self):
+        """Assert pre_release_filter still applies when PEP 440 parsing fails."""
+        version = python.PythonVersion(
+            version="1.0.0-custom", pre_release_filter="custom"
+        )
+        self.assertTrue(version.prerelease())
+
     def test_postrelease_false(self):
         """Assert postrelease is defined and returns False with non-postrelease versions."""
         version = python.PythonVersion(version="1.0.0")
