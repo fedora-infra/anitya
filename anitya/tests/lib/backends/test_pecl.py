@@ -292,6 +292,16 @@ class PeclBackendtests(DatabaseTestCase):
         items = list(backend.PeclBackend.check_feed())
         self.assertEqual(len(items), 0)
 
+    def test_is_url_valid_whitespace_and_case(self):
+        """Assert whitespace and uppercase schemes are handled in is_url_valid."""
+        self.assertTrue(
+            backend.PeclBackend.is_url_valid("  https://pecl.php.net/package/xdebug  ")
+        )
+        self.assertTrue(
+            backend.PeclBackend.is_url_valid("HTTPS://pecl.php.net/package/xdebug")
+        )
+        self.assertFalse(backend.PeclBackend.is_url_valid(""))
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(PeclBackendtests)
