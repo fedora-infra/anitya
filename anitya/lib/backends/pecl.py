@@ -128,9 +128,12 @@ class PeclBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        if not url.startswith(("http://", "https://")):
-            url = f"https://{url}"
-        parsed = urlparse(url)
+        clean = (url or "").strip()
+        if not clean:
+            return False
+        if "://" not in clean:
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
         return parsed.hostname in ("pecl.php.net", "www.pecl.php.net")
 
     @classmethod
