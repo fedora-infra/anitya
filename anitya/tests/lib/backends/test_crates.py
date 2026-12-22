@@ -261,6 +261,18 @@ class CratesBackendTests(DatabaseTestCase):
                 }
                 self.assertEqual(output, exp)
 
+    def test_get_version_url_empty_name(self):
+        """Assert AnityaPluginException is raised when project.name is empty."""
+        for empty_name in ("", "   "):
+            with self.subTest(empty_name=empty_name):
+                project = models.Project(
+                    name=empty_name,
+                    homepage="https://crates.io/",
+                    backend="crates.io",
+                )
+                with self.assertRaises(AnityaPluginException):
+                    crates.CratesBackend.get_version_url(project)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

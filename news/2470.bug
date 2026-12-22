@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` in ``CratesBackend.get_version_url`` when ``project.name`` is empty.
