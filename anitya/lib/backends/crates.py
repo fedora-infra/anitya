@@ -130,7 +130,11 @@ class CratesBackend(BaseBackend):
         Returns:
             str: url used for version checking
         """
-        name = project.name.strip().lower()
+        name = (project.name or "").strip().lower()
+        if not name:
+            raise AnityaPluginException(
+                f"Project {project.name!r} has an empty name for crates.io backend."
+            )
         if len(name) == 1:
             prefix = "1"
         elif len(name) == 2:
