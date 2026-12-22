@@ -1,0 +1,1 @@
+Avoid recording spurious ``name`` or ``homepage`` changes in ``edit_project`` when only leading/trailing whitespace differs.

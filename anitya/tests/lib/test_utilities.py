@@ -601,6 +601,33 @@ class EditProjectTests(DatabaseTestCase):
         self.assertTrue(project_objs[0].releases_only)
         self.assertTrue(project_objs[0].archived)
 
+    def test_edit_project_whitespace_only_no_change(self):
+        """Assert whitespace-only edits to name/homepage do not record changes."""
+        create_distro(self.session)
+        create_project(self.session)
+        project = models.Project.all(self.session)[0]
+
+        with fml_testing.mock_sends():
+            changes = utilities.edit_project(
+                self.session,
+                project=project,
+                name=f"  {project.name}  ",
+                homepage=f"  {project.homepage}  ",
+                backend=project.backend,
+                version_scheme=project.version_scheme,
+                version_pattern=project.version_pattern,
+                version_url=project.version_url,
+                version_prefix=project.version_prefix,
+                pre_release_filter=project.pre_release_filter,
+                version_filter=project.version_filter,
+                regex=project.regex,
+                insecure=project.insecure,
+                releases_only=project.releases_only,
+                user_id="noreply@fedoraproject.org",
+            )
+
+        self.assertEqual(changes, {})
+
     def test_edit_project_creating_duplicate(self):
         """
         Assert that attempting to edit a project and creating a duplicate fails

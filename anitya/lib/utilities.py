@@ -389,11 +389,13 @@ def edit_project(
     if name != project.name:
         old = project.name
         project.name = name.strip() if name else None
-        changes["name"] = {"old": old, "new": project.name}
+        if old != project.name:
+            changes["name"] = {"old": old, "new": project.name}
     if homepage != project.homepage:
         old = project.homepage
         project.homepage = homepage.strip() if homepage else None
-        changes["homepage"] = {"old": old, "new": project.homepage}
+        if old != project.homepage:
+            changes["homepage"] = {"old": old, "new": project.homepage}
     if backend != project.backend:
         old = project.backend
         project.backend = backend
