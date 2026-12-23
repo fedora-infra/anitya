@@ -161,9 +161,12 @@ class PypiBackend(BaseBackend):
         Returns:
             True if the URL is valid or false.
         """
-        if not url.startswith(("http://", "https://")):
-            url = f"https://{url}"
-        parsed = urlparse(url)
+        clean = (url or "").strip()
+        if not clean:
+            return False
+        if "://" not in clean:
+            clean = f"https://{clean}"
+        parsed = urlparse(clean)
         return parsed.hostname in ("pypi.org", "www.pypi.org", "pypi.python.org")
 
     @classmethod

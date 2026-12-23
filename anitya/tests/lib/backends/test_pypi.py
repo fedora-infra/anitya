@@ -464,3 +464,13 @@ class PypiBackendtests(DatabaseTestCase):
             )
             with self.assertRaisesRegex(AnityaPluginException, "503"):
                 backend.PypiBackend.get_versions(project)
+
+    def test_is_url_valid_whitespace_and_case(self):
+        """Assert whitespace and uppercase schemes are handled in is_url_valid."""
+        self.assertTrue(
+            backend.PypiBackend.is_url_valid("  https://pypi.org/project/requests/  ")
+        )
+        self.assertTrue(
+            backend.PypiBackend.is_url_valid("HTTPS://pypi.org/project/requests/")
+        )
+        self.assertFalse(backend.PypiBackend.is_url_valid(""))
