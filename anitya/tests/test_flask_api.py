@@ -381,6 +381,14 @@ class AnityaWebAPItests(DatabaseTestCase):
         exp = {"error": ["No project id specified"], "output": "notok"}
         self.assertEqual(data, exp)
 
+        with fml_testing.mock_sends():
+            output = self.app.post("/api/version/get", data={"id": "abc"})
+        self.assertEqual(output.status_code, 400)
+        data = _read_json(output)
+        self.assertEqual(
+            data, {"error": ["Project id must be an integer"], "output": "notok"}
+        )
+
         create_project(self.session)
         create_package(self.session)
 

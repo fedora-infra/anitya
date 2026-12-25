@@ -378,29 +378,33 @@ def api_get_version():
     httpcode = 200
 
     if not project_id:
-        errors = []
-        if not project_id:
-            errors.append("No project id specified")
+        errors = ["No project id specified"]
         output = {"output": "notok", "error": errors}
         httpcode = 400
     else:
-        project = models.Project.get(db.session, project_id=project_id)
-
-        if not project:
-            output = {"output": "notok", "error": "No such project"}
-            httpcode = 404
+        try:
+            project_id = int(project_id)
+        except (TypeError, ValueError):
+            output = {"output": "notok", "error": ["Project id must be an integer"]}
+            httpcode = 400
         else:
-            try:
-                versions = utilities.check_project_release(
-                    project, db.session, test=test
-                )
-                if versions:
-                    output = {"versions": versions}
-                else:
-                    output = {"versions": []}
-            except anitya.lib.exceptions.AnityaException as err:
-                output = {"output": "notok", "error": [str(err)]}
-                httpcode = 400
+            project = models.Project.get(db.session, project_id=project_id)
+
+            if not project:
+                output = {"output": "notok", "error": "No such project"}
+                httpcode = 404
+            else:
+                try:
+                    versions = utilities.check_project_release(
+                        project, db.session, test=test
+                    )
+                    if versions:
+                        output = {"versions": versions}
+                    else:
+                        output = {"versions": []}
+                except anitya.lib.exceptions.AnityaException as err:
+                    output = {"output": "notok", "error": [str(err)]}
+                    httpcode = 400
 
     jsonout = flask.jsonify(output)
     jsonout.status_code = httpcode
