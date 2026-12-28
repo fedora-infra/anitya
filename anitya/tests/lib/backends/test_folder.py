@@ -122,6 +122,30 @@ class FolderBackendtests(DatabaseTestCase):
                 project.version_url, last_change=None, insecure=True
             )
 
+    def test_folder_get_versions_http_error(self):
+        """Assert HTTP error responses raise AnityaPluginException."""
+        import requests
+
+        project = models.Project(
+            name="test",
+            homepage="http://example.org",
+            version_url="http://example.org/releases",
+            backend=BACKEND,
+        )
+        mock_resp = mock.Mock(
+            status_code=404,
+            text='<a href="1.0.0/">1.0.0/</a>',
+        )
+        mock_resp.raise_for_status.side_effect = requests.exceptions.HTTPError(
+            "404 Client Error: Not Found"
+        )
+
+        with mock.patch(
+            "anitya.lib.backends.BaseBackend.call_url", return_value=mock_resp
+        ):
+            with self.assertRaises(AnityaPluginException):
+                backend.FolderBackend.get_versions(project)
+
     def test_folder_get_versions_not_modified(self):
         """Assert that not modified response is handled correctly"""
         project = models.Project(

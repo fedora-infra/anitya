@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` on HTTP error responses in ``FolderBackend.get_versions``.
