@@ -8,6 +8,7 @@ Authors:
 
 """
 
+import requests
 import six
 
 from anitya.lib.backends import REGEX, BaseBackend, get_versions_by_regex_for_text
@@ -80,6 +81,13 @@ class FolderBackend(BaseBackend):
             # Not modified
             if req.status_code == 304:
                 return versions
+
+            try:
+                req.raise_for_status()
+            except requests.exceptions.HTTPError as err:
+                raise AnityaPluginException(
+                    f'Could not call : "{url}" of "{project.name}", with error: {err}'
+                ) from err
 
             req = req.text
 
