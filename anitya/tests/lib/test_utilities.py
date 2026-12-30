@@ -421,6 +421,63 @@ class CreateProjectTests(DatabaseTestCase):
         )
         self.assertIsNone(BaseBackend._extract_repo_identifier(proj))
 
+    def test_extract_repo_identifier_case_insensitive_scheme_and_host(self):
+        """Assert uppercase schemes and hosts are handled in _extract_repo_identifier."""
+        proj_single = models.Project(
+            name="anitya",
+            homepage="HTTPS://GITHUB.COM/fedora-infra/anitya",
+            backend="GitHub",
+        )
+        self.assertEqual(
+            BaseBackend._extract_repo_identifier(proj_single),
+            "fedora-infra/anitya",
+        )
+
+        proj_multi = models.Project(
+            name="repo",
+            homepage="HTTPS://CODEBERG.ORG/owner/repo",
+            version_url="owner/repo",
+            backend="Gitea",
+        )
+        self.assertEqual(
+            BaseBackend._extract_repo_identifier(proj_multi, multi_host=True),
+            "CODEBERG.ORG/owner/repo",
+        )
+
+    def test_check_repo_duplicate_escapes_underscore(self):
+        """Assert _check_repo_duplicate escapes '_' in LIKE queries."""
+        from anitya.lib.backends.github import GithubBackend
+
+        existing = models.Project(
+            name="foo_bar",
+            homepage="https://github.com/org/foo_bar",
+            backend="GitHub",
+        )
+        self.session.add(existing)
+        self.session.commit()
+
+        candidate = models.Project(
+            name="foo_bar_2",
+            homepage="https://github.com/org/foo_bar_2",
+            backend="GitHub",
+        )
+        with mock.patch(
+            "anitya.db.models.escape_like", wraps=models.escape_like
+        ) as m_escape:
+            self.assertIsNone(
+                GithubBackend._check_repo_duplicate(self.session, candidate)
+            )
+            m_escape.assert_called_once_with("org/foo_bar_2")
+
+        dup = models.Project(
+            name="foo_bar_dup",
+            homepage="https://github.com/org/foo_bar",
+            backend="GitHub",
+        )
+        self.assertEqual(
+            GithubBackend._check_repo_duplicate(self.session, dup), existing
+        )
+
     def test_check_duplicate_base_empty_name(self):
         """Assert BaseBackend.check_duplicate returns None when project name is empty."""
         proj = models.Project(name="", backend="PyPI")
