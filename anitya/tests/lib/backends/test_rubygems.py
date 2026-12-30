@@ -263,6 +263,16 @@ class RubygemsBackendtests(DatabaseTestCase):
                 }
                 self.assertEqual(output, exp)
 
+    def test_is_url_valid_whitespace_and_case(self):
+        """Assert whitespace and uppercase schemes are handled in is_url_valid."""
+        self.assertTrue(
+            backend.RubygemsBackend.is_url_valid("  https://rubygems.org/gems/rails  ")
+        )
+        self.assertTrue(
+            backend.RubygemsBackend.is_url_valid("HTTPS://rubygems.org/gems/rails")
+        )
+        self.assertFalse(backend.RubygemsBackend.is_url_valid(""))
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(RubygemsBackendtests)
