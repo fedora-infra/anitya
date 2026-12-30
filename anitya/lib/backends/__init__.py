@@ -498,16 +498,22 @@ class BaseBackend(object):
         url = re.sub(r"[?#].*$", "", url)
 
         # If multi-host and url does not have scheme/host, try to extract host from homepage
-        if multi_host and not re.match(r"^https?://", url) and project.homepage:
-            host_match = re.match(r"^(https?://[^/]+)", project.homepage.strip())
+        if (
+            multi_host
+            and not re.match(r"^https?://", url, re.IGNORECASE)
+            and project.homepage
+        ):
+            host_match = re.match(
+                r"^(https?://[^/]+)", project.homepage.strip(), re.IGNORECASE
+            )
             if host_match:
                 stripped = url.lstrip("/")
                 url = f"{host_match.group(1)}/{stripped}"
 
         if multi_host:
-            url = re.sub(r"^https?://", "", url)
+            url = re.sub(r"^https?://", "", url, flags=re.IGNORECASE)
         else:
-            url = re.sub(r"^https?://[^/]+(?:/|$)", "", url)
+            url = re.sub(r"^https?://[^/]+(?:/|$)", "", url, flags=re.IGNORECASE)
 
         url = url.strip("/")
         # Remove GitLab/GitHub subpaths like /-/tags, /-/releases
@@ -529,7 +535,7 @@ class BaseBackend(object):
         from anitya.db import models
 
         query = cls._base_query(session, project)
-        escaped_repo = repo_id.replace("%", r"\%")
+        escaped_repo = models.escape_like(repo_id)
         candidates = query.filter(
             or_(
                 models.Project.version_url.ilike(f"%{escaped_repo}%", escape="\\"),

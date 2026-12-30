@@ -1,0 +1,1 @@
+Handle case-insensitive URL schemes in ``BaseBackend._extract_repo_identifier`` and escape all ``LIKE`` wildcards via ``escape_like`` in ``BaseBackend._check_repo_duplicate``.
