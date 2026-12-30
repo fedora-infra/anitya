@@ -399,6 +399,18 @@ class BitBucketBackendtests(DatabaseTestCase):
         obs = backend.BitBucketBackend.get_versions(project)
         self.assertEqual(obs, exp)
 
+    def test_is_url_valid_whitespace_and_case(self):
+        """Assert whitespace and uppercase schemes are handled in is_url_valid."""
+        self.assertTrue(
+            backend.BitBucketBackend.is_url_valid(
+                "  https://bitbucket.org/owner/repo  "
+            )
+        )
+        self.assertTrue(
+            backend.BitBucketBackend.is_url_valid("HTTPS://bitbucket.org/owner/repo")
+        )
+        self.assertFalse(backend.BitBucketBackend.is_url_valid(""))
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(BitBucketBackendtests)
