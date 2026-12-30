@@ -81,6 +81,21 @@ class PeclBackendtests(DatabaseTestCase):
                 AnityaPluginException, backend.PeclBackend.get_version, project
             )
 
+    def test_get_versions_http_error(self):
+        """Assert HTTP error responses raise AnityaPluginException with error details."""
+        import requests
+
+        project = models.Project.get(self.session, 1)
+        mock_resp = mock.Mock(status_code=500, text="<v>1.0.0</v>")
+        mock_resp.raise_for_status.side_effect = requests.exceptions.HTTPError(
+            "500 Server Error"
+        )
+
+        with mock.patch.object(backend.PeclBackend, "call_url", return_value=mock_resp):
+            with self.assertRaises(AnityaPluginException) as ctx:
+                backend.PeclBackend.get_versions(project)
+            self.assertIn("Could not contact", str(ctx.exception))
+
     def test_get_version_url(self):
         """
         Assert that correct url is returned.

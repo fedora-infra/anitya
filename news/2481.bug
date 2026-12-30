@@ -1,0 +1,1 @@
+Raise ``AnityaPluginException`` on HTTP error responses in ``PearBackend`` and ``PeclBackend`` ``_get_versions``.

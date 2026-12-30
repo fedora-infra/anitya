@@ -24,6 +24,7 @@ def _get_versions(url):
     """Retrieve the versions for the provided url."""
     try:
         req = PeclBackend.call_url(url)
+        req.raise_for_status()
     except Exception as exc:  # pragma: no cover
         raise AnityaPluginException(f"Could not contact {url}") from exc
 
