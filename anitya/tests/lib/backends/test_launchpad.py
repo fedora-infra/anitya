@@ -193,6 +193,18 @@ class LaunchpadBackendtests(DatabaseTestCase):
                 }
                 self.assertEqual(backend.LaunchpadBackend.parse_url(url), exp)
 
+    def test_is_url_valid_whitespace_and_case(self):
+        """Assert whitespace and uppercase schemes are handled in is_url_valid."""
+        self.assertTrue(
+            backend.LaunchpadBackend.is_url_valid(
+                "  https://launchpad.net/terminator/  "
+            )
+        )
+        self.assertTrue(
+            backend.LaunchpadBackend.is_url_valid("HTTPS://launchpad.net/terminator/")
+        )
+        self.assertFalse(backend.LaunchpadBackend.is_url_valid(""))
+
 
 if __name__ == "__main__":
     SUITE = unittest.TestLoader().loadTestsFromTestCase(LaunchpadBackendtests)
