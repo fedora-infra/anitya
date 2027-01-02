@@ -1441,6 +1441,26 @@ class MapProjectTests(DatabaseTestCase):
                 user_id="noreply@fedoraproject.org",
             )
 
+    def test_map_project_case_insensitive_distro_conflict(self):
+        """Assert case-insensitive distro name detects duplicate mapping."""
+        create_distro(self.session)
+        create_project(self.session)
+        geany = models.Project.by_name(self.session, "geany")[0]
+        self.session.add(
+            models.Packages(distro_name="Fedora", project=geany, package_name="geany")
+        )
+        self.session.commit()
+
+        subsurface = models.Project.by_name(self.session, "subsurface")[0]
+        with self.assertRaises(exceptions.AnityaInvalidMappingException):
+            utilities.map_project(
+                self.session,
+                project=subsurface,
+                package_name="geany",
+                distribution="fedora",
+                user_id="noreply@fedoraproject.org",
+            )
+
     def test_map_project_no_project_for_package(self):
         """Test package duplicity when package is not associated to project"""
         create_distro(self.session)
