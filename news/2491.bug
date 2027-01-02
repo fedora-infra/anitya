@@ -1,0 +1,1 @@
+Use ``distro_obj.name`` in the ``map_project`` duplicate-mapping clash query so case-variant distribution names raise ``AnityaInvalidMappingException`` cleanly.

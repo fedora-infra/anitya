@@ -593,7 +593,7 @@ def map_project(
     # See if the new mapping would clash with an existing mapping
     try:
         stmt = select(models.Packages).filter(
-            models.Packages.distro_name == distribution,
+            models.Packages.distro_name == distro_obj.name,
             models.Packages.package_name == package_name,
         )
         other_pkg = session.scalars(stmt).one()
